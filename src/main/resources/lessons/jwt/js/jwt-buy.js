@@ -1,7 +1,12 @@
+// $.isNumeric was removed in jQuery 4.
+function isNumeric(value) {
+    return (typeof value === "number" || typeof value === "string") && !isNaN(value - parseFloat(value));
+}
+
 $(document).ready(function () {
     $("#quantity1").on("blur", function () {
         var quantity = $("#quantity1").val();
-        if (!$.isNumeric(quantity) || quantity < 0) {
+        if (!isNumeric(quantity) || quantity < 0) {
             $("#quantity1").val("1");
             quantity = 1;
         }
@@ -11,7 +16,7 @@ $(document).ready(function () {
     });
     $("#quantity2").on("blur", function () {
         var quantity = $("#quantity2").val();
-        if (!$.isNumeric(quantity) || quantity < 0) {
+        if (!isNumeric(quantity) || quantity < 0) {
             $("#quantity2").val("1");
             quantity = 1;
         }

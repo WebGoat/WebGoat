@@ -1,9 +1,11 @@
 // @ts-check
 /**
- * The lesson menu in the sidebar: an accordion of categories.
+ * The lesson menu in the sidebar: an accordion of categories, plus the
+ * overall progress card above it.
  */
 
 import { h, mount } from '../core/dom.js';
+import { currentCategory } from '../state.js';
 
 /** @typedef {import('../core/store.js').Store<import('../state.js').AppState>} AppStore */
 /** @typedef {import('../state.js').AppState} AppState */
@@ -18,12 +20,20 @@ export class MenuView {
   constructor({ store, root }) {
     this.#store = store;
     this.#root = root;
-    mount(root, h('i', { class: 'fa fa-3x fa-spinner fa-spin' }));
+    mount(root, h('div', { class: 'spinner-border spinner-border-sm text-secondary m-2', role: 'status' }));
 
     const render = () => this.#render(store.state);
     store.watch((s) => s.menu, render);
     store.watch((s) => s.openCategoryId, render);
     store.watch((s) => s.route.lessonName, render);
+
+    // Opening a lesson by link or search unfolds its category once the menu knows it.
+    store.watch(
+      (s) => currentCategory(s)?.id,
+      (id) => {
+        if (id) store.set({ openCategoryId: id });
+      }
+    );
   }
 
   /** @param {string} id */
@@ -34,10 +44,16 @@ export class MenuView {
   /** @param {AppState} state */
   #render(state) {
     if (state.menu.length === 0) return;
-    const categories = state.menu.map((category) =>
-      this.#category(category, category.id === state.openCategoryId, state.route.lessonName)
+    mount(
+      this.#root,
+      h(
+        'ul',
+        {},
+        state.menu.map((category) =>
+          this.#category(category, category.id === state.openCategoryId, state.route.lessonName)
+        )
+      )
     );
-    mount(this.#root, h('ul', { class: 'nano-content' }, categories));
   }
 
   /**
@@ -46,34 +62,76 @@ export class MenuView {
    * @param {string | undefined} currentLesson
    */
   #category(category, open, currentLesson) {
-    const lessons = h(
-      'ul',
-      { class: 'slideDown lessonsAndStages', id: category.id, style: open ? 'display: block' : 'display: none' },
-      category.lessons.map((lesson) => this.#lesson(lesson, lesson.route.lessonName === currentLesson))
-    );
+    const listId = category.id;
     return h(
       'li',
-      { class: 'sub-menu ng-scope' },
+      { class: 'sub-menu' },
       h(
-        'a',
-        { category: category.id, onclick: () => this.#toggle(category.id) },
-        h('i', { class: 'fa fa-angle-right pull-right' }),
-        h('span', {}, category.title)
+        'button',
+        {
+          type: 'button',
+          class: 'wg-nav-category',
+          category: category.id,
+          'aria-expanded': String(open),
+          'aria-controls': listId,
+          onclick: () => this.#toggle(category.id),
+        },
+        h('span', {}, category.title),
+        h('i', { class: 'bi bi-chevron-right', 'aria-hidden': 'true' })
       ),
-      lessons
+      h(
+        'ul',
+        { class: 'wg-nav-lessons', id: listId, hidden: !open },
+        category.lessons.map((lesson) => this.#lesson(lesson, lesson.route.lessonName === currentLesson))
+      )
     );
   }
 
   /**
    * @param {MenuLesson} lesson
-   * @param {boolean} selected
+   * @param {boolean} current
    */
-  #lesson(lesson, selected) {
+  #lesson(lesson, current) {
+    const statusId = `${lesson.id}-status`;
     return h(
       'li',
-      { class: selected ? 'lesson selected' : 'lesson' },
-      h('a', { href: lesson.route.hash, id: lesson.id, class: selected ? 'selected' : null }, lesson.title),
-      lesson.complete && h('span', { class: 'glyphicon glyphicon-check lesson-complete' })
+      { class: 'lesson' },
+      h(
+        'a',
+        {
+          href: lesson.route.hash,
+          id: lesson.id,
+          'aria-current': current ? 'page' : null,
+          'aria-describedby': lesson.complete ? statusId : null,
+        },
+        lesson.title,
+        lesson.complete && h('i', { class: 'bi bi-check-lg lesson-complete', 'aria-hidden': 'true' })
+      ),
+      lesson.complete && h('span', { class: 'visually-hidden', id: statusId }, 'solved')
+    );
+  }
+}
+
+export class OverallProgressView {
+  /** @param {{ store: AppStore, root: HTMLElement }} deps */
+  constructor({ store, root }) {
+    const count = root.querySelector('#overall-progress-count');
+    const bar = root.querySelector('.progress');
+    const fill = root.querySelector('.progress-bar');
+
+    store.watch(
+      (s) => s.menu,
+      (menu) => {
+        const lessons = menu.flatMap((c) => c.lessons);
+        const solved = lessons.filter((l) => l.complete).length;
+        const percentage = lessons.length ? Math.round((solved / lessons.length) * 100) : 0;
+        root.hidden = lessons.length === 0;
+        if (count) count.textContent = `${solved} / ${lessons.length}`;
+        bar?.setAttribute('aria-valuenow', String(percentage));
+        bar?.setAttribute('aria-valuemin', '0');
+        bar?.setAttribute('aria-valuemax', '100');
+        if (fill instanceof HTMLElement) fill.style.width = `${percentage}%`;
+      }
     );
   }
 }

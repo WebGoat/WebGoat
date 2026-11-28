@@ -11,32 +11,19 @@ import { loadLabels } from './core/i18n.js';
 import { installLessonGlobals } from './lessonGlobals.js';
 import { RouteKind, Router } from './router.js';
 import { createAppStore } from './state.js';
+import { ThemeToggle } from './theme.js';
 import { ServerSync } from './sync.js';
 import { AdminView } from './views/admin.js';
 import { HintsView } from './views/hints.js';
+import { LayoutView } from './views/layout.js';
 import { LessonView } from './views/lesson.js';
 import { MailboxView } from './views/mailbox.js';
-import { MenuView } from './views/menu.js';
+import { MenuView, OverallProgressView } from './views/menu.js';
 import { ErrorNotificationView } from './views/notifications.js';
 import { PaginationView } from './views/pagination.js';
 import { ReportCardView } from './views/report.js';
 import { SearchView } from './views/search.js';
 import { TitleView } from './views/title.js';
-
-/** @typedef {import('./router.js').RouteKindValue} RouteKindValue */
-
-/**
- * Which top-level `.pages` element each route shows.
- *
- * @type {Readonly<Record<RouteKindValue, string | null>>}
- */
-const PAGE_FOR_ROUTE = Object.freeze({
-  [RouteKind.NONE]: null,
-  [RouteKind.LESSON]: 'lesson-page',
-  [RouteKind.TEST]: 'lesson-page',
-  [RouteKind.REPORT_CARD]: 'report-card-page',
-  [RouteKind.ADMIN_PANEL]: 'admin-panel-page',
-});
 
 export async function startApp() {
   const bus = new EventBus();
@@ -54,7 +41,7 @@ export async function startApp() {
   const navigate = (route) => router.navigate(route);
 
   const lessonView = new LessonView({ api, bus, store, content: contentElement() });
-  new PaginationView({ store, root: byId('lesson-page-controls'), navigate });
+  new PaginationView({ store, controls: byId('lesson-page-controls'), pager: byId('lesson-pager') });
   new HintsView({
     store,
     elements: {
@@ -64,6 +51,7 @@ export async function startApp() {
       content: byId('lesson-hint-content'),
       previous: byId('show-prev-hint'),
       next: byId('show-next-hint'),
+      position: byId('lesson-hint-position'),
     },
     onReset: async () => {
       const name = store.state.lesson?.name;
@@ -74,7 +62,18 @@ export async function startApp() {
     },
   });
   new MenuView({ store, root: byId('menu-container') });
-  new TitleView({ store, root: byId('lesson-title-wrapper') });
+  new OverallProgressView({ store, root: byId('overall-progress') });
+  new TitleView({ store, root: byId('lesson-title-wrapper'), breadcrumb: byId('lesson-breadcrumb') });
+  new ThemeToggle({ store, button: byId('theme-toggle') });
+  new LayoutView({
+    store,
+    elements: {
+      shell: byId('container'),
+      sidebar: byId('sidebar'),
+      menuToggle: byId('menu-toggle'),
+      helpControls: byId('help-controls'),
+    },
+  });
   new SearchView({ store, input: /** @type {HTMLInputElement} */ (byId('search')), navigate });
   new ErrorNotificationView({ bus, root: byId('error-notification-container') });
 
@@ -83,7 +82,6 @@ export async function startApp() {
   store.watch(
     (s) => s.route,
     (route) => {
-      showPage(PAGE_FOR_ROUTE[route.kind]);
       if (route.kind === RouteKind.REPORT_CARD) void reportCard.show();
       if (route.kind === RouteKind.ADMIN_PANEL) void admin.show();
     }
@@ -100,12 +98,4 @@ function contentElement() {
   const content = byId('lesson-content-wrapper').querySelector('.lesson-content');
   if (!(content instanceof HTMLElement)) throw new Error('Missing .lesson-content');
   return content;
-}
-
-/** @param {string | null} id */
-function showPage(id) {
-  if (!id) return;
-  for (const page of document.querySelectorAll('div.pages')) {
-    /** @type {HTMLElement} */ (page).style.display = page.id === id ? '' : 'none';
-  }
 }

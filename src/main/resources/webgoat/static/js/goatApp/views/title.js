@@ -6,6 +6,7 @@
 import { h, mount } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { RouteKind } from '../router.js';
+import { currentCategory } from '../state.js';
 
 /** @typedef {import('../core/store.js').Store<import('../state.js').AppState>} AppStore */
 /** @typedef {import('../state.js').AppState} AppState */
@@ -22,9 +23,23 @@ function titleOf(state) {
   return OVERVIEW_TITLES[state.route.kind] ?? state.lessonTitle;
 }
 
+/**
+ * "Lessons / category" above a lesson title; "Overview" above the overviews.
+ *
+ * @param {AppState} state
+ */
+function breadcrumbOf(state) {
+  if (OVERVIEW_TITLES[state.route.kind]) return 'Overview';
+  const category = currentCategory(state);
+  return category ? `Lessons / ${category.title}` : '';
+}
+
 export class TitleView {
-  /** @param {{ store: AppStore, root: HTMLElement }} deps */
-  constructor({ store, root }) {
+  /** @param {{ store: AppStore, root: HTMLElement, breadcrumb: HTMLElement }} deps */
+  constructor({ store, root, breadcrumb }) {
     store.watch(titleOf, (title) => mount(root, title ? h('h1', { id: 'lesson-title' }, t(title)) : null));
+    store.watch(breadcrumbOf, (text) => {
+      breadcrumb.textContent = text;
+    });
   }
 }

@@ -6,6 +6,7 @@
 
 import { Store } from './core/store.js';
 import { Route } from './router.js';
+import { initialTheme } from './theme.js';
 
 /** @typedef {import('./domain/lesson.js').Lesson} Lesson */
 /** @typedef {import('./domain/lesson.js').LessonPage} LessonPage */
@@ -29,6 +30,8 @@ import { Route } from './router.js';
  * @property {Progress | null} progress progress on `lesson`
  * @property {readonly Hint[]} hints all hints of all lessons
  * @property {HintPanel} hintPanel
+ * @property {import('./theme.js').ThemeValue} theme
+ * @property {boolean} menuOpen the sidebar on small screens
  */
 
 /** @type {HintPanel} */
@@ -46,6 +49,8 @@ export function createAppStore() {
       progress: null,
       hints: [],
       hintPanel: HIDDEN_HINTS,
+      theme: initialTheme(),
+      menuOpen: false,
     })
   );
 }
@@ -59,4 +64,16 @@ export function createAppStore() {
 export function currentPage(state) {
   if (!state.lesson || state.route.lessonName !== state.lesson.name) return undefined;
   return state.lesson.page(state.route.page);
+}
+
+/**
+ * The menu category that holds the lesson the route points at.
+ *
+ * @param {AppState} state
+ * @returns {MenuCategory | undefined}
+ */
+export function currentCategory(state) {
+  const name = state.route.lessonName;
+  if (!name) return undefined;
+  return state.menu.find((c) => c.lessons.some((l) => l.route.lessonName === name));
 }

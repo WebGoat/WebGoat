@@ -63,6 +63,7 @@
   <properties>
     <!-- Shared properties with plugins and version numbers across submodules-->
     <asciidoctorj.version>3.0.1</asciidoctorj.version>
+    <bootstrap-icons.version>1.13.1</bootstrap-icons.version>
     <bootstrap.version>5.3.5</bootstrap.version>
     <bouncycastle.version>1.85</bouncycastle.version>
     <cglib.version>3.3.0</cglib.version>
@@ -79,6 +80,7 @@
     <jaxb.version>2.3.1</jaxb.version>
     <jjwt.version>0.9.1</jjwt.version>
     <jose4j.version>0.9.6</jose4j.version>
+    <jquery-ui.version>1.14.1</jquery-ui.version>
     <jquery.version>4.0.0</jquery.version>
     <jsoup.version>1.23.2</jsoup.version>
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -202,6 +204,16 @@
         <groupId>org.webjars</groupId>
         <artifactId>jquery</artifactId>
         <version>${jquery.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.webjars</groupId>
+        <artifactId>jquery-ui</artifactId>
+        <version>${jquery-ui.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.webjars.npm</groupId>
+        <artifactId>bootstrap-icons</artifactId>
+        <version>${bootstrap-icons.version}</version>
       </dependency>
       <dependency>
         <groupId>org.webjars</groupId>
@@ -382,6 +394,14 @@
     <dependency>
       <groupId>org.webjars</groupId>
       <artifactId>jquery</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.webjars</groupId>
+      <artifactId>jquery-ui</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.webjars.npm</groupId>
+      <artifactId>bootstrap-icons</artifactId>
     </dependency>
     <dependency>
       <groupId>org.webjars</groupId>

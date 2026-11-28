@@ -23,6 +23,7 @@ import { HIDDEN_HINTS, currentPage } from '../state.js';
  * @property {HTMLElement} content     `#lesson-hint-content`
  * @property {HTMLElement} previous    `#show-prev-hint`
  * @property {HTMLElement} next        `#show-next-hint`
+ * @property {HTMLElement} position    `#lesson-hint-position`
  */
 
 /** @param {AppState} state */
@@ -75,6 +76,8 @@ export class HintsView {
     this.#el.panel.style.display = open ? 'block' : 'none';
     this.#el.previous.style.visibility = index > 0 ? 'visible' : 'hidden';
     this.#el.next.style.visibility = index < hints.length - 1 ? 'visible' : 'hidden';
+    this.#el.position.textContent = open ? `Hint ${index + 1} of ${hints.length}` : '';
+    this.#el.showButton.setAttribute('aria-expanded', String(open));
 
     // Hint texts are lesson content (HTML from the lesson's labels).
     jQuery()(this.#el.content).html(open ? t(hints[index].text) : '');

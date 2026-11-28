@@ -50,24 +50,24 @@ export class AdminView {
 
   /** @param {UserSummaryDto[]} users */
   #renderUsers(users) {
-    this.#detail = h('div', { class: 'panel panel-default', id: 'admin-detail-panel', style: 'margin-top:25px;display:none' });
-    this.#resetResult = h('div', { class: 'alert', id: 'admin-reset-result', style: 'margin-top:20px;display:none' });
+    this.#detail = h('section', { class: 'wg-card', id: 'admin-detail-panel', style: 'display:none' });
+    this.#resetResult = h('div', { class: 'alert mt-4', id: 'admin-reset-result', role: 'status', style: 'display:none' });
     const rows = users.map((user) => this.#userRow(user));
     this.#rows = rows;
 
     mount(
       this.#root,
       h(
-        'div',
-        { class: 'panel panel-default', style: 'margin-top:25px' },
-        h('div', { class: 'panel-heading alt' }, h('b', {}, 'Administration – User Overview')),
+        'section',
+        { class: 'wg-card' },
+        h('h2', {}, 'User overview'),
         h(
           'table',
-          { class: 'table table-striped table-hover', id: 'admin-user-table' },
+          { class: 'table table-hover align-middle mb-0', id: 'admin-user-table' },
           h(
             'thead',
             {},
-            h('tr', {}, ['Username', 'Role', 'Lessons solved', 'Assignments solved', 'Progress', 'Actions'].map((c) => h('th', {}, c)))
+            h('tr', {}, ['Username', 'Role', 'Lessons solved', 'Assignments solved', 'Progress', 'Actions'].map((c) => h('th', { scope: 'col' }, c)))
           ),
           h('tbody', {}, rows.map((r) => r.row))
         )
@@ -90,7 +90,7 @@ export class AdminView {
       'tr',
       {},
       h('td', {}, h('a', { href: '#adminPanel', class: 'admin-detail-link', onclick: showDetail }, (user.username || '').toLowerCase())),
-      h('td', {}, h('span', { class: isAdmin ? 'label label-danger' : 'label label-default' }, isAdmin ? 'Admin' : 'User')),
+      h('td', {}, h('span', { class: isAdmin ? 'badge text-bg-danger' : 'badge text-bg-secondary' }, isAdmin ? 'Admin' : 'User')),
       h('td', {}, `${user.lessonsSolved} / ${user.totalLessons}`),
       h('td', {}, `${user.assignmentsSolved} / ${user.totalAssignments}`),
       h(
@@ -98,15 +98,15 @@ export class AdminView {
         {},
         h(
           'div',
-          { class: 'progress', style: 'margin-bottom:0;min-width:80px' },
-          h('div', { class: 'progress-bar progress-bar-success', role: 'progressbar', style: `width:${pct}%` }, `${pct}%`)
+          { class: 'progress', role: 'progressbar', 'aria-label': 'Lessons solved', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100, style: 'min-width:80px' },
+          h('div', { class: 'progress-bar bg-success', style: `width:${pct}%` }, `${pct}%`)
         )
       ),
       h(
         'td',
         {},
-        h('button', { class: 'btn btn-xs btn-primary admin-detail-btn', style: 'margin-right:5px;', onclick: showDetail }, 'View Details'),
-        h('button', { class: 'btn btn-xs btn-warning admin-reset-btn', onclick: () => this.#resetPassword(user.username) }, 'Reset Password')
+        h('button', { type: 'button', class: 'btn btn-sm btn-outline-secondary admin-detail-btn me-1', onclick: showDetail }, 'View Details'),
+        h('button', { type: 'button', class: 'btn btn-sm btn-outline-warning admin-reset-btn', onclick: () => this.#resetPassword(user.username) }, 'Reset Password')
       )
     );
     return { username: user.username, row };
@@ -118,23 +118,19 @@ export class AdminView {
     this.#selected = username;
     for (const r of this.#rows) r.row.classList.toggle('info', r.username === username);
 
-    const categories = h('div', { id: 'admin-category-body', class: 'row', style: 'margin-bottom:20px' }, h('div', { class: 'col-xs-12' }, h('i', {}, 'Loading categories…')));
+    const categories = h('div', { id: 'admin-category-body', class: 'row g-3 mb-4' }, h('div', { class: 'col-12' }, h('i', {}, 'Loading categories…')));
     const lessonRows = h('tbody', { id: 'admin-detail-body' }, h('tr', {}, h('td', { colspan: 4 }, h('i', {}, 'Loading lessons…'))));
     mount(
       this.#detail,
-      h('div', { class: 'panel-heading' }, h('b', {}, 'OWASP Progress for: ', h('span', { id: 'admin-detail-username', style: 'text-transform: none;' }, username.toLowerCase()))),
+      h('h2', {}, 'OWASP progress for ', h('span', { id: 'admin-detail-username' }, username.toLowerCase())),
+      h('h3', { class: 'h6 text-body-secondary' }, 'Progress per OWASP category'),
+      categories,
+      h('h3', { class: 'h6 text-body-secondary' }, 'Lesson details'),
       h(
-        'div',
-        { class: 'panel-body' },
-        h('h4', { style: 'margin-top:5px;margin-bottom:15px' }, h('b', {}, 'Progress per OWASP Category')),
-        categories,
-        h('h4', { style: 'margin-bottom:15px' }, h('b', {}, 'Lesson Details')),
-        h(
-          'table',
-          { class: 'table', id: 'admin-detail-table' },
-          h('thead', {}, h('tr', {}, ['Lesson', 'Category', 'Solved', 'Attempts'].map((c) => h('th', {}, c)))),
-          lessonRows
-        )
+        'table',
+        { class: 'table align-middle mb-0', id: 'admin-detail-table' },
+        h('thead', {}, h('tr', {}, ['Lesson', 'Category', 'Solved', 'Attempts'].map((c) => h('th', { scope: 'col' }, c)))),
+        lessonRows
       )
     );
     this.#detail.style.display = '';
@@ -144,10 +140,10 @@ export class AdminView {
       /** @type {UserDetailDto} */
       const detail = await this.#api.json(Endpoint.adminUser(username));
       if (this.#selected !== username) return;
-      mount(categories, detail.categoryProgress.length ? detail.categoryProgress.map(categoryCard) : h('div', { class: 'col-xs-12 text-muted' }, 'No category data.'));
+      mount(categories, detail.categoryProgress.length ? detail.categoryProgress.map(categoryCard) : h('div', { class: 'col-12 text-body-secondary' }, 'No category data.'));
       mount(lessonRows, detail.lessonDetails.length ? detail.lessonDetails.map(lessonRow) : h('tr', {}, h('td', { colspan: 4 }, 'No lesson data yet.')));
     } catch {
-      mount(categories, h('div', { class: 'col-xs-12 text-danger' }, 'Failed to load categories.'));
+      mount(categories, h('div', { class: 'col-12 text-danger' }, 'Failed to load categories.'));
       mount(lessonRows, h('tr', {}, h('td', { colspan: 4, class: 'text-danger' }, 'Failed to load detail.')));
     }
   }
@@ -160,9 +156,9 @@ export class AdminView {
     try {
       /** @type {PasswordResetDto} */
       const result = await this.#api.post(Endpoint.adminResetPassword(username));
-      message = ['alert alert-info', result.username, result.temporaryPassword];
+      message = ['alert alert-info mt-4', result.username, result.temporaryPassword];
     } catch {
-      message = ['alert alert-danger', username, '(error – see server logs)'];
+      message = ['alert alert-danger mt-4', username, '(error – see server logs)'];
     }
     const [cls, user, password] = message;
     this.#resetResult.className = cls;
@@ -180,23 +176,19 @@ export class AdminView {
 
 /** @param {UserDetailDto['categoryProgress'][number]} cat */
 function categoryCard(cat) {
-  const barClass = cat.percentage === 100 ? 'progress-bar-success' : 'progress-bar-info';
+  const barClass = cat.percentage === 100 ? 'bg-success' : 'bg-info';
   return h(
     'div',
-    { class: 'col-md-3 col-sm-6', style: 'margin-bottom:12px' },
+    { class: 'col-md-3 col-sm-6' },
     h(
       'div',
-      { style: 'border:1px solid #e7e7e7;padding:10px;border-radius:4px;background:#f9f9f9' },
-      h('div', {}, h('strong', {}, cat.category)),
-      h('div', { style: 'font-size:12px;color:#666' }, `${cat.solvedLessons} / ${cat.totalLessons} solved (${cat.percentage}%)`),
+      { class: 'wg-stat h-100' },
+      h('div', { class: 'fw-semibold' }, cat.category),
+      h('div', { class: 'wg-stat-label' }, `${cat.solvedLessons} / ${cat.totalLessons} solved (${cat.percentage}%)`),
       h(
         'div',
-        { class: 'progress', style: 'margin-top:5px;margin-bottom:0;height:12px' },
-        h(
-          'div',
-          { class: `progress-bar ${barClass}`, role: 'progressbar', style: `width:${cat.percentage}%;line-height:12px;font-size:10px` },
-          cat.percentage > 0 ? `${cat.percentage}%` : ''
-        )
+        { class: 'progress mt-2', role: 'progressbar', 'aria-label': cat.category, 'aria-valuenow': cat.percentage, 'aria-valuemin': 0, 'aria-valuemax': 100, style: 'height:6px' },
+        h('div', { class: `progress-bar ${barClass}`, style: `width:${cat.percentage}%` })
       )
     )
   );
@@ -206,10 +198,10 @@ function categoryCard(cat) {
 function lessonRow(lesson) {
   return h(
     'tr',
-    { class: lesson.solved ? 'success' : null },
+    {},
     h('td', {}, lesson.name),
-    h('td', {}, h('span', { class: 'label label-info' }, lesson.category)),
-    h('td', {}, lesson.solved ? h('span', { class: 'text-success' }, '✓ Solved') : h('span', { class: 'text-muted' }, 'Unsolved')),
+    h('td', {}, h('span', { class: 'badge text-bg-secondary' }, lesson.category)),
+    h('td', {}, lesson.solved ? h('span', { class: 'badge text-bg-success' }, 'Solved') : h('span', { class: 'text-body-secondary' }, 'Unsolved')),
     h('td', {}, lesson.attempts)
   );
 }

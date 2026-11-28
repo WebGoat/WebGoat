@@ -28,22 +28,22 @@ export class ReportCardView {
 
 /** @param {ReportCardDto} report */
 function overview(report) {
-  /** @type {[string, number][]} */
-  const rows = [
-    ['Total number of lessons', report.totalNumberOfLessons],
-    ['Total number of lessons solved', report.numberOfLessonsSolved],
-    ['Total number of assignments', report.totalNumberOfAssignments],
-    ['Total number of assignments solved', report.numberOfAssignmentsSolved],
+  /** @type {[string, string][]} */
+  const stats = [
+    ['Total number of lessons', String(report.totalNumberOfLessons)],
+    ['Total number of lessons solved', String(report.numberOfLessonsSolved)],
+    ['Total number of assignments', String(report.totalNumberOfAssignments)],
+    ['Total number of assignments solved', String(report.numberOfAssignmentsSolved)],
   ];
-  return panel(
-    h('div', { class: 'panel-heading alt' }, h('b', {}, 'Overview')),
+  return h(
+    'section',
+    { class: 'wg-card' },
+    h('h2', {}, 'Overview'),
     h(
-      'table',
-      { class: 'table' },
-      h(
-        'tbody',
-        {},
-        rows.map(([label, value]) => h('tr', {}, h('td', { width: '30%' }, label), h('td', { width: '70%' }, value)))
+      'div',
+      { class: 'wg-stat-grid' },
+      stats.map(([label, value]) =>
+        h('div', { class: 'wg-stat' }, h('div', { class: 'wg-stat-value' }, value), h('div', { class: 'wg-stat-label' }, label))
       )
     )
   );
@@ -51,30 +51,41 @@ function overview(report) {
 
 /** @param {ReportCardDto} report */
 function lessons(report) {
-  return panel(
-    h('div', { class: 'panel-heading' }, h('b', {}, 'Lesson overview')),
+  return h(
+    'section',
+    { class: 'wg-card' },
+    h('h2', {}, 'Lesson overview'),
     h(
-      'table',
-      { class: 'table' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Lesson name'), h('th', {}, 'Solved'), h('th', {}, 'Number of attempts'))),
+      'div',
+      { class: 'table-responsive' },
       h(
-        'tbody',
-        {},
-        report.lessonStatistics.map((lesson) =>
-          h(
-            'tr',
-            { class: lesson.solved ? 'success' : null },
-            h('td', {}, lesson.name),
-            h('td', {}, String(lesson.solved)),
-            h('td', {}, lesson.numberOfAttempts)
+        'table',
+        { class: 'table align-middle mb-0' },
+        h(
+          'thead',
+          {},
+          h('tr', {}, h('th', { scope: 'col' }, 'Lesson name'), h('th', { scope: 'col' }, 'Solved'), h('th', { scope: 'col' }, 'Number of attempts'))
+        ),
+        h(
+          'tbody',
+          {},
+          report.lessonStatistics.map((lesson) =>
+            h(
+              'tr',
+              {},
+              h('td', {}, lesson.name),
+              h(
+                'td',
+                {},
+                lesson.solved
+                  ? h('span', { class: 'badge text-bg-success' }, 'Solved')
+                  : h('span', { class: 'text-body-secondary' }, 'Not yet')
+              ),
+              h('td', {}, lesson.numberOfAttempts)
+            )
           )
         )
       )
     )
   );
-}
-
-/** @param {...HTMLElement} children */
-function panel(...children) {
-  return h('div', { class: 'panel panel-default', style: 'margin-top:25px' }, children);
 }

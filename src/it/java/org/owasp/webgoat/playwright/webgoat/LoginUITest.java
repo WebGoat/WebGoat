@@ -23,7 +23,7 @@ class LoginUITest extends PlaywrightTest {
     loginPage.login(Authentication.getTweety().name(), Authentication.getTweety().password());
 
     // logout
-    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("")).click();
+    page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("User menu")).click();
     page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Logout")).click();
 
     assertThat(loginPage.getSignInButton()).isVisible();

@@ -13,6 +13,7 @@ import { Lesson } from '../domain/lesson.js';
 import { Progress } from '../domain/progress.js';
 import { RouteKind } from '../router.js';
 import { HIDDEN_HINTS, currentPage } from '../state.js';
+import { mirrorBootstrap3Attributes } from './bootstrap3Compat.js';
 import { bindAssignmentForms, hideFeedback } from './forms.js';
 
 /** @typedef {import('../core/api.js').Api} Api */
@@ -71,6 +72,7 @@ export class LessonView {
     if (token !== this.#loadToken) return;
 
     jQuery()(this.#content).html(html);
+    mirrorBootstrap3Attributes(this.#content);
     hideFeedback(this.#content);
     bindAssignmentForms(this.#content, {
       onSolved: (assignment) =>

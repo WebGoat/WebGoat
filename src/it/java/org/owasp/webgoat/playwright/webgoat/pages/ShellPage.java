@@ -37,8 +37,13 @@ public class ShellPage extends LessonPage {
     getPage().navigate(webGoatUrl("start.mvc#" + hash));
   }
 
+  /** Expand a menu category; a category that is already expanded stays open. */
   public void openCategory(String category) {
-    menu.getByText(category, new Locator.GetByTextOptions().setExact(true)).click();
+    var title = menu.getByText(category, new Locator.GetByTextOptions().setExact(true));
+    var expanded = title.locator("xpath=..").getAttribute("aria-expanded");
+    if (!"true".equals(expanded)) {
+      title.click();
+    }
   }
 
   public Locator menuLesson(String title) {
