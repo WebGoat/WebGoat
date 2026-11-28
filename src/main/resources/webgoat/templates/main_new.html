@@ -17,8 +17,22 @@
     <link rel="stylesheet" type="text/css" th:href="@{/css/coderay.css}"/>
     <!--  end of CSS -->
 
-    <!-- Require.js used to load js asynchronously -->
-    <script src="js/libs/require.min.js" data-main="js/main"></script>
+    <!--
+      Classic scripts in a fixed order, so the global $ is always the same jQuery:
+      1. jQuery 2.1.4 + jQuery UI 1.10, deliberately outdated for the Vulnerable Components lesson,
+         moved out of the way as webgoat.customjs.jqueryVuln;
+      2. jQuery 3 + jQuery UI as the global $ for the lessons;
+      3. Bootstrap JS and Polyglot.
+      The shell itself is an ES module (js/main.js).
+    -->
+    <script th:src="@{/js/libs/jquery-2.1.4.min.js}"></script>
+    <script th:src="@{/js/libs/jquery-ui-1.10.4.js}"></script>
+    <script>window.webgoatVulnerableJQuery = jQuery.noConflict(true);</script>
+    <script th:src="@{/js/libs/jquery.min.js}"></script>
+    <script th:src="@{/js/libs/jquery-ui.min.js}"></script>
+    <script th:src="@{/js/libs/bootstrap.min.js}"></script>
+    <script th:src="@{/js/libs/polyglot.min.js}"></script>
+    <script type="module" th:src="@{/js/main.js}"></script>
     <meta http-equiv="Content-Type" content="text/id; charset=UTF-8"/>
     <title>WebGoat</title>
 </head>
@@ -244,49 +258,6 @@
     </div>
 </div>
 
-<!-- Show the number of e-mails in the mailbox on the mailbox button -->
-<script type="text/javascript">
-    (function () {
-        var button = document.getElementById('mailbox-button');
-        var badge = document.getElementById('mailbox-count');
-        if (!button || !badge) {
-            return;
-        }
-        function refreshMailboxCount() {
-            fetch(button.getAttribute('data-count-url'), {credentials: 'same-origin'})
-                .then(function (response) { return response.ok ? response.json() : null; })
-                .then(function (data) {
-                    var count = data ? data.count : 0;
-                    if (count > 0) {
-                        badge.textContent = count > 99 ? '99+' : count;
-                        badge.style.display = 'inline-block';
-                    } else {
-                        badge.style.display = 'none';
-                    }
-                })
-                .catch(function () { /* ignore, leave badge hidden */ });
-        }
-        // Open the mailbox in a separate popup window (reused on subsequent clicks).
-        button.addEventListener('click', function () {
-            var popup = window.open(
-                button.getAttribute('data-url'),
-                'webgoatMailbox',
-                'width=900,height=650,resizable=yes,scrollbars=yes');
-            if (popup) {
-                popup.focus();
-            }
-        });
-        refreshMailboxCount();
-        // Keep the count up to date while the user works on a lesson.
-        setInterval(refreshMailboxCount, 3000);
-        // Refresh immediately when the user returns to the WebGoat tab (e.g. after reading mail).
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) {
-                refreshMailboxCount();
-            }
-        });
-    })();
-</script>
 </body>
 
 
