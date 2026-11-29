@@ -7,6 +7,19 @@ import { Route } from '../router.js';
 
 /** @typedef {import('../core/api.js').MenuItemDto} MenuItemDto */
 
+/** The headings the categories are listed under. */
+export const MenuGroup = Object.freeze({
+  /** Introduction and General: first in the menu, without a heading. */
+  BASICS: 'basics',
+  OWASP_TOP_10: 'owasp',
+  PRACTICE: 'practice',
+});
+
+/** @typedef {typeof MenuGroup[keyof typeof MenuGroup]} MenuGroupValue */
+
+const BASICS_KEYS = new Set(['category.introduction', 'category.general']);
+const OWASP_KEY = /^category\.(a\d+)$/;
+
 /**
  * DOM id derived from a translated name. The ids are part of the page: the
  * search box and existing bookmarks/tests address menu entries by them.
@@ -36,14 +49,28 @@ export class MenuLesson {
 export class MenuCategory {
   /**
    * @param {string} id
-   * @param {string} title translated title
+   * @param {string} title translated title, e.g. `(A7) Identity & Auth Failure`
    * @param {readonly MenuLesson[]} lessons
+   * @param {string} code OWASP code, e.g. `A7`; empty for the other categories
+   * @param {MenuGroupValue} group
    */
-  constructor(id, title, lessons) {
+  constructor(id, title, lessons, code, group) {
     this.id = id;
     this.title = title;
     this.lessons = lessons;
+    this.code = code;
+    this.group = group;
     Object.freeze(this);
+  }
+
+  /** The title without its `(A7)` prefix; the menu shows the code separately. */
+  get name() {
+    return this.code ? this.title.replace(`(${this.code})`, '').trim() : this.title;
+  }
+
+  /** Number of solved lessons. */
+  get solved() {
+    return this.lessons.filter((lesson) => lesson.complete).length;
   }
 
   /**
@@ -57,8 +84,19 @@ export class MenuCategory {
       const lessonTitle = t(child.name);
       return new MenuLesson(`${id}-${menuId(lessonTitle)}`, lessonTitle, Route.parse(child.link ?? ''), child.complete);
     });
-    return new MenuCategory(id, title, Object.freeze(lessons));
+    const code = OWASP_KEY.exec(dto.name)?.[1].toUpperCase() ?? '';
+    return new MenuCategory(id, title, Object.freeze(lessons), code, groupOf(dto.name, code));
   }
+}
+
+/**
+ * @param {string} key label key of the category
+ * @param {string} code
+ * @returns {MenuGroupValue}
+ */
+function groupOf(key, code) {
+  if (code) return MenuGroup.OWASP_TOP_10;
+  return BASICS_KEYS.has(key) ? MenuGroup.BASICS : MenuGroup.PRACTICE;
 }
 
 /**

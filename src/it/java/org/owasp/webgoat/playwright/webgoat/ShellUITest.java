@@ -240,4 +240,33 @@ class ShellUITest extends PlaywrightTest {
     shell.getPage().waitForFunction("() => localStorage.getItem('access_token') !== null");
     assertThat(shell.getPage().evaluate("() => localStorage.getItem('refresh_token')")).isNotNull();
   }
+
+  @Test
+  @DisplayName("the menu groups the categories, marks the open one and previews a lesson on hover")
+  void menuGroupsAndHover(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.open(new LessonName("JWT"));
+
+    var menu = shell.getMenu();
+    assertThat(menu.locator(".wg-nav-heading"))
+        .hasText(new String[] {"OWASP Top 10", "More practice"});
+    assertThat(menu.locator(".wg-nav-group").first()).containsText("Introduction");
+
+    var category = shell.menuCategory("(A7) Identity & Auth Failure");
+    assertThat(category).hasAttribute("aria-expanded", "true");
+    assertThat(category.locator(".wg-nav-code")).hasText("A7");
+    assertThat(category.locator(".wg-nav-code")).hasCSS("color", "rgb(255, 155, 140)");
+
+    var accent = "rgb(194, 38, 27)";
+    assertThat(shell.menuLesson("JWT tokens")).hasCSS("background-color", accent);
+    var other = shell.menuLesson("Password reset");
+    assertThat(other).not().hasCSS("background-color", accent);
+    other.hover();
+    assertThat(other).hasCSS("background-color", accent);
+
+    // Re-rendering the menu keeps the keyboard focus on the category.
+    category.press("Enter");
+    assertThat(category).hasAttribute("aria-expanded", "false");
+    assertThat(category).isFocused();
+  }
 }

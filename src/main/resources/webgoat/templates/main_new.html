@@ -41,18 +41,12 @@
 
 <div class="wg-shell" id="container">
     <aside class="wg-sidebar" id="sidebar" aria-label="Lessons">
-        <a th:href="@{/welcome.mvc}" class="wg-brand">
-            <span class="wg-logo" aria-hidden="true"><img th:src="@{/css/img/logo.svg}" alt="" width="26" height="27"/></span>
-            <span>WebGoat</span>
-        </a>
-        <div class="wg-overall-progress" id="overall-progress" hidden="hidden">
-            <div class="d-flex justify-content-between">
-                <span class="text-white-50">Progress</span>
-                <span class="fw-semibold" id="overall-progress-count"></span>
-            </div>
-            <div class="progress" role="progressbar" aria-label="Lessons solved" id="overall-progress-bar">
-                <div class="progress-bar"></div>
-            </div>
+        <div class="wg-sidebar-head">
+            <a th:href="@{/welcome.mvc}" class="wg-brand">
+                <span class="wg-logo" aria-hidden="true"><img th:src="@{/css/img/logo.svg}" alt="" width="26" height="27"/></span>
+                <span>WebGoat</span>
+            </a>
+            <span class="wg-overall-progress" id="overall-progress" th:title="#{menu.progress}" hidden="hidden"></span>
         </div>
         <nav id="menu-container" aria-label="Lesson menu"></nav>
     </aside>
