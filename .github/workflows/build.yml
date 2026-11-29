@@ -20,7 +20,7 @@ jobs:
             -   name: Setup python
                 uses: actions/setup-python@v7
                 with:
-                    python-version: "3.9"
+                    python-version: "3.13"
             -   name: Setup Java
                 uses: ./.github/actions/java-setup
                 with:
