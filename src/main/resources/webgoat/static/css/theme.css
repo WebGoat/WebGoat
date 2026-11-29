@@ -135,6 +135,15 @@ body {
   color: var(--bs-body-color);
 }
 
+/* The wolf is a black SVG; as a mask it takes the button's text colour in both themes. */
+.wg-wolf-icon {
+  width: 20px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: url('img/wolf.svg') center / contain no-repeat;
+  mask: url('img/wolf.svg') center / contain no-repeat;
+}
+
 .wg-badge {
   position: absolute;
   top: -6px;

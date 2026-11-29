@@ -71,8 +71,9 @@
                 <input type="search" id="search" name="search" autocomplete="off" th:placeholder="#{searchmenu}"/>
             </label>
             <nav class="wg-actions" aria-label="Actions">
-                <a th:href="@{/WebWolf}" target="_blank" rel="noopener" class="wg-icon-button" id="webwolf-button">
-                    WebWolf <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                <a th:href="@{/WebWolf}" target="_blank" rel="noopener" class="wg-icon-button" id="webwolf-button"
+                   title="WebWolf" aria-label="WebWolf">
+                    <span class="wg-wolf-icon" aria-hidden="true"></span>
                 </a>
                 <button type="button" class="wg-icon-button" id="mailbox-button" th:title="#{mailbox}"
                         th:aria-label="#{mailbox}" th:data-url="@{/mail}" th:data-count-url="@{/mail/count}">
