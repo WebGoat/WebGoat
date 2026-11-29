@@ -210,4 +210,34 @@ class ShellUITest extends PlaywrightTest {
       assertThat(page.locator("#admin-detail-table")).containsText("HTTP Basics");
     }
   }
+
+  @Test
+  @DisplayName("browsers check static files for a newer version and do not reuse old shell scripts")
+  void staticFilesAreRevalidated(Browser browser) {
+    var page = Authentication.sylvester(browser);
+    for (var path : new String[] {"js/main.js", "js/goatApp/app.js", "css/coderay.css"}) {
+      var response = page.request().get(webGoatUrl(path));
+      assertThat(response.ok()).isTrue();
+      assertThat(response.headers().get("cache-control")).isEqualTo("no-cache");
+    }
+
+    page.navigate(webGoatUrl("start.mvc"));
+    assertThat(page.locator("script[src*='js/main.js?v=']")).hasCount(1);
+    assertThat(page.locator("script[src*='js/libs/jquery-ui-1.10.4.js?v=']")).hasCount(1);
+
+    // Lesson scripts that changed for jQuery 4
+    assertThat(page.request().get(webGoatUrl("JWT.lesson")).text()).contains("jwt-buy.js?v=", "jwt-refresh.js?v=");
+    assertThat(page.request().get(webGoatUrl("ClientSideFiltering.lesson")).text())
+        .contains("clientSideFilteringFree.js?v=");
+  }
+
+  @Test
+  @DisplayName("the JWT lesson logs in and stores its tokens when it opens")
+  void jwtLessonStoresTokens(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.open(new LessonName("JWT"));
+
+    shell.getPage().waitForFunction("() => localStorage.getItem('access_token') !== null");
+    assertThat(shell.getPage().evaluate("() => localStorage.getItem('refresh_token')")).isNotNull();
+  }
 }

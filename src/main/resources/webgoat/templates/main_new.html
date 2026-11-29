@@ -25,15 +25,17 @@
       2. jQuery 4 + jQuery UI as the global $ for the lessons;
       3. Bootstrap JS and Polyglot.
       The shell itself is an ES module (js/main.js).
+      main.js and jquery-ui-1.10.4.js existed before the rewrite with RequireJS code in them. The
+      version in their URL keeps browsers from using an old cached copy.
     -->
     <script th:src="@{/js/libs/jquery-2.1.4.min.js}"></script>
-    <script th:src="@{/js/libs/jquery-ui-1.10.4.js}"></script>
+    <script th:src="@{/js/libs/jquery-ui-1.10.4.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
     <script>window.webgoatVulnerableJQuery = jQuery.noConflict(true);</script>
     <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
     <script th:src="@{/webjars/jquery-ui/jquery-ui.min.js}"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/js/libs/polyglot.min.js}"></script>
-    <script type="module" th:src="@{/js/main.js}"></script>
+    <script type="module" th:src="@{/js/main.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 </head>
 <body>
 
