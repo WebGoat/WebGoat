@@ -16,7 +16,7 @@
     <div class="alert alert-success" role="status" th:if="${param.logout}"
          th:text="#{logged_out}">You've been logged out successfully.</div>
 
-    <form th:action="@{/login}" method="POST" class="d-flex flex-column gap-3">
+    <form th:action="@{/login}" method="POST" data-keep-route="true" class="d-flex flex-column gap-3">
         <div>
             <label for="exampleInputEmail1" class="form-label" th:text="#{username}">Username</label>
             <input autofocus="autofocus" type="text" class="form-control" id="exampleInputEmail1"
@@ -37,5 +37,6 @@
             <i class="bi bi-github" aria-hidden="true"></i> GitHub</a>
     </div>
 </main>
+<script type="module" th:src="@{/js/login.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 </body>
 </html>

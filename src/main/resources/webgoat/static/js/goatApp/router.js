@@ -46,6 +46,8 @@ export class Route {
   static NONE = new Route(RouteKind.NONE);
   static REPORT_CARD = new Route(RouteKind.REPORT_CARD);
   static ADMIN_PANEL = new Route(RouteKind.ADMIN_PANEL);
+  /** Opened when the address has no route. */
+  static START = Route.lesson('WebGoatIntroduction');
 
   /**
    * @param {string} name lesson name, with or without `.lesson`
@@ -148,6 +150,9 @@ function safeDecode(value) {
 
 /**
  * Follows `location.hash` and calls back with the parsed route.
+ *
+ * A change to a hash without a route is ignored, so the current page stays
+ * open. Many lessons have placeholder links with `href="#"`.
  */
 export class Router {
   /** @param {(route: Route) => void} onRoute */
@@ -156,8 +161,17 @@ export class Router {
   }
 
   start() {
-    window.addEventListener('hashchange', () => this.onRoute(this.current()));
-    this.onRoute(this.current());
+    window.addEventListener('hashchange', () => {
+      const route = this.current();
+      if (route.kind !== RouteKind.NONE) this.onRoute(route);
+    });
+    const route = this.current();
+    if (route.kind === RouteKind.NONE) {
+      // Replaces the history entry, so the back button does not return to an empty page.
+      window.location.replace(Route.START.hash);
+    } else {
+      this.onRoute(route);
+    }
   }
 
   /** @returns {Route} */
