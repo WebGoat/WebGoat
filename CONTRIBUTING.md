@@ -133,11 +133,11 @@ When you close the window, WebGoat stops. The build fails if an attack failed or
 
 The demo has its own ports (18280 and 19290) and its own data, so it does not change the users and progress of a WebGoat you already use. The data is in the `webgoat_18280` directory in the temporary directory of your system. You can run the demo again without removing it, because it first resets all lessons.
 
-| Option | Default | Description |
-|---|---|---|
-| `-Dplaywright.headed=false` | `true` | Run without a visible browser. WebGoat stops at the end. Use this to check that every lesson can be solved, for example before a release. |
-| `-Dplaywright.slowmo=500` | `150` | Wait this number of milliseconds after every browser action. |
-| `-Dwebgoat.port=...` and `-Dwebwolf.port=...` | `18280` and `19290` | Use other ports. This also uses another data directory. |
+|                    Option                     |       Default       |                                                                Description                                                                |
+|-----------------------------------------------|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| `-Dplaywright.headed=false`                   | `true`              | Run without a visible browser. WebGoat stops at the end. Use this to check that every lesson can be solved, for example before a release. |
+| `-Dplaywright.slowmo=500`                     | `150`               | Wait this number of milliseconds after every browser action.                                                                              |
+| `-Dwebgoat.port=...` and `-Dwebwolf.port=...` | `18280` and `19290` | Use other ports. This also uses another data directory.                                                                                   |
 
 Tests with `@Tag(Demo.NOT_IN_DEMO)` are not part of the demo. Use this tag for a test that resets a lesson halfway, or that does not solve anything.
 
