@@ -150,6 +150,19 @@ To change the IP address add the following variable to the `WebGoat/webgoat-cont
 server.address=x.x.x.x
 ```
 
+### Watch a browser solve every lesson
+
+This command starts a separate WebGoat, and a browser solves the lessons while you watch:
+
+```Shell
+# On Linux/Mac:
+./mvnw verify "-Pstart-server,demo"
+# On Windows:
+./mvnw.cmd verify "-Pstart-server,demo"
+```
+
+See [Browser tests and demo](CONTRIBUTING.md#browser-tests-and-demo) for the options.
+
 ## 4. Run with custom menu
 
 For specialist only. There is a way to set up WebGoat with a personalized menu. You can leave out some menu categories or individual lessons by setting certain environment variables.
