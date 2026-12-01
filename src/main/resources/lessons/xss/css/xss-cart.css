@@ -1,0 +1,122 @@
+/* The cart follows its own width, because the menu takes space on larger screens. */
+#lessonContent:has(> form > .xss-cart) {
+  container-type: inline-size;
+}
+
+.xss-cart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.xss-cart-header {
+  grid-column: 1 / -1;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.xss-cart-header .bi {
+  margin-right: 0.35rem;
+  color: var(--wg-accent-text);
+}
+
+.xss-cart-items {
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--wg-surface);
+  list-style: none;
+}
+
+.xss-cart-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 84px 96px;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.xss-cart-item + .xss-cart-item {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.xss-cart-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--wg-inset);
+  color: var(--wg-accent-text);
+  font-size: 1.4rem;
+}
+
+.xss-cart-name {
+  font-weight: 600;
+}
+
+.xss-cart-price,
+.xss-cart-quantity label {
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+}
+
+.xss-cart-line-total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.xss-cart-checkout {
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--wg-surface);
+}
+
+.xss-cart-title {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.xss-cart-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.attack-container .xss-cart-checkout input.form-control {
+  max-width: none;
+  margin-bottom: 0.75rem;
+}
+
+@container (max-width: 780px) {
+  .xss-cart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 480px) {
+  .xss-cart-item {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+
+  .xss-cart-product {
+    grid-column: 2 / -1;
+  }
+
+  .xss-cart-quantity {
+    grid-column: 2;
+    max-width: 84px;
+  }
+}

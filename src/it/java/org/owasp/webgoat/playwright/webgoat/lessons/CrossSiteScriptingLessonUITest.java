@@ -72,6 +72,29 @@ class CrossSiteScriptingLessonUITest extends PlaywrightTest {
   }
 
   @Test
+  @DisplayName("the shopping cart updates the totals and sends the same fields")
+  void shoppingCart() {
+    lesson.goToPage(7);
+    var totals = lesson.getVisibleLessonPage().locator(".xss-cart-line-total");
+    var total = lesson.getVisibleLessonPage().locator("#xss-cart-total");
+    assertThat(totals).hasText(new String[] {"$69.99", "$27.99", "$1,599.99", "$299.99"});
+    assertThat(total).hasText("$1,997.96");
+
+    lesson.field("QTY1").fill("2");
+    assertThat(totals).hasText(new String[] {"$139.98", "$27.99", "$1,599.99", "$299.99"});
+    assertThat(total).hasText("$2,067.95");
+
+    var request =
+        lesson
+            .getPage()
+            .waitForRequest(
+                "**/CrossSiteScripting/attack5a?*", () -> lesson.button("Purchase").click());
+    assertThat(request.url())
+        .endsWith("?QTY1=2&QTY2=1&QTY3=1&QTY4=1&field1=4128+3214+0002+1999&field2=111");
+    assertThat(lesson.output()).containsText("$2067.95");
+  }
+
+  @Test
   @DisplayName("the test route runs a script that returns the number")
   void domBasedScript() {
     lesson.goToPage(10);
