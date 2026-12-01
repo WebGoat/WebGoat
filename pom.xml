@@ -500,7 +500,6 @@
           <!-- Let spring-boot:run read edited lesson resources without a Maven resource copy. -->
           <addResources>true</addResources>
           <excludeDevtools>true</excludeDevtools>
-          <executable>true</executable>
           <mainClass>org.owasp.webgoat.server.StartWebGoat</mainClass>
           <!-- See http://docs.spring.io/spring-boot/docs/current/reference/html/howto-build.html#howto-extract-specific-libraries-when-an-executable-jar-runs -->
           <requiresUnpack>
@@ -510,13 +509,6 @@
             </dependency>
           </requiresUnpack>
         </configuration>
-        <executions>
-          <execution>
-            <goals>
-              <goal>repackage</goal>
-            </goals>
-          </execution>
-        </executions>
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
