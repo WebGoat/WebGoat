@@ -12,6 +12,7 @@ import com.microsoft.playwright.options.FilePayload;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -39,16 +40,73 @@ class PathTraversalLessonUITest extends PlaywrightTest {
     lesson.assertNoPageErrors();
   }
 
+  private static final Pattern DEFAULT_PICTURE = Pattern.compile("/images/account\\.png$");
+  private static final Pattern CHOSEN_PICTURE = Pattern.compile("^blob:");
+
+  /** A picture of one pixel. */
+  private static final byte[] PIXEL =
+      Base64.getDecoder()
+          .decode(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAA"
+                  + "AABJRU5ErkJggg==");
+
   private static final FilePayload IMAGE =
       new FilePayload("test.jpg", "image/jpeg", "image".getBytes(StandardCharsets.UTF_8));
+
+  @Test
+  @DisplayName("every upload form shows a file field with a label and the chosen file")
+  void chooseFile() {
+    for (int page : new int[] {2, 3, 4, 7}) {
+      lesson.goToPage(page);
+      var form = lesson.getVisibleLessonPage().locator(".upload-container");
+      var fileField = form.locator("input[type=file]");
+      assertThat(fileField).isVisible();
+      assertThat(fileField).hasCSS("opacity", "1");
+      assertThat(fileField)
+          .hasAccessibleName(
+              Pattern.compile(page == 7 ? "Choose a ZIP file" : "Choose a profile picture"));
+      assertThat(form.locator("label.preview"))
+          .hasAttribute("for", fileField.getAttribute("id"));
+
+      fileField.setInputFiles(IMAGE);
+      assertThat(fileField).hasValue(Pattern.compile("test\\.jpg$"));
+    }
+  }
+
+  @Test
+  @DisplayName("the chosen picture is shown, also after the upload")
+  void showChosenPicture() {
+    for (int page : new int[] {2, 3, 4}) {
+      lesson.goToPage(page);
+      var picture = lesson.getVisibleLessonPage().locator(".preview-img");
+      var fileField = lesson.getVisibleLessonPage().locator("input[type=file]");
+      assertThat(picture).hasAttribute("src", DEFAULT_PICTURE);
+
+      fileField.setInputFiles(new FilePayload("picture.jpeg", "image/png", PIXEL));
+      assertThat(picture).hasAttribute("src", CHOSEN_PICTURE);
+      assertThat(picture).hasJSProperty("naturalWidth", 1);
+      lesson.button("Update").click();
+      assertThat(lesson.feedback()).containsText("Profile has been updated");
+      assertThat(picture).hasAttribute("src", CHOSEN_PICTURE);
+      assertThat(picture).hasJSProperty("naturalWidth", 1);
+
+      // Neither of these files can be shown: a text file and a broken picture.
+      fileField.setInputFiles(
+          new FilePayload("file.txt", "text/plain", "text".getBytes(StandardCharsets.UTF_8)));
+      assertThat(picture).hasAttribute("src", DEFAULT_PICTURE);
+      fileField.setInputFiles(new FilePayload("picture.png", "image/png", PIXEL));
+      assertThat(picture).hasAttribute("src", CHOSEN_PICTURE);
+      fileField.setInputFiles(IMAGE);
+      assertThat(picture).hasAttribute("src", DEFAULT_PICTURE);
+    }
+  }
 
   @Test
   @DisplayName("the full name changes the directory of the upload")
   void changeName() {
     lesson.goToPage(2);
     upload(IMAGE);
-    assertThat(lesson.getVisibleLessonPage().locator("#preview"))
-        .hasAttribute("src", Pattern.compile("^data:image/png;base64,.+"));
+    assertThat(lesson.feedback()).containsText("Profile has been updated");
     lesson.assertNotSolved(2);
 
     lesson.field("fullName").fill("../test");

@@ -1,3 +1,38 @@
+/**
+ * Show the chosen picture. It stays after the upload, because the server only returns pictures
+ * with the extension jpg or png, and the full name often has no extension.
+ */
+function showChosenPicture(inputId, previewId) {
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+    const defaultPicture = preview.src;
+    let chosenPicture;
+
+    function show(picture) {
+        if (chosenPicture) {
+            URL.revokeObjectURL(chosenPicture);
+        }
+        chosenPicture = picture;
+        preview.src = picture ?? defaultPicture;
+    }
+
+    input.addEventListener("change", function () {
+        const file = input.files[0];
+        show(file?.type.startsWith("image/") ? URL.createObjectURL(file) : undefined);
+    });
+    preview.addEventListener("error", function () {
+        if (chosenPicture) {
+            show(undefined);
+        }
+    });
+}
+
+$(function () {
+    showChosenPicture("uploadedFile", "preview");
+    showChosenPicture("uploadedFileFix", "previewFix");
+    showChosenPicture("uploadedFileRemoveUserInput", "previewRemoveUserInput");
+});
+
 webgoat.customjs.profileUpload = function () {
 
     var picture = document.getElementById("uploadedFile").files[0];
@@ -7,12 +42,6 @@ webgoat.customjs.profileUpload = function () {
     formData.append("email", $("#email").val());
     formData.append("password", $("#password").val());
     return formData;
-}
-
-webgoat.customjs.profileUploadCallback = function () {
-    $.get("PathTraversal/profile-picture", function (result, status) {
-        document.getElementById("preview").src = "data:image/png;base64," + result;
-    });
 }
 
 webgoat.customjs.profileUploadFix = function () {
@@ -25,13 +54,6 @@ webgoat.customjs.profileUploadFix = function () {
     return formData;
 }
 
-webgoat.customjs.profileUploadCallbackFix = function () {
-    $.get("PathTraversal/profile-picture", function (result, status) {
-        document.getElementById("previewFix").src = "data:image/png;base64," + result;
-    });
-}
-
-
 webgoat.customjs.profileUploadRemoveUserInput = function () {
     var picture = document.getElementById("uploadedFileRemoveUserInput").files[0];
     var formData = new FormData();
@@ -40,19 +62,6 @@ webgoat.customjs.profileUploadRemoveUserInput = function () {
     formData.append("email", $("#emailRemoveUserInput").val());
     formData.append("password", $("#passwordRemoveUserInput").val());
     return formData;
-}
-
-webgoat.customjs.profileUploadCallbackRemoveUserInput = function () {
-    $.get("PathTraversal/profile-picture", function (result, status) {
-        document.getElementById("previewRemoveUserInput").src = "data:image/png;base64," + result;
-    });
-}
-
-
-webgoat.customjs.profileUploadCallbackRetrieval = function () {
-    $.get("PathTraversal/profile-picture", function (result, status) {
-        document.getElementById("previewRetrieval").src = "data:image/png;base64," + result;
-    });
 }
 
 function newRandomPicture() {
