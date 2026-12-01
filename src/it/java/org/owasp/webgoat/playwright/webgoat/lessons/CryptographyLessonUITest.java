@@ -27,6 +27,8 @@ import org.owasp.webgoat.playwright.webgoat.pages.lessons.AssignmentPage;
 
 class CryptographyLessonUITest extends PlaywrightTest {
 
+  private static final Pattern HASH = Pattern.compile("^[0-9A-F]{32,}$");
+
   private AssignmentPage lesson;
 
   @BeforeEach
@@ -38,6 +40,19 @@ class CryptographyLessonUITest extends PlaywrightTest {
   @AfterEach
   void noPageErrors() {
     lesson.assertNoPageErrors();
+  }
+
+  @Test
+  @DisplayName("the lesson is called Cryptographic Basics and every field has a label")
+  void titleAndLabels() {
+    assertThat(lesson.getPage().locator("#lesson-title")).hasText("Cryptographic Basics");
+    for (int page : new int[] {2, 3, 4, 6, 8}) {
+      lesson.goToPage(page);
+      assertThat(lesson.getVisibleLessonPage().locator(".lesson-panel")).isVisible();
+      for (var field : lesson.getVisibleLessonPage().locator(".attack-form input").all()) {
+        assertThat(field).hasAccessibleName(Pattern.compile("\\S"));
+      }
+    }
   }
 
   @Test
@@ -67,7 +82,7 @@ class CryptographyLessonUITest extends PlaywrightTest {
     lesson.goToPage(3);
     var encoded =
         Pattern.compile("\\{xor}([\\w+/=]+)")
-            .matcher(lesson.getVisibleLessonPage().locator("form").textContent());
+            .matcher(loaded("#xortoken", "{xor}"));
     assertThat(encoded.find()).isTrue();
     var bytes = Base64.getDecoder().decode(encoded.group(1));
     for (int i = 0; i < bytes.length; i++) {
@@ -82,10 +97,34 @@ class CryptographyLessonUITest extends PlaywrightTest {
   @DisplayName("the passwords behind the hashes can be found")
   void findHashedPasswords() throws Exception {
     lesson.goToPage(4);
-    lesson.field("answer_pwd1").fill(findSecret(loaded("#md5token", ""), "MD5"));
-    lesson.field("answer_pwd2").fill(findSecret(loaded("#sha256token", ""), "SHA-256"));
+    lesson.field("answer_pwd1").fill(findSecret(loaded("#md5token", HASH), "MD5"));
+    lesson.field("answer_pwd2").fill(findSecret(loaded("#sha256token", HASH), "SHA-256"));
     submit();
     lesson.assertSolved(4);
+  }
+
+  @Test
+  @DisplayName("the hashes stay the same when they are requested again")
+  void hashesStayTheSame() {
+    lesson.goToPage(4);
+    var md5 = loaded("#md5token", HASH);
+    var sha256 = loaded("#sha256token", HASH);
+
+    // A new password is chosen at random from a short list, so one request can miss a change.
+    for (int i = 0; i < 20; i++) {
+      assertThat(requestHash("md5")).isEqualTo(md5);
+      assertThat(requestHash("sha256")).isEqualTo(sha256);
+    }
+  }
+
+  /** Request the hash in the browser, with the session of the user. */
+  private String requestHash(String algorithm) {
+    return (String)
+        lesson
+            .getPage()
+            .evaluate(
+                "async algorithm => (await fetch('crypto/hashing/' + algorithm)).text()",
+                algorithm);
   }
 
   @Test
@@ -120,18 +159,24 @@ class CryptographyLessonUITest extends PlaywrightTest {
         return secret;
       }
     }
-    throw new AssertionError("No password for " + hash + " in " + Arrays.toString(HashingAssignment.SECRETS));
+    throw new AssertionError(
+        "No password for " + hash + " in " + Arrays.toString(HashingAssignment.SECRETS));
   }
 
   /** The text of an element that a lesson script fills. */
   private String loaded(String selector, String expected) {
     Locator element = lesson.getVisibleLessonPage().locator(selector);
-    assertThat(element).not().isEmpty();
+    assertThat(element).containsText(expected);
+    return element.textContent();
+  }
+
+  private String loaded(String selector, Pattern expected) {
+    Locator element = lesson.getVisibleLessonPage().locator(selector);
     assertThat(element).containsText(expected);
     return element.textContent();
   }
 
   private void submit() {
-    lesson.button("post the answer").click();
+    lesson.getVisibleLessonPage().locator(".attack-form button[type='submit']").click();
   }
 }

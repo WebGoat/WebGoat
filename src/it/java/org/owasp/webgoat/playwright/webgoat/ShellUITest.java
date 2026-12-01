@@ -10,13 +10,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
+import java.util.Arrays;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.ShellPage;
@@ -159,6 +162,66 @@ class ShellUITest extends PlaywrightTest {
     }
 
     @Test
+    @DisplayName("the feedback lights up after every answer, also when the text is the same")
+    void repeatedFeedback(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.open(new LessonName("TimingAttacks"));
+      shell.navigateTo(8);
+      var page = shell.getVisibleLessonPage();
+      var feedback = page.locator(".attack-feedback");
+      page.locator("input[value='early-exit']").check();
+
+      // Two wrong answers with the same feedback, then the correct one.
+      for (var repair : new String[] {"string-equals", "string-equals", "message-digest"}) {
+        var solved = repair.equals("message-digest");
+        page.locator("input[value='%s']".formatted(repair)).check();
+        page.getByRole(
+                AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Review the repair"))
+            .click();
+        shell
+            .getPage()
+            .waitForFunction(
+                "([el, color]) => el.getAnimations().some(a =>"
+                    + " a.effect.getKeyframes()[0].backgroundColor.includes(color))",
+                Arrays.asList(
+                    feedback.elementHandle(), solved ? "--wg-ok" : "--wg-accent-text"));
+        assertThat(feedback)
+            .containsText(solved ? "Correct." : "merely makes measurement harder");
+        shell
+            .getPage()
+            .waitForFunction("el => el.getAnimations().length === 0", feedback.elementHandle());
+      }
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+          "CIA",
+          "CrossSiteScripting",
+          "HttpBasics",
+          "JWT",
+          "OpenRedirect",
+          "SqlInjectionAdvanced",
+          "WebAuthn"
+        })
+    @DisplayName("all quizzes look the same and do not use an old stylesheet or script")
+    void quizzes(String lesson, Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.open(new LessonName(lesson));
+
+      var page = shell.getPage();
+      assertThat(page.locator("link[href*='/css/quiz.css?v=']")).hasCount(1);
+      assertThat(page.locator(".attack-container.quiz .attack-feedback")).hasCount(1);
+      var question = page.locator(".quiz_question.lesson-question").first();
+      assertThat(question.locator("legend")).hasText(Pattern.compile("^1\\."));
+      assertThat(question.locator(".form-check > .form-check-input + .form-check-label"))
+          .not()
+          .hasCount(0);
+      assertThat(question).hasCSS("border-top-width", "1px");
+      assertThat(question).not().hasCSS("border-top-color", "rgb(255, 255, 255)");
+    }
+
+    @Test
     @DisplayName("resetting a lesson clears feedback, output and progress")
     void resetLesson(Browser browser) {
       var shell = new ShellPage(Authentication.tweety(browser));
@@ -241,6 +304,41 @@ class ShellUITest extends PlaywrightTest {
       var report = shell.getPage().locator("#report-card-page");
       assertThat(report).containsText("Total number of lessons");
       assertThat(report.getByRole(AriaRole.CELL, new Locator.GetByRoleOptions().setName("HTTP Basics").setExact(true))).isVisible();
+    }
+
+    @ParameterizedTest(name = "{0} of 46 lessons and {1} of 130 assignments")
+    @CsvSource({"0, 0, 0, 0", "0, 6, 1, 0", "23, 65, 2, 0", "46, 130, 2, 2"})
+    @DisplayName("the totals of solved lessons and assignments turn green")
+    void solvedTotals(int lessons, int assignments, int green, int complete, Browser browser)
+        throws Exception {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      var report =
+          """
+          {"totalNumberOfLessons":46,"numberOfLessonsSolved":%d,
+          "totalNumberOfAssignments":130,"numberOfAssignmentsSolved":%d,"lessonStatistics":[]}
+          """
+              .formatted(lessons, assignments);
+      try (var response =
+          shell
+              .getPage()
+              .route(
+                  "**/service/reportcard.mvc",
+                  route ->
+                      route.fulfill(
+                          new Route.FulfillOptions()
+                              .setContentType("application/json")
+                              .setBody(report)))) {
+        shell.openHash("reportCard");
+        var totals = shell.getPage().locator(".wg-stat");
+        assertThat(totals).hasCount(4);
+        assertThat(totals.locator(".wg-stat-value"))
+            .hasText(
+                new String[] {"46", String.valueOf(lessons), "130", String.valueOf(assignments)});
+        assertThat(shell.getPage().locator(".wg-stat-solved")).hasCount(green);
+        assertThat(shell.getPage().locator(".wg-stat-complete")).hasCount(complete);
+        assertThat(totals.nth(0)).not().hasClass(Pattern.compile("wg-stat-solved"));
+        assertThat(totals.nth(2)).not().hasClass(Pattern.compile("wg-stat-solved"));
+      }
     }
 
     @Test
