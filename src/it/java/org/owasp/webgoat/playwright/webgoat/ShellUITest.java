@@ -11,7 +11,10 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Route;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FormData;
+import com.microsoft.playwright.options.RequestOptions;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
@@ -201,10 +204,10 @@ class ShellUITest extends PlaywrightTest {
           "HttpBasics",
           "JWT",
           "OpenRedirect",
+          "PromptInjection",
           "SqlInjectionAdvanced",
           "WebAuthn"
         })
-          "PromptInjection",
     @DisplayName("all quizzes look the same and do not use an old stylesheet or script")
     void quizzes(String lesson, Browser browser) {
       var shell = new ShellPage(Authentication.tweety(browser));
@@ -220,6 +223,29 @@ class ShellUITest extends PlaywrightTest {
           .hasCount(0);
       assertThat(question).hasCSS("border-top-width", "1px");
       assertThat(question).not().hasCSS("border-top-color", "rgb(255, 255, 255)");
+    }
+
+    @Test
+    @DisplayName("a click on a page link still works when the progress changes during the click")
+    void progressChangesDuringClick(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.resetLesson(HTTP_BASICS);
+      shell.open(HTTP_BASICS);
+      shell.navigateTo(2);
+      var page = shell.getPage();
+      assertThat(page).hasURL(Pattern.compile("HttpBasics\\.lesson/1$"));
+      assertThat(page.locator(".attack-link.solved-true")).hasCount(0);
+
+      shell.pageLink(3).hover();
+      page.mouse().down();
+      var answer = RequestOptions.create().setForm(FormData.create().set("person", "goat"));
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), answer)).isOK();
+      // The page asks for the progress every 5 seconds.
+      assertThat(page.locator(".attack-link.solved-true"))
+          .hasCount(1, new LocatorAssertions.HasCountOptions().setTimeout(15_000));
+      page.mouse().up();
+
+      assertThat(page).hasURL(Pattern.compile("HttpBasics\\.lesson/2$"));
     }
 
     @Test

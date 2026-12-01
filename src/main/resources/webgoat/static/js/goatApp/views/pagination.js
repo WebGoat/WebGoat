@@ -9,7 +9,7 @@
  * exactly the page number.
  */
 
-import { h, mount } from '../core/dom.js';
+import { h, update } from '../core/dom.js';
 import { PageStatus } from '../domain/lesson.js';
 import { Route } from '../router.js';
 import { currentPage } from '../state.js';
@@ -61,7 +61,7 @@ export class PaginationView {
     const assignments = statuses.filter((s) => s !== PageStatus.CONTENT).length;
     const solved = statuses.filter((s) => s === PageStatus.SOLVED).length;
 
-    mount(
+    update(
       this.#controls,
       h(
         'nav',
@@ -76,7 +76,7 @@ export class PaginationView {
       )
     );
 
-    mount(
+    update(
       this.#pager,
       this.#step(lesson, lesson.pages[current.index - 1], 'show-prev-page', 'Previous', 'bi-arrow-left'),
       this.#step(lesson, lesson.pages[current.index + 1], 'show-next-page', 'Next', 'bi-arrow-right')

@@ -45,7 +45,7 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 /**
- * @param {Element} parent
+ * @param {Element | DocumentFragment} parent
  * @param {(Child | Child[])[]} children
  */
 function append(parent, children) {
@@ -64,6 +64,58 @@ function append(parent, children) {
 export function mount(parent, ...children) {
   parent.replaceChildren();
   append(parent, children);
+}
+
+/**
+ * Like {@link mount}, but keeps the elements that are already there and only
+ * changes their attributes and text. A click is lost when its element is
+ * replaced between pressing and releasing the mouse button.
+ *
+ * Event listeners of `children` are not copied to existing elements, so use
+ * this only for elements without listeners, such as links.
+ *
+ * @param {Element} parent
+ * @param {...(Child | Child[])} children
+ */
+export function update(parent, ...children) {
+  const next = document.createDocumentFragment();
+  append(next, children);
+  updateChildren(parent, next);
+}
+
+/**
+ * @param {Element} parent
+ * @param {ParentNode & Node} next
+ */
+function updateChildren(parent, next) {
+  const nodes = [...next.childNodes];
+  nodes.forEach((node, i) => {
+    const existing = parent.childNodes[i];
+    if (!existing) {
+      parent.append(node);
+    } else if (existing.nodeName !== node.nodeName) {
+      existing.replaceWith(node);
+    } else if (existing instanceof Element && node instanceof Element) {
+      updateAttributes(existing, node);
+      updateChildren(existing, node);
+    } else if (existing.nodeValue !== node.nodeValue) {
+      existing.nodeValue = node.nodeValue;
+    }
+  });
+  while (parent.childNodes.length > nodes.length) parent.lastChild?.remove();
+}
+
+/**
+ * @param {Element} existing
+ * @param {Element} next
+ */
+function updateAttributes(existing, next) {
+  for (const name of existing.getAttributeNames()) {
+    if (!next.hasAttribute(name)) existing.removeAttribute(name);
+  }
+  for (const { name, value } of next.attributes) {
+    if (existing.getAttribute(name) !== value) existing.setAttribute(name, value);
+  }
 }
 
 /**
