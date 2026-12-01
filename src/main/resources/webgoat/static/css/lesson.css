@@ -689,3 +689,45 @@ b.conum * {
   justify-content: space-between;
   margin-bottom: 1rem;
 }
+
+/* A log file. It is dark in both themes, like the code blocks. */
+.lesson-log {
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--wg-code-border);
+  border-radius: 8px;
+  background: var(--wg-code-bg);
+  color: var(--wg-code-text);
+}
+
+.lesson-log-header {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--wg-code-border);
+  background: rgb(255 255 255 / 5%);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lesson-log-header .bi {
+  margin-right: 0.25rem;
+}
+
+.lesson-log-lines {
+  min-height: 6rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* The output continues on the line of the log, and a new line starts at the left. */
+.lesson-log .attack-output {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lesson-log .attack-output:not([style*='display: none']) {
+  display: inline !important;
+}
