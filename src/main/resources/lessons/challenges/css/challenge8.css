@@ -1,10 +1,10 @@
 .btn-grey{
-    background-color:#D8D8D8;
-    color:#FFF;
+    background-color:var(--wg-track);
+    color:var(--bs-secondary-color);
 }
 .rating-block{
-    background-color:#FAFAFA;
-    border:1px solid #EFEFEF;
+    background-color:var(--wg-surface);
+    border:1px solid var(--bs-border-color);
     padding:15px 15px 20px 15px;
     border-radius:3px;
 }
@@ -16,8 +16,8 @@
 }
 
 .review-block{
-    background-color:#FAFAFA;
-    border:1px solid #EFEFEF;
+    background-color:var(--wg-surface);
+    border:1px solid var(--bs-border-color);
     padding:15px;
     border-radius:3px;
     margin-bottom:15px;
@@ -40,4 +40,9 @@
 }
 .review-block-description{
     font-size:13px;
+}
+/* The stars are one rating, so they stay close together. */
+.rating-block .btn,
+.review-block-rate .btn {
+    margin-right: 0;
 }

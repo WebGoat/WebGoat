@@ -1,6 +1,6 @@
 .webauthn-bank,
 .webauthn-ticket {
-  border: 1px solid #ccc;
+  border: 1px solid var(--bs-border-color);
   border-radius: 6px;
   padding: 10px 15px;
   margin-bottom: 15px;
@@ -8,7 +8,7 @@
 
 .webauthn-bank-header {
   font-weight: bold;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--bs-border-color);
   padding-bottom: 6px;
   margin-bottom: 10px;
 }

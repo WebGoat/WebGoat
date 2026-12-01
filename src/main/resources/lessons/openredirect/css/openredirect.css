@@ -5,6 +5,7 @@
   animation: autofillFlash 1.2s ease-in-out;
   box-shadow: 0 0 0 2px #ffc107, 0 0 6px 2px rgba(255, 193, 7, 0.55);
   background: #fffbe6 !important;
+  color: #222 !important;
   transition: background 0.4s ease-in-out;
 }
 
@@ -21,7 +22,6 @@
 
 /* Minor helper for quiz or other visual hints if reused later */
 button#task4-autofill {
-  margin-left: 0.5rem;
   background: #ffc107;
   color: #222;
   border: 1px solid #e0ac00;

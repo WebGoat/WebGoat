@@ -12,7 +12,7 @@
 }
 
 #lesson-content-wrapper img {
-  max-width: 100%;
+  max-width: min(100%, 800px);
   height: auto;
 }
 
@@ -23,7 +23,10 @@
 
 #lesson-content-wrapper h1,
 #lesson-content-wrapper h2,
-#lesson-content-wrapper h3 {
+#lesson-content-wrapper h3,
+#lesson-content-wrapper h4,
+#lesson-content-wrapper h5,
+#lesson-content-wrapper h6 {
   margin-top: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -32,6 +35,9 @@
 #lesson-content-wrapper h1 { font-size: 1.6rem; }
 #lesson-content-wrapper h2 { font-size: 1.35rem; }
 #lesson-content-wrapper h3 { font-size: 1.15rem; }
+#lesson-content-wrapper h4 { font-size: 1.05rem; }
+#lesson-content-wrapper h5 { font-size: 1rem; }
+#lesson-content-wrapper h6 { font-size: 0.9rem; }
 
 #lesson-content-wrapper pre {
   padding: 16px 18px;
@@ -54,6 +60,124 @@
   padding: 0;
   background: transparent;
   color: inherit;
+}
+
+#lesson-content-wrapper pre a {
+  color: #ff9b8c;
+}
+
+/* Code with line numbers is a table inside a dark block. */
+#lesson-content-wrapper table.CodeRay,
+#lesson-content-wrapper table.CodeRay .line-numbers {
+  background: transparent;
+  color: inherit;
+}
+
+#lesson-content-wrapper table.CodeRay .line-numbers,
+#lesson-content-wrapper table.CodeRay .line-numbers * {
+  color: #9aa5b8;
+}
+
+#lesson-content-wrapper table.CodeRay pre {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/*
+ * Syntax colours. Code blocks are dark in both themes, while coderay.css is made for a light
+ * background. Every token starts as plain text, so a token without a rule here stays readable.
+ */
+
+#lesson-content-wrapper pre.CodeRay span {
+  background: transparent;
+  color: inherit;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.keyword, .reserved, .directive, .tag, .doctype, .include) {
+  color: #ff9b8c;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.string, .string *, .attribute-value, .char, .symbol, .regexp, .regexp *) {
+  color: #a5d6a7;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.type, .predefined-type, .class, .exception, .definition, .constant) {
+  color: #f6d38a;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.annotation, .decorator, .function, .attribute-name, .entity, .predefined) {
+  color: #c9b6ff;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.key, .key *, .integer, .float, .hex, .predefined-constant, .variable, .local-variable) {
+  color: #8ecbff;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.comment, .preprocessor) {
+  color: #9aa5b8;
+}
+
+#lesson-content-wrapper pre.CodeRay .error {
+  color: #ffb4ab;
+  text-decoration: underline wavy;
+}
+
+/* ----------------------------------------------------- AsciiDoc tables */
+
+#lesson-content-wrapper table.tableblock {
+  width: 100%;
+  margin: 16px 0 24px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+#lesson-content-wrapper table.tableblock.fit-content {
+  width: auto;
+}
+
+#lesson-content-wrapper table.tableblock > caption {
+  caption-side: top;
+  color: var(--bs-secondary-color);
+}
+
+#lesson-content-wrapper table.tableblock > * > tr > :is(th, td) {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bs-border-color);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+#lesson-content-wrapper table.tableblock > :last-child > tr:last-child > :is(th, td) {
+  border-bottom: 0;
+}
+
+#lesson-content-wrapper table.tableblock > thead > tr > th {
+  background: var(--wg-inset);
+  font-weight: 600;
+}
+
+#lesson-content-wrapper table.tableblock > :nth-child(1 of thead, tbody) > tr:first-child > :first-child {
+  border-top-left-radius: 7px;
+}
+
+#lesson-content-wrapper table.tableblock > :nth-child(1 of thead, tbody) > tr:first-child > :last-child {
+  border-top-right-radius: 7px;
+}
+
+#lesson-content-wrapper table.tableblock code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#lesson-content-wrapper table.tableblock p.tableblock {
+  margin: 0;
+}
+
+#lesson-content-wrapper table.tableblock p.tableblock + p.tableblock {
+  margin-top: 8px;
 }
 
 /* ---------------------------------------------------------- assignments */
@@ -88,6 +212,25 @@
   font-weight: 600;
 }
 
+/* One-line fields do not need the full width of a large screen. */
+.attack-container :where(.input-group, input.form-control, select.form-control) {
+  max-width: 560px;
+}
+
+/*
+ * Space around loose fields and buttons, also when they wrap. :where() keeps this
+ * weak, so the margins in a lesson's own CSS win. Grouped controls stay together.
+ */
+.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-btn > *, .input-group-addon > *, .btn-group > *, .ace_editor *)) {
+  max-width: 100%;
+  margin-block: 4px;
+}
+
+.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-btn > *, .input-group-addon > *, .btn-group > *, .ace_editor *, .w-100, .btn-block)):where(:has(+ :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, button, a.btn), + .dropdown-menu + button)) {
+  max-width: calc(100% - 8px);
+  margin-right: 8px;
+}
+
 .assignment-success {
   position: absolute;
   top: 14px;
@@ -112,11 +255,39 @@
 
 div.lesson-page-solution {
   position: relative;
+  isolation: isolate;
   margin-top: 8px;
   padding: 12px;
   border: 1px solid var(--wg-ok-border);
   border-radius: 10px;
-  background: var(--wg-ok-bg) url('img/solution.svg') no-repeat right 10px top 10px;
+  background: var(--wg-ok-bg);
+}
+
+/* The puzzle is a black SVG; as a mask it takes the theme colour. It stays behind the text. */
+div.lesson-page-solution::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 10px;
+  right: 10px;
+  width: 75px;
+  height: 75px;
+  background: var(--wg-ok);
+  opacity: 0.5;
+  -webkit-mask: url('img/solution.svg') center / contain no-repeat;
+  mask: url('img/solution.svg') center / contain no-repeat;
+}
+
+/* Dark drawings without a background. The hue rotation keeps colours such as green recognisable. */
+[data-bs-theme='dark'] .lesson-content img[src$='images/wolf-enabled.png'],
+[data-bs-theme='dark'] .lesson-content img[src$='images/redirect-flow.svg'] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* A transparent diagram with dark text and coloured boxes; it needs a light background. */
+.lesson-content img[src$='images/jwt_diagram.png'] {
+  border-radius: 8px;
+  background: #fff;
 }
 
 div.lesson-image img {

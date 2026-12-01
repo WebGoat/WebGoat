@@ -19,6 +19,8 @@
   --wg-ok: #12663a;
   --wg-ok-bg: #e7f5ec;
   --wg-ok-border: #a9d8b9;
+  --wg-bad: #b02a37;
+  --wg-bad-bg: #fbe9e9;
   --wg-open: #9a2418;
   --wg-open-track: #f0b4ad;
   --wg-input-border: #c3c9d3;
@@ -61,6 +63,8 @@
   --wg-ok: #4ade80;
   --wg-ok-bg: #10261a;
   --wg-ok-border: #1f6b3d;
+  --wg-bad: #ff8a80;
+  --wg-bad-bg: #351a1c;
   --wg-open: #ff9b8c;
   --wg-open-track: #6b2c26;
   --wg-input-border: #36404f;
@@ -109,6 +113,15 @@ body {
   --bs-btn-active-border-color: var(--wg-accent-hover);
   --bs-btn-disabled-bg: var(--wg-accent);
   --bs-btn-disabled-border-color: var(--wg-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--wg-accent-text);
+  --bs-btn-border-color: var(--wg-accent-text);
+  --bs-btn-hover-bg: var(--wg-accent);
+  --bs-btn-hover-border-color: var(--wg-accent);
+  --bs-btn-active-bg: var(--wg-accent-hover);
+  --bs-btn-active-border-color: var(--wg-accent-hover);
 }
 
 .wg-icon-button {
@@ -556,6 +569,16 @@ body {
 
 .wg-page[aria-current='page']::before {
   background: var(--bs-body-color);
+}
+
+/* Solved turns green at once; the ring shows that it is also the current page. */
+.wg-page.solved[aria-current='page']::before {
+  background: var(--wg-ok);
+  box-shadow: 0 0 0 1px var(--bs-body-bg), 0 0 0 2px var(--bs-body-color);
+}
+
+.wg-page.solved[aria-current='page'] .wg-page-mark {
+  color: var(--wg-ok);
 }
 
 .wg-page-summary {
