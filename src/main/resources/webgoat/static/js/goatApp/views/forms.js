@@ -48,6 +48,13 @@ export const Outcome = Object.freeze({
 
 /** @typedef {typeof Outcome[keyof typeof Outcome]} OutcomeValue */
 
+/** Colour that lights up behind the feedback. */
+const HIGHLIGHT = Object.freeze({
+  [Outcome.SOLVED]: 'var(--wg-ok)',
+  [Outcome.FAILED]: 'var(--wg-accent-text)',
+  [Outcome.INFORMATIONAL]: 'var(--bs-secondary-color)',
+});
+
 const DEFAULT_CONTENT_TYPE = 'application/x-www-form-urlencoded; charset=UTF-8';
 const MULTIPART = 'multipart/form-data';
 
@@ -107,7 +114,10 @@ async function submit(form, options) {
 
   if (!response.ok) {
     console.error(`${response.status} ${response.statusText} for ${response.url}`);
-    if (response.status === 403) render(container, '.attack-feedback', await response.text());
+    if (response.status === 403) {
+      render(container, '.attack-feedback', await response.text());
+      highlightResponse(container, Outcome.FAILED);
+    }
     return;
   }
 
@@ -117,6 +127,7 @@ async function submit(form, options) {
   render(container, '.attack-output', result.output ?? '');
 
   const outcome = outcomeOf(result);
+  highlightResponse(container, outcome);
   if (outcome !== Outcome.INFORMATIONAL) setSolvedMark(form, outcome === Outcome.SOLVED);
   const callbackAttribute = {
     [Outcome.SOLVED]: FormAttribute.SUCCESS_CALLBACK,
@@ -210,4 +221,20 @@ function render(container, selector, text) {
   jQuery()(container.querySelectorAll(selector))
     .html(t(unescaped) || '')
     .show(400);
+}
+
+/**
+ * Light up the feedback and output for a moment. Without this, nothing changes
+ * on the page when the same answer comes back twice. Only the colour changes,
+ * so this is also fine for people who prefer reduced motion.
+ *
+ * @param {Element | null} container
+ * @param {OutcomeValue} outcome
+ */
+function highlightResponse(container, outcome) {
+  for (const el of container?.querySelectorAll('.attack-feedback, .attack-output') ?? []) {
+    if (!el.textContent?.trim()) continue;
+    const color = `color-mix(in srgb, ${HIGHLIGHT[outcome]} 35%, transparent)`;
+    el.animate([{ backgroundColor: color }, { backgroundColor: 'transparent' }], { duration: 1000, easing: 'ease-out' });
+  }
 }
