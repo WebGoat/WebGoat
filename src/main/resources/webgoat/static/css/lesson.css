@@ -627,3 +627,57 @@ b.conum * {
 .attack-container.quiz .lesson-question:not(.correct, .incorrect) {
   background: var(--wg-inset);
 }
+
+/* The login form of a fictional site. */
+.lesson-login {
+  max-width: 400px;
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--wg-surface);
+}
+
+.lesson-login-title,
+.lesson-login > .nav {
+  margin-bottom: 1.25rem;
+}
+
+.lesson-login-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lesson-login-title .bi {
+  margin-right: 0.25rem;
+  color: var(--wg-accent-text);
+}
+
+.lesson-login .nav-link {
+  color: var(--bs-secondary-color);
+}
+
+.lesson-login .nav-link:is(:hover, .active) {
+  color: var(--bs-body-color);
+}
+
+.lesson-login .nav-link.active {
+  border-bottom-color: var(--wg-accent);
+}
+
+.lesson-login label:not(.form-check-label) {
+  margin-bottom: 0.25rem;
+}
+
+.lesson-login .form-control {
+  margin-bottom: 1rem;
+}
+
+.lesson-login-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
