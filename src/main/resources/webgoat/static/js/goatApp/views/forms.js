@@ -16,6 +16,7 @@
  * lessons (XSS) reflect markup in them and rely on it being rendered.
  */
 
+import { h, mount } from '../core/dom.js';
 import { customJs, jQuery } from '../core/globals.js';
 import { t } from '../core/i18n.js';
 import { Assignment } from '../domain/lesson.js';
@@ -115,7 +116,7 @@ async function submit(form, options) {
   if (!response.ok) {
     console.error(`${response.status} ${response.statusText} for ${response.url}`);
     if (response.status === 403) {
-      render(container, '.attack-feedback', await response.text());
+      showForbidden(container, await response.text());
       highlightResponse(container, Outcome.FAILED);
     }
     return;
@@ -221,6 +222,45 @@ function render(container, selector, text) {
   jQuery()(container.querySelectorAll(selector))
     .html(t(unescaped) || '')
     .show(400);
+}
+
+/**
+ * @typedef {object} ServerError
+ * @property {string} [message]
+ * @property {string} trace
+ */
+
+/**
+ * @param {string} body
+ * @returns {ServerError | undefined} the error of Spring Boot, if the body is one with a stack trace
+ */
+function parseServerError(body) {
+  try {
+    const error = JSON.parse(body);
+    return typeof error?.trace === 'string' ? error : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Show the message and the stack trace of a server error. Any other response
+ * is shown as before, because lessons can send their own.
+ *
+ * @param {Element | null} container
+ * @param {string} body
+ */
+function showForbidden(container, body) {
+  const error = parseServerError(body);
+  if (!error) {
+    render(container, '.attack-feedback', body);
+    return;
+  }
+  for (const el of container?.querySelectorAll('.attack-feedback') ?? []) el.textContent = t(error.message ?? '');
+  for (const el of container?.querySelectorAll('.attack-output') ?? []) {
+    mount(/** @type {HTMLElement} */ (el), h('pre', { class: 'wg-stack-trace', tabindex: '0' }, error.trace.trim()));
+  }
+  jQuery()(container?.querySelectorAll('.attack-feedback, .attack-output') ?? []).show(400);
 }
 
 /**

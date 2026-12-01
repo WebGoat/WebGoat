@@ -7,7 +7,10 @@ package org.owasp.webgoat.playwright.webgoat.lessons;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Route;
 import java.util.Locale;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -61,5 +64,58 @@ public class CommandInjectionLessonUITest extends PlaywrightTest {
 
     // Best practices page loads
     lessonPage.navigateTo(9);
+  }
+
+  @Test
+  @DisplayName("Without the acknowledgement there is a clear message and a formatted stack trace")
+  void shouldShowTheMessageAndStackTrace() {
+    lessonPage.navigateTo(8);
+    var container = submitConfiguration();
+
+    assertThat(container.locator(".attack-feedback"))
+        .hasText("Acknowledge the safety warning before running commands.");
+    var stackTrace = container.locator(".attack-output > pre.wg-stack-trace");
+    assertThat(stackTrace).isVisible();
+    assertThat(stackTrace).hasCSS("white-space", "pre");
+    Assertions.assertThat(stackTrace.textContent())
+        .startsWith("org.springframework.web.server.ResponseStatusException")
+        .containsPattern("\\R\\tat org\\.owasp\\.webgoat")
+        .doesNotContain("ntat");
+  }
+
+  @Test
+  @DisplayName("A server error is shown as text and another 403 response as before")
+  void shouldShowServerErrorsAsText() throws Exception {
+    lessonPage.navigateTo(8);
+
+    try (var response =
+        respondWith("{\"message\":\"<b>message</b>\",\"trace\":\"<b>trace</b>\\n\\tat line\"}")) {
+      var container = submitConfiguration();
+      assertThat(container.locator(".attack-feedback")).hasText("<b>message</b>");
+      assertThat(container.locator(".wg-stack-trace")).containsText("<b>trace</b>");
+      assertThat(container.locator(".attack-feedback b, .attack-output b")).hasCount(0);
+    }
+
+    try (var response = respondWith("<b>denied</b>")) {
+      assertThat(submitConfiguration().locator(".attack-feedback b")).hasText("denied");
+    }
+  }
+
+  private AutoCloseable respondWith(String body) {
+    return lessonPage
+        .getPage()
+        .route(
+            "**/CommandInjection/task5/evaluate",
+            route -> route.fulfill(new Route.FulfillOptions().setStatus(403).setBody(body)));
+  }
+
+  /** Submit the last assignment and return the part of the page that shows the response. */
+  private Locator submitConfiguration() {
+    var form = lessonPage.getPage().locator("#task5-form");
+    form.locator("button[type='submit']").click();
+    return lessonPage
+        .getPage()
+        .locator(".attack-container")
+        .filter(new Locator.FilterOptions().setHas(form));
   }
 }

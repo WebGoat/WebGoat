@@ -248,6 +248,14 @@
   border-top: 1px solid var(--bs-border-color);
 }
 
+#lesson-content-wrapper .wg-stack-trace {
+  max-height: 400px;
+  margin: 0;
+  overflow: auto;
+  font-size: 0.8rem;
+  white-space: pre;
+}
+
 .info {
   color: var(--wg-accent-text);
   font-weight: 600;
