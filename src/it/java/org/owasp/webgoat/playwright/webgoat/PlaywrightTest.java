@@ -5,11 +5,16 @@
 package org.owasp.webgoat.playwright.webgoat;
 
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.junit.Options;
 import com.microsoft.playwright.junit.OptionsFactory;
 import com.microsoft.playwright.junit.UsePlaywright;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInfo;
 import org.owasp.webgoat.ServerUrlConfig;
+import org.owasp.webgoat.playwright.webgoat.demo.Demo;
 
+/** Use {@code -Dplaywright.browser=firefox} or {@code webkit} to run the tests in another browser. */
 @UsePlaywright(PlaywrightTest.WebGoatOptions.class)
 public class PlaywrightTest {
 
@@ -20,9 +25,19 @@ public class PlaywrightTest {
     @Override
     public Options getOptions() {
       return new Options()
-              .setHeadless(true)
+              .setBrowserName(System.getProperty("playwright.browser", "chromium"))
+              .setHeadless(!Boolean.getBoolean("playwright.headed"))
+              .setLaunchOptions(
+                      new BrowserType.LaunchOptions()
+                              .setSlowMo(Integer.getInteger("playwright.slowmo", 0)))
               .setContextOptions(getContextOptions());
     }
+  }
+
+  @BeforeEach
+  void setDemoCaption(TestInfo test) {
+    var lesson = test.getTestClass().orElseThrow().getSimpleName().replaceAll("(Lesson)?UITest$", "");
+    Demo.setCaption(lesson + ": " + test.getDisplayName());
   }
 
   protected static Browser.NewContextOptions getContextOptions() {

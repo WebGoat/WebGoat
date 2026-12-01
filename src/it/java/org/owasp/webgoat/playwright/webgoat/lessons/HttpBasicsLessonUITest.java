@@ -17,11 +17,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.owasp.webgoat.ServerUrlConfig;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
+import org.owasp.webgoat.playwright.webgoat.demo.Demo;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.HttpBasicsLessonPage;
 
@@ -122,7 +124,7 @@ public class HttpBasicsLessonUITest extends PlaywrightTest {
     @Order(6)
     @DisplayName("When the user makes requests to the external endpoint they should be given an error if the request is not correct")
     void invalidPage3Request() {
-        assertNotEquals(lessonPage.requestToExternal(null, null, null).text().contains("status"), 200);
+        assertNotEquals(lessonPage.requestToExternal(null, null, null).status(), 200);
         assertNotEquals(lessonPage.requestToExternal("bad", "bad", "bad").status(), 200);
         assertNotEquals(lessonPage.requestToExternal(null, "bad", null).status(), 200);
         assertNotEquals(lessonPage.requestToExternal("{\"external\":false}", "appliaction/json", "attacker").status(),
@@ -156,6 +158,7 @@ public class HttpBasicsLessonUITest extends PlaywrightTest {
                 .containsText("Congratulations. You have successfully completed the assignment.");
     }
 
+    @Tag(Demo.NOT_IN_DEMO)
     @Test
     @Order(9)
     @DisplayName("Given Sylvester solves the first assignment when Tweety logs in then the first assignment should NOT be solved")
@@ -167,5 +170,22 @@ public class HttpBasicsLessonUITest extends PlaywrightTest {
         var tweetyLessonPage = new HttpBasicsLessonPage(Authentication.tweety(browser));
         tweetyLessonPage.open(new LessonName("HttpBasics"));
         Assertions.assertThat(tweetyLessonPage.noAssignmentsCompleted()).isTrue();
+    }
+
+    @Test
+    @Order(10)
+    @DisplayName("When the user finds the request type and the magic number the assignment is solved")
+    void solvePage4() {
+        lessonPage.navigateTo(4);
+        var form = lessonPage.getPage().locator("form[action$='/HttpBasics/attack2']");
+        var magicNumber = form.locator("[name='magic_num']").inputValue();
+        form.locator("[name='answer']").fill("GET");
+        form.locator("[name='magic_answer']").fill(magicNumber);
+        form.locator("[type='submit']").click();
+        assertThat(lessonPage.getPage().locator(".attack-feedback:visible")).isVisible();
+
+        form.locator("[name='answer']").fill("POST");
+        form.locator("[type='submit']").click();
+        Assertions.assertThat(lessonPage.isAssignmentSolved(4)).isTrue();
     }
 }

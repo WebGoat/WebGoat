@@ -68,6 +68,11 @@ public class ShellPage extends LessonPage {
     return getPage().locator("#lesson-page-controls .cur-page");
   }
 
+  /** The links to the pages of the lesson. */
+  public Locator pageLinks() {
+    return getPage().locator("#lesson-page-controls").getByRole(AriaRole.LINK);
+  }
+
   public Locator nextPageArrow() {
     return getPage().locator(".show-next-page");
   }

@@ -470,6 +470,11 @@
       <artifactId>spring-boot-properties-migrator</artifactId>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-launcher</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <repositories>
@@ -543,6 +548,7 @@
           </environmentVariables>
           <systemPropertyVariables>
             <logback.configurationFile>${basedir}/src/test/resources/logback-test.xml</logback.configurationFile>
+            <webgoat.log.file>${project.build.directory}/webgoat-it.log</webgoat.log.file>
           </systemPropertyVariables>
           <argLine>-Xmx512m</argLine>
           <includes>org/owasp/webgoat/integration/*Test, org/owasp/webgoat/playwright/**/*Test</includes>
@@ -790,6 +796,7 @@
                 <phase>pre-integration-test</phase>
 
                 <configuration>
+                  <name>webgoat</name>
                   <workingDir>${project.build.directory}</workingDir>
                   <environment>
                     <WEBGOAT_SSLENABLED>${webgoat.sslenabled}</WEBGOAT_SSLENABLED>
@@ -803,7 +810,8 @@
                   <arguments>
                     <argument>java</argument>
                     <argument>-jar</argument>
-                    <argument>-Dlogging.pattern.console=</argument>
+                    <argument>-Dlogging.threshold.console=OFF</argument>
+                    <argument>-Dlogging.file.name=${project.build.directory}/webgoat-it.log</argument>
                     <argument>-Dwebgoat.server.directory=${java.io.tmpdir}/webgoat_${webgoat.port}</argument>
                     <argument>-Dwebgoat.user.directory=${java.io.tmpdir}/webgoat_${webgoat.port}</argument>
                     <argument>-Dspring.main.banner-mode=off</argument>
@@ -816,6 +824,10 @@
                     <argument>java.base/java.lang.reflect=ALL-UNNAMED</argument>
                     <argument>--add-opens</argument>
                     <argument>java.desktop/java.beans=ALL-UNNAMED</argument>
+                    <argument>--add-opens</argument>
+                    <argument>java.base/java.text=ALL-UNNAMED</argument>
+                    <argument>--add-opens</argument>
+                    <argument>java.desktop/java.awt.font=ALL-UNNAMED</argument>
                     <argument>--add-opens</argument>
                     <argument>java.base/sun.nio.ch=ALL-UNNAMED</argument>
                     <argument>--add-opens</argument>
@@ -837,6 +849,42 @@
                 <phase>post-integration-test</phase>
               </execution>
             </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <!-- Solve every lesson in a visible browser: mvn verify -Pstart-server,demo -->
+      <id>demo</id>
+      <properties>
+        <!-- Own ports, and so also its own data directory. -->
+        <playwright.headed>true</playwright.headed>
+        <playwright.slowmo>150</playwright.slowmo>
+        <webgoat.port>18280</webgoat.port>
+        <webwolf.port>19290</webwolf.port>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <skipTests>true</skipTests>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+              <includes combine.self="override">
+                <include>**/SolveAllLessonsDemo.java</include>
+              </includes>
+              <systemPropertyVariables>
+                <playwright.headed>${playwright.headed}</playwright.headed>
+                <playwright.slowmo>${playwright.slowmo}</playwright.slowmo>
+                <webgoat.demo>true</webgoat.demo>
+              </systemPropertyVariables>
+            </configuration>
           </plugin>
         </plugins>
       </build>

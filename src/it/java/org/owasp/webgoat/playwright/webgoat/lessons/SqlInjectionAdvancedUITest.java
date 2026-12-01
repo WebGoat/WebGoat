@@ -10,6 +10,7 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Page.GetByRoleOptions;
 import com.microsoft.playwright.options.AriaRole;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -56,7 +57,7 @@ public class SqlInjectionAdvancedUITest extends PlaywrightTest {
     page.locator("[name='password_login']").fill("thisisasecretfortomonly");
     page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Log In")).click();
 
-    lessonPage.isAssignmentSolved(5);
+    Assertions.assertThat(lessonPage.isAssignmentSolved(5)).isTrue();
   }
 
   @Test

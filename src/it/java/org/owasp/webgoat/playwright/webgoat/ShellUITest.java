@@ -15,6 +15,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.ShellPage;
@@ -79,6 +81,47 @@ class ShellUITest extends PlaywrightTest {
       assertThat(shell.getVisibleLessonPage()).hasCount(1);
       assertThat(shell.getVisibleLessonPage().locator("input[name='magic_answer']")).isVisible();
     }
+
+    @ParameterizedTest(name = "{0} has {1} pages")
+    @CsvSource({"IDOR, 6", "AuthBypass, 2", "VulnerableComponents, 13", "JWT, 19"})
+    @DisplayName("all pages of a lesson can be opened")
+    void allPagesAreAvailable(String lesson, int pages, Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.open(new LessonName(lesson));
+
+      assertThat(shell.pageLinks()).hasCount(pages);
+      shell.pageLink(pages).click();
+      assertThat(shell.currentPageLink()).hasText(String.valueOf(pages));
+      assertThat(shell.getVisibleLessonPage()).hasCount(1);
+    }
+
+    @Test
+    @DisplayName("an address without a known route keeps the lesson page open")
+    void unknownHashKeepsPageOpen(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.openHash("lesson/HttpBasics.lesson/3");
+      var answer = shell.getVisibleLessonPage().locator("input[name='magic_answer']");
+      answer.fill("42");
+
+      for (var hash : new String[] {"", "unknown"}) {
+        // Wait until the shell has handled the new address before checking the page.
+        shell
+            .getPage()
+            .evaluate(
+                "hash => new Promise(done => {"
+                    + " addEventListener('hashchange', () => setTimeout(done), { once: true });"
+                    + " location.hash = hash; })",
+                hash);
+
+        assertThat(shell.getLessonTitle()).hasText("HTTP Basics");
+        assertThat(shell.currentPageLink()).hasText("4");
+        assertThat(answer).isVisible();
+        assertThat(answer).hasValue("42");
+      }
+
+      shell.previousPageArrow().click();
+      assertThat(shell.currentPageLink()).hasText("3");
+    }
   }
 
   @Nested
@@ -101,6 +144,15 @@ class ShellUITest extends PlaywrightTest {
       assertThat(page.locator(".attack-feedback")).containsText("Congratulations");
       assertThat(page.locator(".assignment-success i")).not().hasClass(Pattern.compile("\\bhidden\\b"));
       assertThat(shell.getPage().locator(".attack-link.solved-true")).hasText("2");
+
+      // The bar is green while the solved page is still open.
+      assertThat(shell.currentPageLink()).hasText("2");
+      var barColor =
+          shell
+              .getPage()
+              .locator(".wg-page[aria-current='page']")
+              .evaluate("bar => getComputedStyle(bar, '::before').backgroundColor");
+      assertThat(barColor).isEqualTo("rgb(74, 222, 128)");
 
       shell.openCategory("(A7) Identity & Auth Failure");
       assertThat(shell.menuEntry("Insecure Login").locator(".lesson-complete")).isVisible();
@@ -239,6 +291,19 @@ class ShellUITest extends PlaywrightTest {
 
     shell.getPage().waitForFunction("() => localStorage.getItem('access_token') !== null");
     assertThat(shell.getPage().evaluate("() => localStorage.getItem('refresh_token')")).isNotNull();
+  }
+
+  @Test
+  @DisplayName("a large lesson image stays readable on a wide screen")
+  void largeImageIsLimited(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.getPage().setViewportSize(2400, 1200);
+    shell.openHash("lesson/JWT.lesson/1");
+
+    var image = shell.getPage().locator("img[src$='jwt_token.png']");
+    assertThat(image).isVisible();
+    shell.getPage().waitForCondition(() -> image.boundingBox().width > 100);
+    assertThat(image.boundingBox().width).isLessThanOrEqualTo(800);
   }
 
   @Test

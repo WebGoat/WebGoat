@@ -27,7 +27,7 @@ import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.security.core.token.Sha512DigestUtils;
 
-class PathTraversalIT extends IntegrationTest {
+class PathTraversalIntegrationTest extends IntegrationTest {
 
   @TempDir Path tempDir;
 
@@ -120,7 +120,7 @@ class PathTraversalIT extends IntegrationTest {
   }
 
   private void assignment5() throws IOException {
-    var webGoatHome = webGoatServerDirectory() + "PathTraversal/" + this.getUser();
+    var webGoatHome = webGoatServerDirectory() + "/PathTraversal/" + this.getUser();
     webGoatHome =
         webGoatHome.replaceAll("^[a-zA-Z]:", ""); // Remove C: from the home directory on Windows
 

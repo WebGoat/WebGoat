@@ -9,6 +9,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Page;
 import lombok.Getter;
+import org.owasp.webgoat.playwright.webgoat.demo.Demo;
 import org.owasp.webgoat.playwright.webgoat.pages.RegistrationPage;
 import org.owasp.webgoat.playwright.webgoat.pages.WebGoatLoginPage;
 import org.owasp.webgoat.playwright.webwolf.pages.WebWolfLoginPage;
@@ -28,10 +29,23 @@ public class Authentication {
     }
   }
 
-  @Getter private static User sylvester = new User("sylvester", "sylvester", null);
+  @Getter private static User sylvester =
+      Demo.isEnabled()
+          ? new User(Demo.USER, Demo.PASSWORD, null)
+          : new User("sylvester", "sylvester", null);
   @Getter private static User tweety = new User("tweety", "tweety", null);
 
+  private static boolean demoUserRegistered;
+
   public static Page sylvester(Browser browser) {
+    if (Demo.isEnabled()) {
+      if (!demoUserRegistered) {
+        login(browser, sylvester);
+        demoUserRegistered = true;
+        Demo.resetAllLessons(browser);
+      }
+      return Demo.openPage(browser);
+    }
     User user = login(browser, sylvester);
     return browser.newContext(new Browser.NewContextOptions().setLocale("en-US").setStorageState(user.auth)).newPage();
   }
@@ -60,6 +74,8 @@ public class Authentication {
     webWolfLoginPage.login(user.name, user.password);
     assertThat(loginPage.getSignInButton()).not().isVisible();
 
-    return new User(user.name, user.password, page.context().storageState());
+    var auth = page.context().storageState();
+    page.context().close();
+    return new User(user.name, user.password, auth);
   }
 }
