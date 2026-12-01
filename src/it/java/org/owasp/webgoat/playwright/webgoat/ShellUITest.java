@@ -204,6 +204,7 @@ class ShellUITest extends PlaywrightTest {
           "SqlInjectionAdvanced",
           "WebAuthn"
         })
+          "PromptInjection",
     @DisplayName("all quizzes look the same and do not use an old stylesheet or script")
     void quizzes(String lesson, Browser browser) {
       var shell = new ShellPage(Authentication.tweety(browser));
