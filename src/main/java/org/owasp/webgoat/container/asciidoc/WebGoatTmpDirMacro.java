@@ -23,6 +23,10 @@ public class WebGoatTmpDirMacro extends InlineMacroProcessor {
   public PhraseNode process(
       StructuralNode structuralNode, String target, Map<String, Object> attributes) {
     var env = EnvironmentExposure.getEnv().getProperty("webgoat.server.directory");
+    // The lessons put a path directly after this directory.
+    if (env != null && !env.endsWith("/") && !env.endsWith("\\")) {
+      env += "/";
+    }
 
     // see
     // https://discuss.asciidoctor.org/How-to-create-inline-macro-producing-HTML-In-AsciidoctorJ-td8313.html for why quoted is used

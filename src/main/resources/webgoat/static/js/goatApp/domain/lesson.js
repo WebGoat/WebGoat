@@ -107,7 +107,7 @@ export class LessonPage {
   }
 
   /**
-   * The page's status follows its first assignment, as it always has. Some
+   * The page's status follows its first assignment that the server tracks. Some
    * pages hold a second form that is a separate assignment (SQL Injection
    * (advanced): login and register); the page counts as solved once the
    * first one is.
@@ -117,7 +117,7 @@ export class LessonPage {
    */
   status(progress) {
     if (this.kind === PageKind.CONTENT) return PageStatus.CONTENT;
-    const [primary] = this.assignments;
+    const primary = this.assignments.find((a) => progress.isTracked(a)) ?? this.assignments[0];
     return !primary || progress.isSolved(primary) ? PageStatus.SOLVED : PageStatus.UNSOLVED;
   }
 }

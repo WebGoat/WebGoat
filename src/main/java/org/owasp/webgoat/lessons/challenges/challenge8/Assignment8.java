@@ -73,7 +73,8 @@ public class Assignment8 implements AssignmentEndpoint {
     return ResponseEntity.ok(json);
   }
 
-  @GetMapping("/challenge/8/notUsed")
+  // Gives the assignment the address of its flag form, which FlagController handles as POST.
+  @GetMapping("/challenge/flag/8")
   public AttackResult notUsed() {
     throw new IllegalStateException("Should never be called, challenge specific method");
   }

@@ -37,6 +37,16 @@ export class Progress {
     );
   }
 
+  /**
+   * Whether the server tracks this form. A form that only helps with an assignment, such as one
+   * that sends an e-mail, can have an address the server does not track.
+   *
+   * @param {Assignment} assignment
+   */
+  isTracked(assignment) {
+    return this.#assignments.has(assignment.key);
+  }
+
   /** @param {Assignment} assignment */
   isSolved(assignment) {
     return this.#assignments.get(assignment.key) === true;
