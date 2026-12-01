@@ -24,6 +24,7 @@
   --wg-open: #9a2418;
   --wg-open-track: #f0b4ad;
   --wg-input-border: #c3c9d3;
+  --wg-control-border: #7b8494;
   --wg-search-border: #d5d9e0;
   --wg-hover: #f1f3f6;
   --wg-warn-bg: #fff4e5;
@@ -68,6 +69,7 @@
   --wg-open: #ff9b8c;
   --wg-open-track: #6b2c26;
   --wg-input-border: #36404f;
+  --wg-control-border: #7d8899;
   --wg-search-border: #36404f;
   --wg-hover: #1c2430;
   --wg-warn-bg: #2a2010;
@@ -720,6 +722,63 @@ body {
 .wg-stat-label {
   font-size: 13px;
   color: var(--bs-secondary-color);
+}
+
+/* From light green at the first solved lesson or assignment to the strongest green when all are solved. */
+.wg-stat-solved {
+  border-color: color-mix(in srgb, var(--wg-ok) calc(30% + 70% * var(--wg-solved)), var(--bs-border-color));
+  background: color-mix(in srgb, var(--wg-ok) calc(8% + 24% * var(--wg-solved)), var(--wg-inset));
+}
+
+.wg-stat-solved .wg-stat-value {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wg-stat-solved .wg-stat-label {
+  color: var(--bs-body-color);
+}
+
+.wg-stat-complete .bi {
+  color: var(--wg-ok);
+}
+
+.wg-stat-bar {
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--wg-track);
+}
+
+.wg-stat-bar::before {
+  content: '';
+  display: block;
+  width: calc(100% * var(--wg-solved));
+  min-width: 4px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--wg-ok);
+}
+
+.form-check-input {
+  border-color: var(--wg-control-border);
+  background-color: var(--wg-inset);
+  cursor: pointer;
+}
+
+.form-check-label {
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  border-color: var(--wg-accent);
+  background-color: var(--wg-accent);
+}
+
+.form-check-input:focus {
+  border-color: var(--wg-accent-text);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--wg-accent-text) 30%, transparent);
 }
 
 .table {

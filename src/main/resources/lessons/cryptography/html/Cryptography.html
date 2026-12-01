@@ -24,16 +24,18 @@ $(document).ready(initialise);
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/encoding_plan.adoc}"></div>
 		<!-- 2. assignment -->
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Intercepted request header</div>
+			<pre id="basicauthtoken" class="lesson-panel-output lesson-panel-wrap">Loading header...</pre>
+		</div>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
-			Now suppose you have intercepted the following header:<br/>
-			<div id="basicauthtoken" ></div><br/>
-			<form class="attack-form" method="POST" name="form"	th:action="@{/crypto/encoding/basic-auth}">
-			Then what was the username
-			<input name="answer_user" value="" type="TEXT"/>
-			and what was the password:
-			<input name="answer_pwd" value="" type="TEXT"/>
-			<input name="SUBMIT" value="post the answer" type="SUBMIT"/>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/encoding/basic-auth}">
+				<label for="crypto-basic-user">Username</label>
+				<input class="form-control" id="crypto-basic-user" name="answer_user" type="text" autocomplete="off"/>
+				<label for="crypto-basic-password">Password</label>
+				<input class="form-control" id="crypto-basic-password" name="answer_pwd" type="text" autocomplete="off"/>
+				<button type="submit" class="btn btn-primary">Submit credentials</button>
 			</form>
 			<div class="attack-feedback"></div>
 			<div class="attack-output"></div>
@@ -43,13 +45,16 @@ $(document).ready(initialise);
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/encoding_plan2.adoc}"></div>
 		<!-- 3. assignment xor -->
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Database password in a configuration file</div>
+			<pre id="xortoken" class="lesson-panel-output lesson-panel-wrap">{xor}Oz4rPj0+LDovPiwsKDAtOw==</pre>
+		</div>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
-			<form class="attack-form" method="POST" name="form"	th:action="@{/crypto/encoding/xor}">
-			Suppose you found the database password encoded as {xor}Oz4rPj0+LDovPiwsKDAtOw==<br/>
-			What would be the actual password
-			<input name="answer_pwd1" value="" type="TEXT"/><br/>
-			<input name="SUBMIT" value="post the answer" type="SUBMIT"/>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/encoding/xor}">
+				<label for="crypto-xor-password">Decoded password</label>
+				<input class="form-control" id="crypto-xor-password" name="answer_pwd1" type="text" autocomplete="off"/>
+				<button type="submit" class="btn btn-primary">Submit password</button>
 			</form>
 			<div class="attack-feedback"></div>
 			<div class="attack-output"></div>
@@ -60,14 +65,28 @@ $(document).ready(initialise);
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/hashing_plan.adoc}"></div>
 		<!-- 4. weak hashing exercise -->
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Leaked password hashes</div>
+			<div class="lesson-panel-data">
+				<table>
+					<thead>
+						<tr><th scope="col">Name</th><th scope="col">Hash</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>Hash 1</td><td><code id="md5token">Loading hash...</code></td></tr>
+						<tr><td>Hash 2</td><td><code id="sha256token">Loading hash...</code></td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
-			<form class="attack-form" method="POST" name="form"	th:action="@{/crypto/hashing}">
-			Which password belongs to this hash: <div id="md5token" ></div>
-			<input name="answer_pwd1" value="" type="TEXT"/><br/>
-			Which password belongs to this hash: <div id="sha256token" ></div>
-			<input name="answer_pwd2" value="" type="TEXT"/>
-			<input name="SUBMIT" value="post the answer" type="SUBMIT"/>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/hashing}">
+				<label for="crypto-hash-1">Password for hash 1</label>
+				<input class="form-control" id="crypto-hash-1" name="answer_pwd1" type="text" autocomplete="off"/>
+				<label for="crypto-hash-2">Password for hash 2</label>
+				<input class="form-control" id="crypto-hash-2" name="answer_pwd2" type="text" autocomplete="off"/>
+				<button type="submit" class="btn btn-primary">Submit passwords</button>
 			</form>
 			<div class="attack-feedback"></div>
 			<div class="attack-output"></div>
@@ -83,16 +102,18 @@ $(document).ready(initialise);
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/signing.adoc}"></div>
 		<!-- 6. assignment -->
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Private RSA key</div>
+			<pre id="privatekey" class="lesson-panel-output lesson-panel-wrap">Loading private key...</pre>
+		</div>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
-			Now suppose you have the following private key:<br/>
-			<pre><div id="privatekey" ></div></pre><br/>
-			<form class="attack-form" method="POST" name="form"	th:action="@{/crypto/signing/verify}">
-			Then what was the modulus of the public key
-			<input name="modulus" value="" type="TEXT"/>
-			and now provide a signature for us based on that modulus
-			<input name="signature" value="" type="TEXT"/>
-			<input name="SUBMIT" value="post the answer" type="SUBMIT"/>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/signing/verify}">
+				<label for="crypto-modulus">Modulus of the public key, as a hex string</label>
+				<input class="form-control" id="crypto-modulus" name="modulus" type="text" autocomplete="off"/>
+				<label for="crypto-signature">Signature of the modulus, Base64 encoded</label>
+				<input class="form-control" id="crypto-signature" name="signature" type="text" autocomplete="off"/>
+				<button type="submit" class="btn btn-primary">Submit signature</button>
 			</form>
 			<div class="attack-feedback"></div>
 			<div class="attack-output"></div>
@@ -108,14 +129,18 @@ $(document).ready(initialise);
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/defaults.adoc}"></div>
 		<!-- 8. assignment -->
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Encrypted message</div>
+			<pre class="lesson-panel-output lesson-panel-wrap">U2FsdGVkX199jgh5oANElFdtCxIEvdEvciLi+v+5loE+VCuy6Ii0b+5byb5DXp32RPmT02Ek1pf55ctQN+DHbwCPiVRfFQamDmbHBUpD7as=</pre>
+		</div>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
-			<form class="attack-form" method="POST" name="form"	th:action="@{/crypto/secure/defaults}">
-			What is the unencrypted message<br/>
-			<input name="secretText" value="" type="TEXT"/><br/>
-			and what is the name of the file that stored the password <br/>
-			<input name="secretFileName" value="" type="TEXT"/>
-			<input name="SUBMIT" value="post the answer" type="SUBMIT"/>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/secure/defaults}">
+				<label for="crypto-secret-text">Decrypted message</label>
+				<input class="form-control" id="crypto-secret-text" name="secretText" type="text" autocomplete="off"/>
+				<label for="crypto-secret-file">Name of the file with the password</label>
+				<input class="form-control" id="crypto-secret-file" name="secretFileName" type="text" autocomplete="off"/>
+				<button type="submit" class="btn btn-primary">Submit findings</button>
 			</form>
 			<div class="attack-feedback"></div>
 			<div class="attack-output"></div>

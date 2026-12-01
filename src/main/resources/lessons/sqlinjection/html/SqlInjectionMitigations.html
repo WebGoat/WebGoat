@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html xmlns:th="http://www.thymeleaf.org">
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/assignments.css}"/>
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/assignments.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
 
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sqlinjection/documentation/SqlInjection_content7.adoc}"></div>

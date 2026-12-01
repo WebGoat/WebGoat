@@ -1,7 +1,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
 <script th:src="@{/lesson_js/path_traversal.js}" language="JavaScript"></script>
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/path_traversal.css}"/>
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/path_traversal.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
 
 
 <div class="lesson-page-wrapper">

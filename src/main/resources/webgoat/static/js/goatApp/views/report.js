@@ -28,13 +28,7 @@ export class ReportCardView {
 
 /** @param {ReportCardDto} report */
 function overview(report) {
-  /** @type {[string, string][]} */
-  const stats = [
-    ['Total number of lessons', String(report.totalNumberOfLessons)],
-    ['Total number of lessons solved', String(report.numberOfLessonsSolved)],
-    ['Total number of assignments', String(report.totalNumberOfAssignments)],
-    ['Total number of assignments solved', String(report.numberOfAssignmentsSolved)],
-  ];
+  const { totalNumberOfLessons, numberOfLessonsSolved, totalNumberOfAssignments, numberOfAssignmentsSolved } = report;
   return h(
     'section',
     { class: 'wg-card' },
@@ -42,11 +36,47 @@ function overview(report) {
     h(
       'div',
       { class: 'wg-stat-grid' },
-      stats.map(([label, value]) =>
-        h('div', { class: 'wg-stat' }, h('div', { class: 'wg-stat-value' }, value), h('div', { class: 'wg-stat-label' }, label))
-      )
+      stat('Total number of lessons', totalNumberOfLessons),
+      solvedStat('Total number of lessons solved', numberOfLessonsSolved, totalNumberOfLessons),
+      stat('Total number of assignments', totalNumberOfAssignments),
+      solvedStat('Total number of assignments solved', numberOfAssignmentsSolved, totalNumberOfAssignments)
     )
   );
+}
+
+/**
+ * @param {string} label
+ * @param {number} value
+ */
+function stat(label, value) {
+  return h(
+    'div',
+    { class: 'wg-stat' },
+    h('div', { class: 'wg-stat-value' }, String(value)),
+    h('div', { class: 'wg-stat-label' }, label)
+  );
+}
+
+/**
+ * A number that gets greener with every lesson or assignment that is solved.
+ *
+ * @param {string} label
+ * @param {number} solved
+ * @param {number} total
+ */
+function solvedStat(label, solved, total) {
+  const box = stat(label, solved);
+  if (solved > 0 && total > 0) {
+    const complete = solved >= total;
+    box.classList.add('wg-stat-solved');
+    box.classList.toggle('wg-stat-complete', complete);
+    box.style.setProperty('--wg-solved', String(Math.min(solved / total, 1)));
+    box.append(h('div', { class: 'wg-stat-bar', 'aria-hidden': 'true' }));
+    if (complete) {
+      box.firstElementChild?.append(h('i', { class: 'bi bi-check-circle-fill', 'aria-hidden': 'true' }));
+    }
+  }
+  return box;
 }
 
 /** @param {ReportCardDto} report */

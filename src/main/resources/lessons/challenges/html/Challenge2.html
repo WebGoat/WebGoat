@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge2.css}" />
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge2.css(v=${@environment.getProperty('webgoat.build.version')})}" />
 <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge-flag.css}" />
 
 <div class="lesson-page-wrapper">

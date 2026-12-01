@@ -57,7 +57,7 @@
     <div class="adoc-content" th:replace="~{doc:lessons/csrf/documentation/CSRF_Reviews.adoc}"></div>
 
     <!-- comment area -->
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/reviews.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/reviews.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <script th:src="@{/lesson_js/csrf-review.js}" language="JavaScript"></script>
 
     <div class="attack-container">
