@@ -43,5 +43,37 @@ jobs:
                 uses: ./.github/actions/java-setup
                 with:
                     cache: 'maven'
+            # TEMPORARY: find the cause of net::ERR_NO_BUFFER_SPACE in the Windows build. Remove after one run.
+            -   name: Record TCP connections (temporary)
+                continue-on-error: true
+                if: runner.os == 'Windows'
+                shell: pwsh
+                run: |
+                    netsh int ipv4 show dynamicport tcp
+                    $script = {
+                        while ($true) {
+                            $all = @(Get-NetTCPConnection -ErrorAction SilentlyContinue)
+                            $states = ($all | Group-Object State | Sort-Object Count -Descending | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '
+                            $owners = ($all | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 3 | ForEach-Object {
+                                $name = (Get-Process -Id $_.Name -ErrorAction SilentlyContinue).ProcessName
+                                "$name($($_.Name))=$($_.Count)" }) -join ' '
+                            "{0:HH:mm:ss} total={1} {2} | {3}" -f (Get-Date).ToUniversalTime(), $all.Count, $states, $owners |
+                                Add-Content "$env:RUNNER_TEMP/tcp-connections.log"
+                            Start-Sleep -Seconds 5
+                        }
+                    }
+                    Start-Process pwsh -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand',
+                        ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script.ToString())))
             -   name: Build with Maven
                 run: mvn --no-transfer-progress verify
+            -   name: Show TCP connections (temporary)
+                continue-on-error: true
+                if: always() && runner.os == 'Windows'
+                shell: pwsh
+                run: |
+                    $log = "$env:RUNNER_TEMP/tcp-connections.log"
+                    if (Test-Path $log) {
+                        Get-Content $log
+                        "--- highest totals:"
+                        Get-Content $log | Sort-Object { [int]($_ -replace '^.*total=(\d+).*$', '$1') } -Descending | Select-Object -First 5
+                    } else { "no log" }
