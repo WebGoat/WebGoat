@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Route;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -164,7 +165,9 @@ public class AssignmentPage extends ShellPage {
   }
 
   public void assertSolved(int pageNumber) {
-    assertThat(pageStatus(pageNumber, "solved-true")).hasCount(1);
+    // The page also asks for the progress every 5 seconds, and a build machine can be slow.
+    assertThat(pageStatus(pageNumber, "solved-true"))
+        .hasCount(1, new LocatorAssertions.HasCountOptions().setTimeout(15_000));
   }
 
   public void assertNotSolved(int pageNumber) {

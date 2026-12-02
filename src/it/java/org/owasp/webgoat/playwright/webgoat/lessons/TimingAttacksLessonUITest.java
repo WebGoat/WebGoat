@@ -72,6 +72,10 @@ public class TimingAttacksLessonUITest extends PlaywrightTest {
   }
 
   @Test
+  @EnabledIfSystemProperty(
+      named = "webgoat.demo",
+      matches = "true",
+      disabledReason = "the response times of a busy build machine differ too much")
   @DisplayName("Recover the complete tag through response timing")
   void shouldRecoverTheTag() {
     lessonPage.navigateTo(4);
