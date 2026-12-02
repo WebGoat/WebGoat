@@ -9,6 +9,7 @@ import static org.owasp.webgoat.container.assignments.AttackResultBuilder.inform
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
@@ -44,10 +45,11 @@ public class SpoofCookieAssignment implements AssignmentEndpoint {
       @RequestParam String username,
       @RequestParam String password,
       @CookieValue(value = COOKIE_NAME, required = false) String cookieValue,
+      HttpServletRequest request,
       HttpServletResponse response) {
 
     if (StringUtils.isEmpty(cookieValue)) {
-      return credentialsLoginFlow(username, password, response);
+      return credentialsLoginFlow(username, password, request.isSecure(), response);
     } else {
       return cookieLoginFlow(cookieValue);
     }
@@ -61,7 +63,7 @@ public class SpoofCookieAssignment implements AssignmentEndpoint {
   }
 
   private AttackResult credentialsLoginFlow(
-      String username, String password, HttpServletResponse response) {
+      String username, String password, boolean secure, HttpServletResponse response) {
     String lowerCasedUsername = username.toLowerCase();
     if (ATTACK_USERNAME.equals(lowerCasedUsername)
         && users.get(lowerCasedUsername).equals(password)) {
@@ -73,7 +75,8 @@ public class SpoofCookieAssignment implements AssignmentEndpoint {
       String newCookieValue = EncDec.encode(lowerCasedUsername);
       Cookie newCookie = new Cookie(COOKIE_NAME, newCookieValue);
       newCookie.setPath("/WebGoat");
-      newCookie.setSecure(true);
+      // Some browsers do not store a secure cookie when the site uses HTTP.
+      newCookie.setSecure(secure);
       response.addCookie(newCookie);
       return informationMessage(this)
           .feedback("spoofcookie.login")

@@ -1,7 +1,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
-<script th:src="@{/lesson_js/path_traversal.js}" language="JavaScript"></script>
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/path_traversal.css}"/>
+<script th:src="@{/lesson_js/path_traversal.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/path_traversal.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
 
 
 <div class="lesson-page-wrapper">
@@ -17,19 +17,16 @@
                   method="POST" name="form"
                   onsubmit='return false'
                   contentType="false"
-                  successCallback="profileUploadCallback"
-                  failureCallback="profileUploadCallback"
-                  informationalCallback="profileUploadCallback"
                   prepareData="profileUpload"
                   enctype="multipart/form-data"
                   th:action="@{/PathTraversal/profile-upload}">
-                <div class="preview text-center">
-                    <img class="preview-img" th:src="@{/images/account.png}" alt="Preview Image" width="200"
-                         height="200" id="preview"/>
-                    <div class="browse-button">
-                        <i class="fa fa-pencil"></i>
-                        <input class="browse-input" type="file" required name="uploadedFile" id="uploadedFile"/>
-                    </div>
+                <label class="preview" for="uploadedFile">
+                    <img class="preview-img" th:src="@{/images/account.png}" alt="Current profile picture" width="150"
+                         height="150" id="preview"/>
+                </label>
+                <div class="form-group">
+                    <label for="uploadedFile"><i class="bi bi-upload" aria-hidden="true"></i> Choose a profile picture</label>
+                    <input class="form-control" type="file" required name="uploadedFile" id="uploadedFile"/>
                     <span class="Error"></span>
                 </div>
                 <div class="form-group">
@@ -71,19 +68,16 @@
                   method="POST" name="form"
                   onsubmit='return false'
                   contentType="false"
-                  successCallback="profileUploadCallbackFix"
-                  failureCallback="profileUploadCallbackFix"
-                  informationalCallback="profileUploadCallbackFix"
                   prepareData="profileUploadFix"
                   enctype="multipart/form-data"
                   th:action="@{/PathTraversal/profile-upload-fix}">
-                <div class="preview text-center">
-                    <img class="preview-img" th:src="@{/images/account.png}" alt="Preview Image" width="200"
-                         height="200" id="previewFix"/>
-                    <div class="browse-button">
-                        <i class="fa fa-pencil"></i>
-                        <input class="browse-input" type="file" required name="uploadedFile" id="uploadedFileFix"/>
-                    </div>
+                <label class="preview" for="uploadedFileFix">
+                    <img class="preview-img" th:src="@{/images/account.png}" alt="Current profile picture" width="150"
+                         height="150" id="previewFix"/>
+                </label>
+                <div class="form-group">
+                    <label for="uploadedFileFix"><i class="bi bi-upload" aria-hidden="true"></i> Choose a profile picture</label>
+                    <input class="form-control" type="file" required name="uploadedFile" id="uploadedFileFix"/>
                     <span class="Error"></span>
                 </div>
                 <div class="form-group">
@@ -126,20 +120,16 @@
                   method="POST" name="form"
                   onsubmit='return false'
                   contentType="false"
-                  successCallback="profileUploadCallbackRemoveUserInput"
-                  failureCallback="profileUploadCallbackRemoveUserInput"
-                  informationalCallback="profileUploadCallbackRemoveUserInput"
                   prepareData="profileUploadRemoveUserInput"
                   enctype="multipart/form-data"
                   th:action="@{/PathTraversal/profile-upload-remove-user-input}">
-                <div class="preview text-center">
-                    <img class="preview-img" th:src="@{/images/account.png}" alt="Preview Image" width="200"
-                         height="200" id="previewRemoveUserInput"/>
-                    <div class="browse-button">
-                        <i class="fa fa-pencil"></i>
-                        <input class="browse-input" type="file" required name="uploadedFile"
-                               id="uploadedFileRemoveUserInput"/>
-                    </div>
+                <label class="preview" for="uploadedFileRemoveUserInput">
+                    <img class="preview-img" th:src="@{/images/account.png}" alt="Current profile picture" width="150"
+                         height="150" id="previewRemoveUserInput"/>
+                </label>
+                <div class="form-group">
+                    <label for="uploadedFileRemoveUserInput"><i class="bi bi-upload" aria-hidden="true"></i> Choose a profile picture</label>
+                    <input class="form-control" type="file" required name="uploadedFile" id="uploadedFileRemoveUserInput"/>
                     <span class="Error"></span>
                 </div>
                 <div class="form-group">
@@ -228,14 +218,13 @@
                   prepareData="profileZipSlip"
                   enctype="multipart/form-data"
                   th:action="@{/PathTraversal/zip-slip}">
-                <div class="preview text-center">
-                    <img class="preview-img" th:src="@{/images/account.png}" alt="Preview Image" width="200"
-                         height="200" id="previewZipSlip"/>
-                    <div class="browse-button">
-                        <i class="fa fa-pencil"></i>
-                        <input class="browse-input" type="file" required name="uploadedFile"
-                               id="uploadedFileZipSlip"/>
-                    </div>
+                <label class="preview" for="uploadedFileZipSlip">
+                    <img class="preview-img" th:src="@{/images/account.png}" alt="Current profile picture" width="150"
+                         height="150" id="previewZipSlip"/>
+                </label>
+                <div class="form-group">
+                    <label for="uploadedFileZipSlip"><i class="bi bi-upload" aria-hidden="true"></i> Choose a ZIP file</label>
+                    <input class="form-control" type="file" required name="uploadedFile" id="uploadedFileZipSlip"/>
                     <span class="Error"></span>
                 </div>
                 <div class="form-group">

@@ -57,7 +57,7 @@
     <div class="adoc-content" th:replace="~{doc:lessons/csrf/documentation/CSRF_Reviews.adoc}"></div>
 
     <!-- comment area -->
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/reviews.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/reviews.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <script th:src="@{/lesson_js/csrf-review.js}" language="JavaScript"></script>
 
     <div class="attack-container">
@@ -132,7 +132,7 @@
     <div class="adoc-content" th:replace="~{doc:lessons/csrf/documentation/CSRF_ContentType.adoc}"></div>
 
     <script th:src="@{/lesson_js/feedback.js}" language="JavaScript"></script>
-    <div style="container-fluid; background-color: #f1f1f1; border: 2px solid #a66;
+    <div style="container-fluid; background-color: var(--wg-inset); border: 1px solid var(--bs-border-color);
   border-radius: 12px;
   padding: 7px;
   margin-top:7px;

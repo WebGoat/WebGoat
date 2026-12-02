@@ -50,7 +50,7 @@ public class HashingAssignment implements AssignmentEndpoint {
   @ResponseBody
   public String getSha256(HttpServletRequest request) throws NoSuchAlgorithmException {
 
-    String sha256 = (String) request.getSession().getAttribute("sha256");
+    String sha256 = (String) request.getSession().getAttribute("sha256Hash");
     if (sha256 == null) {
       String secret = SECRETS[new Random().nextInt(SECRETS.length)];
       sha256 = getHash(secret, "SHA-256");

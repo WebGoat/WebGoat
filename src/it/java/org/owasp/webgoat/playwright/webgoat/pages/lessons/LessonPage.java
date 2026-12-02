@@ -8,10 +8,13 @@ import static org.owasp.webgoat.playwright.webgoat.PlaywrightTest.webGoatUrl;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
+import java.util.regex.Pattern;
 import lombok.Getter;
 import org.assertj.core.api.Assertions;
 import org.owasp.webgoat.container.lessons.LessonName;
+import org.owasp.webgoat.playwright.webgoat.demo.Demo;
 
 @Getter
 public class LessonPage {
@@ -23,7 +26,17 @@ public class LessonPage {
   }
 
   public void navigateTo(int pageNumber) {
-    page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("" + pageNumber)).click();
+    pageLink(pageNumber).click();
+  }
+
+  /** The link in the page bar. The text of a lesson can also have links with this number. */
+  public Locator pageLink(int pageNumber) {
+    return getPage()
+        .locator("#lesson-page-controls")
+        .getByRole(
+            AriaRole.LINK,
+            new Locator.GetByRoleOptions()
+                .setName(Pattern.compile("\\b%d\\b".formatted(pageNumber))));
   }
 
   public void open(LessonName lessonName) {
@@ -39,11 +52,13 @@ public class LessonPage {
   }
 
   public void resetLesson(LessonName lessonName) {
-    Assertions.assertThat(
-            page.request()
-                .get(webGoatUrl("service/restartlesson.mvc/%s".formatted(lessonName)))
-                .ok())
-        .isTrue();
+    if (Demo.shouldReset(lessonName.lessonName())) {
+      Assertions.assertThat(
+              page.request()
+                  .get(webGoatUrl("service/restartlesson.mvc/%s".formatted(lessonName)))
+                  .ok())
+          .isTrue();
+    }
     refreshPage();
   }
 
@@ -53,9 +68,16 @@ public class LessonPage {
   }
 
   public boolean isAssignmentSolved(int pageNumber) {
-    var solvedAssignments = page.locator(".attack-link.solved-true");
-    solvedAssignments.waitFor();
-    return solvedAssignments.all().stream().anyMatch(l -> l.textContent().equals("" + pageNumber));
+    try {
+      page.locator(".attack-link.solved-true")
+          .getByText("" + pageNumber, new Locator.GetByTextOptions().setExact(true))
+          .or(page.locator(".attack-link.solved-true:text-is('%d')".formatted(pageNumber)))
+          .first()
+          .waitFor();
+      return true;
+    } catch (TimeoutError e) {
+      return false;
+    }
   }
 
   public boolean noAssignmentsCompleted() {

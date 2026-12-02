@@ -15,7 +15,7 @@
 				  th:action="@{/CrossSiteScripting/attack1}">
 				<table>
 					<tr>
-						<td><input type="checkbox" name="checkboxAttack1"> The cookies are the same on each tab </td>
+						<td><label><input class="form-check-input" type="checkbox" name="checkboxAttack1"> The cookies are the same on each tab</label> </td>
 						<td><input
 								name="answer" value="Submit" type="SUBMIT"/></td>
 						<td></td>
@@ -41,75 +41,84 @@
 	<img align="middle" th:src="@{/images/Reflected-XSS.png}" />
 </div>
 <div class="lesson-page-wrapper">
+	<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/xss-cart.css}"/>
+	<script th:src="@{/lesson_js/xss-cart.js}"></script>
 	<div class="adoc-content" th:replace="~{doc:lessons/xss/documentation/CrossSiteScripting_content5a.adoc}"></div>
 	<div class="attack-container">
 		<div id="lessonContent">
 			<form class="attack-form" accept-charset="UNKNOWN"
 				  method="GET" name="xss-5a"
 				  th:action="@{/CrossSiteScripting/attack5a}">
-				<center>
-					<h4>Shopping Cart</h4>
-				</center>
-				<table width="90%" cellspacing="0" cellpadding="2" border="1"
-					   align="center">
-					<tbody>
-					<tr>
-						<th width="80%">Shopping Cart Items -- To Buy Now</th>
-						<th width="10%">Price</th>
-						<th width="3%">Quantity</th>
-						<th width="7%">Total</th>
-					</tr>
-					<tr>
-						<td>Studio RTA - Laptop/Reading Cart with Tilting Surface -
-							Cherry</td>
-						<td align="right">69.99</td>
-						<td align="right"><input size="6" value="1" name="QTY1"
-												 type="NUMBER" /></td>
-						<td>$0.00</td>
-					</tr>
-					<tr>
-						<td>Dynex - Traditional Notebook Case</td>
-						<td align="right">27.99</td>
-						<td align="right"><input size="6" value="1" name="QTY2"
-												 type="NUMBER" /></td>
-						<td>$0.00</td>
-					</tr>
-					<tr>
-						<td>Hewlett-Packard - Pavilion Notebook with Intel Centrino</td>
-						<td align="right">1599.99</td>
-						<td align="right"><input size="6" value="1" name="QTY3"
-												 type="NUMBER" /></td>
-						<td>$0.00</td>
-					</tr>
-					<tr>
-						<td>3 - Year Performance Service Plan $1000 and Over</td>
-						<td align="right">299.99</td>
-						<td align="right"><input size="6" value="1" name="QTY4"
-												 type="NUMBER" /></td>
-						<td>$0.00</td>
-					</tr>
-					</tbody>
-				</table>
-				<table width="90%" cellspacing="0" cellpadding="2"
-					   align="center">
-					<tbody>
-					<tr>
-						<td>Enter your credit card number:</td>
-						<td><input name="field1" value="4128 3214 0002 1999"
-								   type="TEXT" /></td>
-					</tr>
-					<tr>
-						<td>Enter your three digit access code:</td>
-						<td><input name="field2" value="111" type="TEXT" /></td>
-					</tr>
-					<br/>
-					<tr>
-						<td colspan="3" align="center"><input name="SUBMIT" class="btn btn-primary"
-															  value="Purchase" type="SUBMIT" /></td>
-					</tr>
-					</tbody>
-				</table>
-				<hr width="90%"/>
+				<div class="xss-cart">
+					<div class="xss-cart-header"><i class="bi bi-cart3" aria-hidden="true"></i> Shopping Cart</div>
+					<ul class="xss-cart-items">
+						<li class="xss-cart-item" data-price="69.99">
+							<i class="xss-cart-icon bi bi-table" aria-hidden="true"></i>
+							<div class="xss-cart-product">
+								<div class="xss-cart-name" id="xss-cart-name1">Studio RTA - Laptop/Reading Cart with Tilting Surface - Cherry</div>
+								<div class="xss-cart-price">$69.99 each</div>
+							</div>
+							<div class="xss-cart-quantity">
+								<label for="xss-cart-qty1">Quantity</label>
+								<input class="form-control" id="xss-cart-qty1" name="QTY1" type="number" value="1"
+									   aria-describedby="xss-cart-name1"/>
+							</div>
+							<div class="xss-cart-line-total">$69.99</div>
+						</li>
+						<li class="xss-cart-item" data-price="27.99">
+							<i class="xss-cart-icon bi bi-briefcase" aria-hidden="true"></i>
+							<div class="xss-cart-product">
+								<div class="xss-cart-name" id="xss-cart-name2">Dynex - Traditional Notebook Case</div>
+								<div class="xss-cart-price">$27.99 each</div>
+							</div>
+							<div class="xss-cart-quantity">
+								<label for="xss-cart-qty2">Quantity</label>
+								<input class="form-control" id="xss-cart-qty2" name="QTY2" type="number" value="1"
+									   aria-describedby="xss-cart-name2"/>
+							</div>
+							<div class="xss-cart-line-total">$27.99</div>
+						</li>
+						<li class="xss-cart-item" data-price="1599.99">
+							<i class="xss-cart-icon bi bi-laptop" aria-hidden="true"></i>
+							<div class="xss-cart-product">
+								<div class="xss-cart-name" id="xss-cart-name3">Hewlett-Packard - Pavilion Notebook with Intel Centrino</div>
+								<div class="xss-cart-price">$1,599.99 each</div>
+							</div>
+							<div class="xss-cart-quantity">
+								<label for="xss-cart-qty3">Quantity</label>
+								<input class="form-control" id="xss-cart-qty3" name="QTY3" type="number" value="1"
+									   aria-describedby="xss-cart-name3"/>
+							</div>
+							<div class="xss-cart-line-total">$1,599.99</div>
+						</li>
+						<li class="xss-cart-item" data-price="299.99">
+							<i class="xss-cart-icon bi bi-shield-check" aria-hidden="true"></i>
+							<div class="xss-cart-product">
+								<div class="xss-cart-name" id="xss-cart-name4">3 - Year Performance Service Plan $1000 and Over</div>
+								<div class="xss-cart-price">$299.99 each</div>
+							</div>
+							<div class="xss-cart-quantity">
+								<label for="xss-cart-qty4">Quantity</label>
+								<input class="form-control" id="xss-cart-qty4" name="QTY4" type="number" value="1"
+									   aria-describedby="xss-cart-name4"/>
+							</div>
+							<div class="xss-cart-line-total">$299.99</div>
+						</li>
+					</ul>
+					<div class="xss-cart-checkout">
+						<div class="xss-cart-title">Order summary</div>
+						<div class="xss-cart-total">
+							<span>Total</span>
+							<span id="xss-cart-total">$1,997.96</span>
+						</div>
+						<div class="xss-cart-title">Payment</div>
+						<label for="xss-cart-card">Credit card number</label>
+						<input class="form-control" id="xss-cart-card" name="field1" type="text" value="4128 3214 0002 1999"/>
+						<label for="xss-cart-code">Three digit access code</label>
+						<input class="form-control" id="xss-cart-code" name="field2" type="text" value="111"/>
+						<button type="submit" class="btn btn-primary w-100">Purchase</button>
+					</div>
+				</div>
 			</form>
 		</div>
 		<div class="attack-feedback"></div>
@@ -159,8 +168,8 @@
 
 <div class="lesson-page-wrapper">
 	<span id="quiz_id" data-quiz_id="cross_site_scripting"></span>
-	<link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css}"/>
-	<script th:src="@{/js/quiz.js}" language="JavaScript"></script>
+	<link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+	<script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
 	<link rel="import" type="application/json" th:href="@{/lesson_js/questions.json}"/>
 	<div class="adoc-content" th:replace="~{doc:lessons/xss/documentation/CrossSiteScripting_quiz.adoc}"></div>
 	<div class="attack-container">
@@ -170,8 +179,7 @@
 				  method="POST" name="form"
 				  th:action="@{/CrossSiteScripting/quiz}" role="form">
 				<div id="q_container"></div>
-				<br />
-				<input name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+				<input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
 			</form>
 		</div>
 		<div class="attack-feedback"></div>

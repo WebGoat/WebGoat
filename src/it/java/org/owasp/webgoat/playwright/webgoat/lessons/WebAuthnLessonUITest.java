@@ -5,6 +5,7 @@
 package org.owasp.webgoat.playwright.webgoat.lessons;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.microsoft.playwright.Browser;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +48,10 @@ public class WebAuthnLessonUITest extends PlaywrightTest {
 
   @Test
   @DisplayName("Register and sign in with a (virtual) roaming security key")
-  void shouldSignInWithSecurityKey() {
+  void shouldSignInWithSecurityKey(Browser browser) {
+    assumeTrue(
+        "chromium".equals(browser.browserType().name()),
+        "Playwright only has a virtual security key in Chromium");
     lessonPage.attachVirtualSecurityKey();
     lessonPage.navigateTo(10);
 

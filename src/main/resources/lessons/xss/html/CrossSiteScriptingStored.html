@@ -15,7 +15,7 @@
 	<div class="adoc-content" th:replace="~{doc:lessons/xss/documentation/CrossSiteScripting_content7b.adoc}"></div>
 
 	<!-- comment area -->
-	<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/stored-xss.css}"/>
+	<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/stored-xss.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
 	<script th:src="@{/lesson_js/stored-xss.js}" language="JavaScript"></script>
 
 	<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>

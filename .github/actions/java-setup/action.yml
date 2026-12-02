@@ -16,5 +16,4 @@ runs:
       with:
         distribution: temurin
         java-version: '25'
-        architecture: x64
         cache: ${{ inputs.cache }}

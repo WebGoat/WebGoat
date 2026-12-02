@@ -63,6 +63,7 @@
   <properties>
     <!-- Shared properties with plugins and version numbers across submodules-->
     <asciidoctorj.version>3.0.1</asciidoctorj.version>
+    <bootstrap-icons.version>1.13.1</bootstrap-icons.version>
     <bootstrap.version>5.3.5</bootstrap.version>
     <bouncycastle.version>1.85</bouncycastle.version>
     <cglib.version>3.3.0</cglib.version>
@@ -79,6 +80,7 @@
     <jaxb.version>2.3.1</jaxb.version>
     <jjwt.version>0.9.1</jjwt.version>
     <jose4j.version>0.9.6</jose4j.version>
+    <jquery-ui.version>1.14.1</jquery-ui.version>
     <jquery.version>4.0.0</jquery.version>
     <jsoup.version>1.23.2</jsoup.version>
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -202,6 +204,16 @@
         <groupId>org.webjars</groupId>
         <artifactId>jquery</artifactId>
         <version>${jquery.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.webjars</groupId>
+        <artifactId>jquery-ui</artifactId>
+        <version>${jquery-ui.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.webjars.npm</groupId>
+        <artifactId>bootstrap-icons</artifactId>
+        <version>${bootstrap-icons.version}</version>
       </dependency>
       <dependency>
         <groupId>org.webjars</groupId>
@@ -385,6 +397,14 @@
     </dependency>
     <dependency>
       <groupId>org.webjars</groupId>
+      <artifactId>jquery-ui</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.webjars.npm</groupId>
+      <artifactId>bootstrap-icons</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.webjars</groupId>
       <artifactId>webjars-locator-lite</artifactId>
     </dependency>
     <dependency>
@@ -450,6 +470,11 @@
       <artifactId>spring-boot-properties-migrator</artifactId>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-launcher</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <repositories>
@@ -480,7 +505,6 @@
           <!-- Let spring-boot:run read edited lesson resources without a Maven resource copy. -->
           <addResources>true</addResources>
           <excludeDevtools>true</excludeDevtools>
-          <executable>true</executable>
           <mainClass>org.owasp.webgoat.server.StartWebGoat</mainClass>
           <!-- See http://docs.spring.io/spring-boot/docs/current/reference/html/howto-build.html#howto-extract-specific-libraries-when-an-executable-jar-runs -->
           <requiresUnpack>
@@ -490,13 +514,6 @@
             </dependency>
           </requiresUnpack>
         </configuration>
-        <executions>
-          <execution>
-            <goals>
-              <goal>repackage</goal>
-            </goals>
-          </execution>
-        </executions>
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
@@ -531,6 +548,7 @@
           </environmentVariables>
           <systemPropertyVariables>
             <logback.configurationFile>${basedir}/src/test/resources/logback-test.xml</logback.configurationFile>
+            <webgoat.log.file>${project.build.directory}/webgoat-it.log</webgoat.log.file>
           </systemPropertyVariables>
           <argLine>-Xmx512m</argLine>
           <includes>org/owasp/webgoat/integration/*Test, org/owasp/webgoat/playwright/**/*Test</includes>
@@ -778,6 +796,7 @@
                 <phase>pre-integration-test</phase>
 
                 <configuration>
+                  <name>webgoat</name>
                   <workingDir>${project.build.directory}</workingDir>
                   <environment>
                     <WEBGOAT_SSLENABLED>${webgoat.sslenabled}</WEBGOAT_SSLENABLED>
@@ -791,7 +810,8 @@
                   <arguments>
                     <argument>java</argument>
                     <argument>-jar</argument>
-                    <argument>-Dlogging.pattern.console=</argument>
+                    <argument>-Dlogging.threshold.console=OFF</argument>
+                    <argument>-Dlogging.file.name=${project.build.directory}/webgoat-it.log</argument>
                     <argument>-Dwebgoat.server.directory=${java.io.tmpdir}/webgoat_${webgoat.port}</argument>
                     <argument>-Dwebgoat.user.directory=${java.io.tmpdir}/webgoat_${webgoat.port}</argument>
                     <argument>-Dspring.main.banner-mode=off</argument>
@@ -804,6 +824,10 @@
                     <argument>java.base/java.lang.reflect=ALL-UNNAMED</argument>
                     <argument>--add-opens</argument>
                     <argument>java.desktop/java.beans=ALL-UNNAMED</argument>
+                    <argument>--add-opens</argument>
+                    <argument>java.base/java.text=ALL-UNNAMED</argument>
+                    <argument>--add-opens</argument>
+                    <argument>java.desktop/java.awt.font=ALL-UNNAMED</argument>
                     <argument>--add-opens</argument>
                     <argument>java.base/sun.nio.ch=ALL-UNNAMED</argument>
                     <argument>--add-opens</argument>
@@ -825,6 +849,42 @@
                 <phase>post-integration-test</phase>
               </execution>
             </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <!-- Solve every lesson in a visible browser: mvn verify -Pstart-server,demo -->
+      <id>demo</id>
+      <properties>
+        <!-- Own ports, and so also its own data directory. -->
+        <playwright.headed>true</playwright.headed>
+        <playwright.slowmo>150</playwright.slowmo>
+        <webgoat.port>18280</webgoat.port>
+        <webwolf.port>19290</webwolf.port>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <skipTests>true</skipTests>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+              <includes combine.self="override">
+                <include>**/SolveAllLessonsDemo.java</include>
+              </includes>
+              <systemPropertyVariables>
+                <playwright.headed>${playwright.headed}</playwright.headed>
+                <playwright.slowmo>${playwright.slowmo}</playwright.slowmo>
+                <webgoat.demo>true</webgoat.demo>
+              </systemPropertyVariables>
+            </configuration>
           </plugin>
         </plugins>
       </build>

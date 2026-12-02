@@ -1,0 +1,363 @@
+/*
+ * Bootstrap 3 compatibility for lesson HTML.
+ *
+ * The shell runs on Bootstrap 5, but many lessons still use Bootstrap 3
+ * classes, glyphicons and Font Awesome 4 icons. This file maps the ones in
+ * use onto Bootstrap 5 and Bootstrap Icons so the lessons look acceptable.
+ * It shrinks as lessons are migrated; do not use these classes in new code.
+ */
+
+/* -------------------------------------------------------------- utilities */
+
+.hidden {
+  display: none !important;
+}
+
+.pull-left {
+  float: left !important;
+}
+
+.pull-right {
+  float: right !important;
+}
+
+.center-block {
+  display: block;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.img-responsive {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.help-block {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  color: var(--bs-secondary-color);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.control-label {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ grid */
+
+.col-xs-1 { flex: 0 0 auto; width: 8.333333%; }
+.col-xs-2 { flex: 0 0 auto; width: 16.666667%; }
+.col-xs-3 { flex: 0 0 auto; width: 25%; }
+.col-xs-4 { flex: 0 0 auto; width: 33.333333%; }
+.col-xs-5 { flex: 0 0 auto; width: 41.666667%; }
+.col-xs-6 { flex: 0 0 auto; width: 50%; }
+.col-xs-7 { flex: 0 0 auto; width: 58.333333%; }
+.col-xs-8 { flex: 0 0 auto; width: 66.666667%; }
+.col-xs-9 { flex: 0 0 auto; width: 75%; }
+.col-xs-10 { flex: 0 0 auto; width: 83.333333%; }
+.col-xs-11 { flex: 0 0 auto; width: 91.666667%; }
+.col-xs-12 { flex: 0 0 auto; width: 100%; }
+
+/* --------------------------------------------------------------- buttons */
+
+.btn-default {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: var(--wg-surface);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--wg-hover);
+  --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-active-bg: var(--wg-hover);
+  --bs-btn-active-border-color: var(--bs-border-color);
+}
+
+.btn-xs {
+  --bs-btn-padding-y: 0.125rem;
+  --bs-btn-padding-x: 0.4rem;
+  --bs-btn-font-size: 0.75rem;
+  --bs-btn-border-radius: 0.25rem;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--wg-surface);
+}
+
+.panel-heading {
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--bs-border-color);
+  border-radius: 10px 10px 0 0;
+  background: var(--wg-inset);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.panel-body {
+  padding: 15px;
+}
+
+.panel-footer {
+  padding: 10px 15px;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--wg-inset);
+}
+
+.panel-primary > .panel-heading {
+  background: var(--wg-accent);
+  color: #fff;
+}
+
+.well {
+  min-height: 20px;
+  margin-bottom: 20px;
+  padding: 19px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--wg-inset);
+}
+
+/* ----------------------------------------------------------------- media */
+
+/* An image with text next to it, used in the shopping carts. */
+.media:has(> .media-body) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.media:has(> .media-body) > :not(.media-body) {
+  flex: none;
+}
+
+.media-body {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+#lesson-content-wrapper .media-heading {
+  margin: 0 0 5px;
+}
+
+/* ---------------------------------------------------------- forms, labels */
+
+.input-group-addon {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  white-space: nowrap;
+}
+
+.input-group > .input-group-addon:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.input-group > .input-group-addon:not(:first-child) {
+  margin-left: calc(var(--bs-border-width) * -1);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* A button next to a field stands on its own. Icons stay attached to the field. */
+.input-group > * + :is(.btn, .input-group-btn, .input-group-addon:has(> .btn)) {
+  margin-left: 8px !important;
+}
+
+.input-group > .input-group-addon:has(> .btn) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.input-group > .form-control:has(+ .btn, + .input-group-btn, + .input-group-addon > .btn) {
+  border-top-right-radius: var(--bs-border-radius) !important;
+  border-bottom-right-radius: var(--bs-border-radius) !important;
+}
+
+.input-group > .btn {
+  border-radius: var(--bs-btn-border-radius) !important;
+}
+
+.label {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  border-radius: 0.25em;
+  font-size: 75%;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  vertical-align: baseline;
+}
+
+.label-default { background: #6c757d; }
+.label-primary { background: var(--wg-accent); }
+.label-success { background: #198754; }
+.label-info { background: #0b7285; }
+.label-warning { background: #b35c00; }
+.label-danger { background: #b02a37; }
+
+/* --------------------------------------------- Bootstrap 3 JS state classes */
+
+.open > .dropdown-menu {
+  display: block;
+}
+
+/* Bootstrap 3 menu items have no .dropdown-item class. */
+.lesson-content .dropdown-menu {
+  --bs-dropdown-bg: var(--wg-surface);
+  --bs-dropdown-border-color: var(--bs-border-color);
+  --bs-dropdown-border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+}
+
+.lesson-content .dropdown-menu > li > a:not(.dropdown-item) {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lesson-content .dropdown-menu > li > a:not(.dropdown-item):is(:hover, :focus-visible) {
+  background: var(--wg-accent);
+  color: #fff;
+}
+
+.nav-tabs > li.active > a,
+.nav-pills > li.active > a {
+  color: var(--bs-body-color);
+  font-weight: 600;
+}
+
+.tab-content > .tab-pane:not(.active) {
+  display: none;
+}
+
+/* ------------------------------------- glyphicons and Font Awesome 4 icons */
+
+.glyphicon,
+.fa {
+  display: inline-block;
+  font-family: 'bootstrap-icons' !important;
+  font-style: normal;
+  font-weight: normal !important;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Centre the icon next to text, as Bootstrap Icons does. */
+.glyphicon::before,
+.fa::before {
+  display: inline-block;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+.fa-2 { font-size: 1.5em; }
+.fa-4x { font-size: 4em; }
+.fa-fw { width: 1.25em; text-align: center; }
+
+.fa-check::before { content: '\f633'; }
+.fa-flag-checkered::before { content: '\f3cb'; }
+.fa-sort::before { content: '\f575'; }
+.fa-pencil::before { content: '\f4c9'; }
+.fa-edit::before { content: '\f4ca'; }
+.fa-user::before { content: '\f4e1'; }
+.fa-trash-o::before { content: '\f5de'; }
+.fa-refresh::before { content: '\f116'; }
+.fa-lock::before { content: '\f47a'; }
+.fa-key::before { content: '\f44e'; }
+
+.glyphicon-star::before { content: '\f586'; }
+.glyphicon-star-empty::before { content: '\f588'; }
+.glyphicon-user::before { content: '\f4da'; }
+.glyphicon-lock::before { content: '\f47a'; }
+.glyphicon-shopping-cart::before { content: '\f23d'; }
+.glyphicon-remove::before { content: '\f659'; }
+.glyphicon-play::before { content: '\f4f4'; }
+.glyphicon-envelope::before { content: '\f32c'; }
+.glyphicon-plus::before { content: '\f64d'; }
+.glyphicon-pencil::before { content: '\f4c9'; }
+.glyphicon-minus::before { content: '\f63b'; }
+.glyphicon-heart-empty::before { content: '\f417'; }
+
+.assignment-success .fa-check {
+  color: var(--wg-ok);
+}
+
+/* ------------------------------ Bootstrap colour classes, readable in both themes */
+
+.lesson-content .text-success { color: var(--wg-ok) !important; }
+.lesson-content .text-danger { color: var(--wg-bad) !important; }
+.lesson-content .text-warning { color: var(--wg-warn-text) !important; }
+.lesson-content .bg-light { background: var(--wg-chip) !important; }
+.lesson-content pre.bg-light { background: var(--wg-code-bg) !important; }
+
+/* ---------------------------------------------------------------- navbar */
+
+.navbar-default {
+  margin-bottom: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--wg-surface);
+}
+
+.navbar .collapse.navbar-collapse {
+  display: flex;
+  flex-basis: auto;
+}
+
+.navbar .navbar-nav {
+  flex-direction: row;
+  gap: 4px;
+}
+
+.navbar .navbar-nav > li > a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.navbar .navbar-nav .dropdown-menu {
+  position: absolute;
+}
+
+.caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+/* Bootstrap 5 draws its own arrow on a dropdown toggle. */
+.dropdown-toggle > .caret {
+  display: none;
+}

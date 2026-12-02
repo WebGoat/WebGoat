@@ -1,4 +1,4 @@
-= Cryptography Basics
+= Cryptographic Basics
 
 == Base64 Encoding
 

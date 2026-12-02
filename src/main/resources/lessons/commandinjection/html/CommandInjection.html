@@ -286,11 +286,13 @@
                     <option value="ALLOWLIST_ONLY">Fixed allowlist runner</option>
                 </select>
             </div>
-            <div class="checkbox">
-                <label><input type="checkbox" name="allowlist" value="true"/> Enable command allowlist</label>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="task5-allowlist" name="allowlist" value="true"/>
+                <label class="form-check-label" for="task5-allowlist">Enable command allowlist</label>
             </div>
-            <div class="checkbox">
-                <label><input type="checkbox" name="sanitiser" value="true"/> Enable input sanitiser</label>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="task5-sanitiser" name="sanitiser" value="true"/>
+                <label class="form-check-label" for="task5-sanitiser">Enable input sanitiser</label>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Test configuration</button>
         </form>

@@ -5,7 +5,7 @@
 <div class="lesson-page-wrapper">
     <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge-flag.css}"/>
     <div class="adoc-content" th:replace="~{doc:lessons/challenges/documentation/Challenge_8.adoc}"></div>
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge8.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge8.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <script th:src="@{/lesson_js/challenge8.js}" language="JavaScript"></script>
 
     <div class="attack-container">

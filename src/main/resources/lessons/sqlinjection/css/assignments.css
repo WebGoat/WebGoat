@@ -1,7 +1,12 @@
 .feedback-positive {
-    color: green;
+    color: var(--wg-ok);
 }
 
 .feedback-negative {
-    color: red;
+    color: var(--wg-bad);
+}
+
+/* These fields are part of a line of code. */
+.attack-container p > input[id^="field"] {
+    margin-right: 0;
 }

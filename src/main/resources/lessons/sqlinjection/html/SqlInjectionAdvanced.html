@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html xmlns:th="http://www.thymeleaf.org">
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/assignments.css}"/>
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/assignments.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
 
 <!-- 1 -->
 <div class="lesson-page-wrapper">
@@ -55,100 +55,45 @@
 </div>
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sqlinjection/documentation/SqlInjection_challenge.adoc}"></div>
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge.css}"/>
     <script th:src="@{/lesson_js/challenge.js}" language="JavaScript"></script>
     <div class="attack-container">
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="panel panel-login">
-                        <div class="panel-heading">
-                            <div class="row">
-                                <div class="col-xs-6">
-                                    <a href="#" class="active" id="login-form-link">Login</a>
-                                </div>
-                                <div class="col-xs-6">
-                                    <a href="#" id="register-form-link">Register</a>
-                                </div>
-                            </div>
-                            <hr/>
-                        </div>
-                        <div class="panel-body">
-                            <div class="row">
-                                <div class="col-lg-12">
-                                    <form id="login-form" class="attack-form" accept-charset="UNKNOWN"
-                                          method="POST" name="form"
-                                          th:action="@{/SqlInjectionAdvanced/login}"
-                                          role="form">
-                                        <div class="form-group">
-                                            <input type="text" name="username_login" id="username4" tabindex="1"
-                                                   class="form-control" placeholder="Username" value=""/>
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" name="password_login" id="password4" tabindex="2"
-                                                   class="form-control" placeholder="Password"/>
-                                        </div>
-                                        <div class="form-group text-center">
-                                            <input type="checkbox" tabindex="3" class="" name="remember" id="remember"/>
-                                            <label for="remember"> Remember me</label>
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="row">
-                                                <div class="col-sm-6 col-sm-offset-3">
-                                                    <input type="submit" name="login-submit" id="login-submit"
-                                                           tabindex="4" class="form-control btn-primary"
-                                                           value="Log In"/>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="row">
-                                                <div class="col-lg-12">
-                                                    <div class="text-center">
-                                                        <a href="#" tabindex="5" class="forgot-password">Forgot
-                                                            Password?</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                    <form id="register-form" class="attack-form" accept-charset="UNKNOWN"
-                                          method="PUT" name="form"
-                                          th:action="@{/SqlInjectionAdvanced/register}"
-                                          style="display: none;" role="form">
-                                        <div class="form-group">
-                                            <input type="text" name="username_reg" id="username" tabindex="1"
-                                                   class="form-control" placeholder="Username" value=""/>
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="email" name="email_reg" id="email" tabindex="1"
-                                                   class="form-control" placeholder="Email Address" value=""/>
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" name="password_reg" id="password" tabindex="2"
-                                                   class="form-control" placeholder="Password"/>
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" name="confirm_password_reg" id="confirm-password"
-                                                   tabindex="2" class="form-control" placeholder="Confirm Password"/>
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="row">
-                                                <div class="col-sm-6 col-sm-offset-3">
-                                                    <input type="submit" name="register-submit" id="register-submit"
-                                                           tabindex="4" class="form-control btn btn-primary"
-                                                           value="Register Now"/>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="lesson-login">
+            <div class="nav nav-underline nav-fill">
+                <a href="#" class="nav-link active" id="login-form-link">Login</a>
+                <a href="#" class="nav-link" id="register-form-link">Register</a>
             </div>
+            <form id="login-form" class="attack-form" accept-charset="UNKNOWN"
+                  method="POST" name="form"
+                  th:action="@{/SqlInjectionAdvanced/login}" role="form">
+                <label for="username4">Username</label>
+                <input type="text" name="username_login" id="username4" class="form-control"/>
+                <label for="password4">Password</label>
+                <input type="password" name="password_login" id="password4" class="form-control"/>
+                <div class="lesson-login-options">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" name="remember" id="remember"/>
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+                    <a href="#">Forgot password?</a>
+                </div>
+                <input type="submit" name="login-submit" id="login-submit" class="btn btn-primary w-100"
+                       value="Log In"/>
+            </form>
+            <form id="register-form" class="attack-form" accept-charset="UNKNOWN"
+                  method="PUT" name="form"
+                  th:action="@{/SqlInjectionAdvanced/register}" style="display: none;" role="form">
+                <label for="username">Username</label>
+                <input type="text" name="username_reg" id="username" class="form-control"/>
+                <label for="email">Email address</label>
+                <input type="email" name="email_reg" id="email" class="form-control"/>
+                <label for="password">Password</label>
+                <input type="password" name="password_reg" id="password" class="form-control"/>
+                <label for="confirm-password">Confirm password</label>
+                <input type="password" name="confirm_password_reg" id="confirm-password" class="form-control"/>
+                <input type="submit" name="register-submit" id="register-submit" class="btn btn-primary w-100"
+                       value="Register Now"/>
+            </form>
         </div>
         <br/>
         <br/>
@@ -159,8 +104,8 @@
 
 <div class="lesson-page-wrapper">
     <span id="quiz_id" data-quiz_id="sql_injection"></span>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css}"/>
-    <script th:src="@{/js/quiz.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <link rel="import" type="application/json" th:href="@{/lesson_js/questions.json}"/>
     <div class="adoc-content" th:replace="~{doc:lessons/sqlinjection/documentation/SqlInjection_quiz.adoc}"></div>
         <div class="attack-container">
@@ -171,8 +116,7 @@
                       th:action="@{/SqlInjectionAdvanced/quiz}"
                       role="form">
                     <div id="q_container"></div>
-                    <br />
-                <input name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
                 </form>
             </div>
             <div class="attack-feedback"></div>

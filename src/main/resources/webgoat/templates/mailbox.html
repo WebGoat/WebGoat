@@ -1,155 +1,106 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
     <meta http-equiv="Cache-Control" content="no-store"/>
-    <link rel="shortcut icon" th:href="@{/css/img/favicon.ico}" type="image/x-icon"/>
-
-    <link rel="stylesheet" type="text/css" th:href="@{/css/main.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/font-awesome.min.css}"/>
-
     <title>WebGoat - Mailbox</title>
-
+    <th:block th:replace="~{fragments/head :: styles}"></th:block>
     <style>
-        .mailbox-wrapper {
-            margin: 0;
-            padding: 20px 30px 40px 30px;
-            background: #f1f2f7;
-            min-height: calc(100vh - 80px);
+        .mail-list > li + li {
+            border-top: 1px solid var(--bs-border-color);
         }
 
-        .mailbox-wrapper .panel {
-            border-radius: 0;
+        .mail-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            align-items: baseline;
+            padding: 12px 16px;
+            color: var(--bs-body-color);
+            text-decoration: none;
         }
 
-        .mailbox-intro {
-            margin-bottom: 20px;
+        .mail-header:hover {
+            background: var(--wg-hover);
+            color: var(--bs-body-color);
         }
 
-        .mailbox-toolbar {
-            margin-bottom: 15px;
-        }
-
-        .mail-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .mail-list > li {
-            border-bottom: solid thin #e7e8ec;
-        }
-
-        .mail-list .mail-header {
-            display: block;
-            padding: 12px 15px;
-            cursor: pointer;
-            color: #5D5F63;
-        }
-
-        .mail-list .mail-header:hover {
-            background: #f6f6f6;
-        }
-
-        .mail-list .mail-sender {
+        .mail-sender {
             min-width: 160px;
-            display: inline-block;
             font-weight: 600;
-            color: #16a086;
+            color: var(--wg-ok);
         }
 
-        .mail-list .mail-title {
+        .mail-title {
             font-weight: 600;
         }
 
-        .mail-list .mail-summary {
-            color: #999;
+        .mail-summary,
+        .mail-time {
+            color: var(--bs-secondary-color);
             font-size: 12px;
         }
 
-        .mail-list .mail-time {
-            float: right;
-            color: #999;
-            font-size: 12px;
+        .mail-time {
+            margin-left: auto;
         }
 
-        .mail-list .mail-body {
+        .mail-body {
             display: none;
-            padding: 10px 20px 20px 20px;
-            background: #fff;
+            padding: 10px 20px 20px;
+            background: var(--wg-inset);
         }
 
-        .mail-list .mail-body pre {
-            border: none;
-            background: transparent;
+        .mail-body pre {
+            margin: 0;
             white-space: pre-wrap;
             word-wrap: break-word;
-        }
-
-        .mailbox-empty {
-            padding: 30px;
-            text-align: center;
-            color: #999;
+            font-family: inherit;
         }
     </style>
 </head>
 <body>
+<main class="container py-4" style="max-width: 960px">
+    <div class="d-flex align-items-center gap-2 mb-4 fs-5 fw-bold">
+        <span class="wg-logo" aria-hidden="true"><img th:src="@{/css/img/logo.svg}" alt="" width="26" height="27"/></span> WebGoat
+    </div>
 
-<section id="container">
-    <header id="header">
-        <div class="brand">
-            <span class="logo"><span>Web</span>Goat</span>
+    <div class="alert alert-info">
+        <p>This is the mailbox of <b><th:block th:text="${username}">user</th:block>@webgoat.org</b>.
+            All mail sent to <b><th:block th:text="${username}">user</th:block></b> during the lessons
+            arrives here.</p>
+        <p class="mb-0 small">Only the user part of the address matters, the domain can be anything.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-inbox" aria-hidden="true"></i> <b>Inbox</b>
+                <span class="badge text-bg-secondary" th:text="${total} ?: 0">0</span></span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.location.reload()">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh
+            </button>
         </div>
-    </header>
-
-    <div class="mailbox-wrapper">
-        <div class="alert alert-info mailbox-intro">
-            <p>This is the mailbox of <b><th:block th:text="${username}">user</th:block>@webgoat.org</b>.
-                All mail sent to <b><th:block th:text="${username}">user</th:block></b> during the lessons
-                arrives here.</p>
-            <p class="text-muted" style="margin-bottom:0">Only the user part of the address matters, the domain can be anything.</p>
-        </div>
-
-        <div class="panel panel-default">
-            <div class="panel-heading">
-                <div class="row">
-                    <div class="col-sm-6">
-                        <i class="fa fa-inbox"></i> <b>Inbox</b>
-                        <span class="badge" th:text="${total} ?: 0">0</span>
-                    </div>
-                    <div class="col-sm-6 text-right">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="window.location.reload()">
-                            <i class="fa fa-refresh"></i> Refresh
-                        </button>
-                    </div>
+        <ul class="mail-list list-unstyled mb-0">
+            <li th:each="mail : ${emails}">
+                <a href="#" class="mail-header" onclick="toggleMail(this); return false;">
+                    <span class="mail-sender" th:text="${mail.shortSender}">WebGoat</span>
+                    <span class="mail-title" th:text="${mail.title}">Title</span>
+                    <span class="mail-summary" th:text="${mail.summary}">- summary</span>
+                    <span class="mail-time" th:text="${mail.time}">12:10 AM</span>
+                </a>
+                <div class="mail-body">
+                    <p class="d-flex justify-content-between">
+                        <b th:text="${mail.title}">Title</b>
+                        <span class="text-body-secondary" th:text="${mail.sender}">sender</span>
+                    </p>
+                    <pre th:utext="${mail.contents}">contents</pre>
                 </div>
-            </div>
-            <div class="panel-body" style="padding:0">
-                <ul class="mail-list">
-                    <li th:each="mail : ${emails}">
-                        <a href="#" class="mail-header" onclick="toggleMail(this); return false;">
-                            <span class="mail-sender" th:text="${mail.shortSender}">WebGoat</span>
-                            <span class="mail-title" th:text="${mail.title}">Title</span>
-                            <span class="mail-summary" th:text="${mail.summary}">- summary</span>
-                            <span class="mail-time" th:text="${mail.time}">12:10 AM</span>
-                        </a>
-                        <div class="mail-body">
-                            <p>
-                                <b><span th:text="${mail.title}">Title</span></b>
-                                <span class="pull-right text-muted" th:text="${mail.sender}">sender</span>
-                            </p>
-                            <pre th:utext="${mail.contents}">contents</pre>
-                        </div>
-                    </li>
-                </ul>
-                <div class="mailbox-empty" th:if="${emails == null}">
-                    Your mailbox is empty.
-                </div>
-            </div>
+            </li>
+        </ul>
+        <div class="p-4 text-center text-body-secondary" th:if="${emails == null}">
+            Your mailbox is empty.
         </div>
     </div>
-</section>
+</main>
 
 <script type="text/javascript">
     function toggleMail(element) {

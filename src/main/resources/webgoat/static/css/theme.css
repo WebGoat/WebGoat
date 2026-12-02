@@ -1,0 +1,869 @@
+/*
+ * WebGoat theme on top of Bootstrap 5.
+ *
+ * Colours are Bootstrap CSS variables (--bs-*) plus a few WebGoat tokens
+ * (--wg-*), defined once for [data-bs-theme=light] and once for
+ * [data-bs-theme=dark]. The sidebar is dark in both modes.
+ */
+
+:root,
+[data-bs-theme='light'] {
+  --wg-accent: #c2261b;
+  --wg-accent-hover: #a51f16;
+  --wg-accent-text: #9a2418;
+  --wg-surface: #ffffff;
+  --wg-inset: #f6f7f9;
+  --wg-soft: #3b4456;
+  --wg-chip: #eceff3;
+  --wg-track: #dfe3e9;
+  --wg-ok: #12663a;
+  --wg-ok-bg: #e7f5ec;
+  --wg-ok-border: #a9d8b9;
+  --wg-bad: #b02a37;
+  --wg-bad-bg: #fbe9e9;
+  --wg-open: #9a2418;
+  --wg-open-track: #f0b4ad;
+  --wg-input-border: #c3c9d3;
+  --wg-control-border: #7b8494;
+  --wg-search-border: #d5d9e0;
+  --wg-hover: #f1f3f6;
+  --wg-warn-bg: #fff4e5;
+  --wg-warn-border: #f5c98a;
+  --wg-warn-text: #7a4a06;
+  --wg-code-bg: #151b24;
+  --wg-code-border: #222a36;
+  --wg-code-text: #e6e9ef;
+
+  --bs-body-bg: #f6f7f9;
+  --bs-body-bg-rgb: 246, 247, 249;
+  --bs-body-color: #1d2433;
+  --bs-body-color-rgb: 29, 36, 51;
+  --bs-emphasis-color: #1d2433;
+  --bs-secondary-color: #5b6475;
+  --bs-tertiary-bg: #eceff3;
+  --bs-border-color: #e3e6eb;
+  --bs-link-color: #9a2418;
+  --bs-link-color-rgb: 154, 36, 24;
+  --bs-link-hover-color: #7a1b12;
+  --bs-link-hover-color-rgb: 122, 27, 18;
+  --bs-code-color: #9a2418;
+  --bs-primary: #c2261b;
+  --bs-primary-rgb: 194, 38, 27;
+  --bs-focus-ring-color: rgba(194, 38, 27, 0.25);
+}
+
+[data-bs-theme='dark'] {
+  --wg-accent: #c2261b;
+  --wg-accent-hover: #d8392d;
+  --wg-accent-text: #ff9b8c;
+  --wg-surface: #151b24;
+  --wg-inset: #0d1117;
+  --wg-soft: #c3cad6;
+  --wg-chip: #222a36;
+  --wg-track: #2a3342;
+  --wg-ok: #4ade80;
+  --wg-ok-bg: #10261a;
+  --wg-ok-border: #1f6b3d;
+  --wg-bad: #ff8a80;
+  --wg-bad-bg: #351a1c;
+  --wg-open: #ff9b8c;
+  --wg-open-track: #6b2c26;
+  --wg-input-border: #36404f;
+  --wg-control-border: #7d8899;
+  --wg-search-border: #36404f;
+  --wg-hover: #1c2430;
+  --wg-warn-bg: #2a2010;
+  --wg-warn-border: #6b4e16;
+  --wg-warn-text: #f6d38a;
+  --wg-code-bg: #0b0f15;
+  --wg-code-border: #222a36;
+  --wg-code-text: #e6e9ef;
+
+  --bs-body-bg: #0d1117;
+  --bs-body-bg-rgb: 13, 17, 23;
+  --bs-body-color: #e6e9ef;
+  --bs-body-color-rgb: 230, 233, 239;
+  --bs-emphasis-color: #ffffff;
+  --bs-secondary-color: #8b95a7;
+  --bs-secondary-bg: #151b24;
+  --bs-tertiary-bg: #1c2430;
+  --bs-border-color: #2a3342;
+  --bs-link-color: #ff9b8c;
+  --bs-link-color-rgb: 255, 155, 140;
+  --bs-link-hover-color: #ffc2b8;
+  --bs-link-hover-color-rgb: 255, 194, 184;
+  --bs-code-color: #ff9b8c;
+  --bs-primary: #c2261b;
+  --bs-primary-rgb: 194, 38, 27;
+  --bs-focus-ring-color: rgba(255, 155, 140, 0.3);
+}
+
+/* ---------------------------------------------------------------- base */
+
+body {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--wg-accent);
+  --bs-btn-border-color: var(--wg-accent);
+  --bs-btn-hover-bg: var(--wg-accent-hover);
+  --bs-btn-hover-border-color: var(--wg-accent-hover);
+  --bs-btn-active-bg: var(--wg-accent-hover);
+  --bs-btn-active-border-color: var(--wg-accent-hover);
+  --bs-btn-disabled-bg: var(--wg-accent);
+  --bs-btn-disabled-border-color: var(--wg-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--wg-accent-text);
+  --bs-btn-border-color: var(--wg-accent-text);
+  --bs-btn-hover-bg: var(--wg-accent);
+  --bs-btn-hover-border-color: var(--wg-accent);
+  --bs-btn-active-bg: var(--wg-accent-hover);
+  --bs-btn-active-border-color: var(--wg-accent-hover);
+}
+
+.wg-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wg-soft);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  gap: 6px;
+}
+
+.wg-icon-button:hover,
+.wg-icon-button:focus-visible {
+  background: var(--wg-hover);
+  color: var(--bs-body-color);
+}
+
+/* The wolf is a black SVG; as a mask it takes the button's text colour in both themes. */
+.wg-wolf-icon {
+  width: 20px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: url('img/wolf.svg') center / contain no-repeat;
+  mask: url('img/wolf.svg') center / contain no-repeat;
+}
+
+.wg-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--wg-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* -------------------------------------------------------------- layout */
+
+.wg-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.wg-sidebar {
+  flex: 0 0 280px;
+  width: 280px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 14px;
+  background: #0b0f15;
+  color: #e6e9ef;
+}
+
+.wg-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wg-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.wg-brand:hover {
+  color: #fff;
+}
+
+.wg-logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--wg-accent);
+  color: #fff;
+  font-size: 15px;
+}
+
+.wg-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wg-overall-progress {
+  padding: 0 8px;
+  color: #a7b0c0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* top bar */
+
+.wg-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  background: var(--bs-body-bg);
+}
+
+.wg-topbar-start,
+.wg-actions {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wg-actions {
+  justify-content: flex-end;
+}
+
+.wg-search {
+  position: relative;
+  flex: 0 1 620px;
+  min-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--wg-search-border);
+  border-radius: 8px;
+  background: var(--wg-inset);
+  color: var(--bs-secondary-color);
+}
+
+.wg-search:focus-within {
+  border-color: var(--wg-accent-text);
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.wg-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bs-body-color);
+  font: inherit;
+  outline: none;
+}
+
+.wg-avatar {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--wg-chip);
+  color: var(--bs-body-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#main-content {
+  padding: 20px 24px 32px;
+}
+
+.wg-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wg-breadcrumb {
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+}
+
+#lesson-title {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+#help-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.wg-button-secondary {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--wg-surface);
+  color: var(--bs-body-color);
+  font-weight: 500;
+}
+
+.wg-button-secondary:hover {
+  background: var(--wg-hover);
+}
+
+.wg-button-quiet {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-weight: 500;
+}
+
+.wg-button-quiet:hover {
+  background: var(--wg-hover);
+  color: var(--bs-body-color);
+}
+
+/* ---------------------------------------------------------------- menu */
+
+#menu-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 14px;
+}
+
+#menu-container ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wg-nav-heading {
+  margin: 0;
+  padding: 0 10px 4px;
+  color: #8b95a7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wg-nav-item {
+  margin-bottom: 2px;
+  border-radius: 10px;
+}
+
+.wg-nav-item.open,
+.wg-nav-category:hover,
+.wg-nav-category:focus-visible {
+  background: #151b24;
+}
+
+.wg-nav-category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #c3cad6;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.wg-nav-category:hover,
+.wg-nav-category:focus-visible,
+.wg-nav-category[aria-expanded='true'] {
+  color: #fff;
+}
+
+.wg-nav-category[aria-expanded='true'] {
+  font-weight: 600;
+}
+
+.wg-nav-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.wg-nav-code {
+  color: #8b95a7;
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.wg-nav-category:hover .wg-nav-code,
+.wg-nav-category:focus-visible .wg-nav-code,
+.wg-nav-category[aria-expanded='true'] .wg-nav-code {
+  color: #ff9b8c;
+}
+
+/* Progress ring: a conic gradient with the middle masked out. */
+.wg-nav-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: #4ade80;
+  font-size: 14px;
+}
+
+.wg-nav-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#4ade80 var(--wg-progress), #36404f 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 74%, #000 76%);
+  mask: radial-gradient(closest-side, transparent 74%, #000 76%);
+}
+
+.wg-nav-lessons a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0 6px 1px;
+  padding: 6px 10px 6px 34px;
+  border-radius: 7px;
+  color: #a7b0c0;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.wg-nav-lessons li:last-child a {
+  margin-bottom: 6px;
+}
+
+/* Hovering a lesson previews the look of the selected one. */
+.wg-nav-lessons a:hover,
+.wg-nav-lessons a:focus-visible,
+.wg-nav-lessons a[aria-current='page'] {
+  background: var(--wg-accent);
+  color: #fff;
+}
+
+.wg-nav-lessons a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.wg-nav-lessons .lesson-complete {
+  color: #4ade80;
+}
+
+.wg-nav-lessons a:hover .lesson-complete,
+.wg-nav-lessons a:focus-visible .lesson-complete,
+.wg-nav-lessons a[aria-current='page'] .lesson-complete {
+  color: #fff;
+}
+
+/* ---------------------------------------------------------- pagination */
+
+.wg-pages {
+  display: flex;
+  gap: 6px;
+}
+
+.wg-page {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+
+.wg-page::before {
+  content: '';
+  height: 6px;
+  border-radius: 3px;
+  background: var(--wg-track);
+}
+
+.wg-page:hover {
+  color: var(--bs-body-color);
+}
+
+.wg-page.solved {
+  color: var(--wg-ok);
+  font-weight: 600;
+}
+
+.wg-page.solved::before {
+  background: var(--wg-ok);
+}
+
+.wg-page.open {
+  color: var(--wg-open);
+  font-weight: 600;
+}
+
+.wg-page.open::before {
+  background: var(--wg-open-track);
+}
+
+.wg-page-mark {
+  margin-left: 4px;
+}
+
+.wg-page[aria-current='page'] {
+  color: var(--bs-body-color);
+  font-weight: 700;
+}
+
+.wg-page[aria-current='page']::before {
+  background: var(--bs-body-color);
+}
+
+/* Solved turns green at once; the ring shows that it is also the current page. */
+.wg-page.solved[aria-current='page']::before {
+  background: var(--wg-ok);
+  box-shadow: 0 0 0 1px var(--bs-body-bg), 0 0 0 2px var(--bs-body-color);
+}
+
+.wg-page.solved[aria-current='page'] .wg-page-mark {
+  color: var(--wg-ok);
+}
+
+.wg-page-summary {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+}
+
+#lesson-page-controls {
+  margin-bottom: 24px;
+}
+
+.wg-pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
+.wg-pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.wg-pager .show-prev-page {
+  border: 1px solid var(--bs-border-color);
+  background: var(--wg-surface);
+  color: var(--bs-body-color);
+}
+
+.wg-pager .show-next-page {
+  margin-left: auto;
+  background: var(--bs-body-color);
+  color: var(--bs-body-bg);
+  font-weight: 600;
+}
+
+.wg-pager a[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------- hints */
+
+#lesson-hint-container {
+  margin-bottom: 24px;
+}
+
+#lesson-hint {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--wg-warn-border);
+  border-radius: 8px;
+  background: var(--wg-warn-bg);
+  color: var(--wg-warn-text);
+}
+
+#lesson-hint-content {
+  flex: 1;
+}
+
+.wg-hint-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.wg-hint-nav button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--wg-warn-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+/* --------------------------------------------------------- lesson area */
+
+#lesson-content-wrapper {
+  padding: 28px 32px;
+  border-radius: 12px;
+  background: var(--wg-surface);
+}
+
+#error-notification-container {
+  position: fixed;
+  top: 64px;
+  right: 24px;
+  z-index: 1080;
+  max-width: 420px;
+}
+
+/* ------------------------------------------------------------- overview */
+
+.wg-card {
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--wg-surface);
+}
+
+.wg-card + .wg-card {
+  margin-top: 24px;
+}
+
+.wg-card h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.wg-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.wg-stat {
+  padding: 14px 16px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--wg-inset);
+}
+
+.wg-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.wg-stat-label {
+  font-size: 13px;
+  color: var(--bs-secondary-color);
+}
+
+/* From light green at the first solved lesson or assignment to the strongest green when all are solved. */
+.wg-stat-solved {
+  border-color: color-mix(in srgb, var(--wg-ok) calc(30% + 70% * var(--wg-solved)), var(--bs-border-color));
+  background: color-mix(in srgb, var(--wg-ok) calc(8% + 24% * var(--wg-solved)), var(--wg-inset));
+}
+
+.wg-stat-solved .wg-stat-value {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wg-stat-solved .wg-stat-label {
+  color: var(--bs-body-color);
+}
+
+.wg-stat-complete .bi {
+  color: var(--wg-ok);
+}
+
+.wg-stat-bar {
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--wg-track);
+}
+
+.wg-stat-bar::before {
+  content: '';
+  display: block;
+  width: calc(100% * var(--wg-solved));
+  min-width: 4px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--wg-ok);
+}
+
+.form-check-input {
+  border-color: var(--wg-control-border);
+  background-color: var(--wg-inset);
+  cursor: pointer;
+}
+
+.form-check-label {
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  border-color: var(--wg-accent);
+  background-color: var(--wg-accent);
+}
+
+.form-check-input:focus {
+  border-color: var(--wg-accent-text);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--wg-accent-text) 30%, transparent);
+}
+
+.table {
+  --bs-table-bg: transparent;
+}
+
+/* ---------------------------------------------------------- responsive */
+
+.wg-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .wg-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .wg-shell.wg-menu-open .wg-sidebar {
+    transform: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .wg-menu-toggle {
+    display: inline-flex;
+  }
+
+  .wg-search {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  #lesson-content-wrapper {
+    padding: 20px 16px;
+  }
+
+  #main-content,
+  .wg-topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ------------------------------------------- login, registration, mailbox */
+
+.wg-auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+
+.wg-auth-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--wg-surface);
+}
+
+.wg-auth-card-wide {
+  max-width: 560px;
+}
+
+.wg-auth-brand {
+  margin-bottom: 24px;
+  padding: 0;
+  color: var(--bs-body-color);
+}
+
+.wg-auth-brand:hover {
+  color: var(--bs-body-color);
+}
+
+.wg-terms {
+  max-height: 200px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--wg-inset);
+  font-size: 13px;
+}

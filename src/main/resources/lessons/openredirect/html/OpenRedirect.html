@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-  <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/openredirect.css}" />
+  <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/openredirect.css(v=${@environment.getProperty('webgoat.build.version')})}" />
 
   <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/openredirect/documentation/OpenRedirect_Intro.adoc}"></div>
@@ -90,8 +90,8 @@
   <!-- Quiz Section -->
   <div class="lesson-page-wrapper">
     <span id="quiz_id" data-quiz_id="openredirect"></span>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css}" />
-    <script th:src="@{/js/quiz.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}" />
+    <script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <link rel="import" type="application/json" th:href="@{/lesson_js/questions_openredirect.json}" />
     <div class="adoc-content" th:replace="~{doc:lessons/openredirect/documentation/OpenRedirect_Quiz.adoc}"></div>
     <div class="attack-container">
@@ -99,8 +99,7 @@
       <div class="container-fluid">
         <form id="quiz-form" class="attack-form" method="POST" th:action="@{/OpenRedirect/quiz}" role="form">
           <div id="q_container"></div>
-          <br />
-          <input name="Quiz_solutions" value="Submit answers" type="SUBMIT" />
+          <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT" />
         </form>
       </div>
       <div class="attack-feedback"></div>

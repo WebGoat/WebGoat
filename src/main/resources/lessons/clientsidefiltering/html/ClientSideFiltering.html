@@ -16,15 +16,26 @@
         <form class="attack-form" accept-charset="UNKNOWN" method="POST" name="form"
               th:action="@{/clientSideFiltering/attack1}">
             <link rel="stylesheet" type="text/css"
-                  th:href="@{/lesson_css/clientSideFiltering-stage1.css}"/>
+                  th:href="@{/lesson_css/clientSideFiltering-stage1.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
             <script th:src="@{/lesson_js/clientSideFiltering.js}"
                     language="JavaScript"></script>
             <input id="userID" value="101" name="userID" type="HIDDEN"/>
-            <div id="lesson_wrapper">
-                <div id="lesson_header"></div>
-                <div class="lesson_workspace"><br/><br/>
-                    <p>Select user: <select id="UserSelect" onfocus="fetchUserData()" name="UserSelect"
-                                            onchange="selectUser()">
+            <section class="hr-app" aria-labelledby="hr-title">
+                <header class="hr-header">
+                    <span class="hr-logo" aria-hidden="true"><i class="bi bi-building"></i></span>
+                    <div>
+                        <div class="hr-title" id="hr-title">Goat Hills Financial</div>
+                        <div class="hr-subtitle">Human Resources</div>
+                    </div>
+                    <div class="hr-account">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i>
+                        <span>Moe Stooge</span>
+                    </div>
+                </header>
+                <div class="hr-body">
+                    <label class="form-label" for="UserSelect">Select user:</label>
+                    <select class="form-select" id="UserSelect" onfocus="fetchUserData()" name="UserSelect"
+                            onchange="selectUser()">
                         <option value="0" label="Choose Employee">Choose Employee</option>
                         <option value="101" label="Larry Stooge">Larry Stooge</option>
                         <option value="103" label="Curly Stooge">Curly Stooge</option>
@@ -35,37 +46,33 @@
                         <option value="108" label="Bruce McGuirre">Bruce McGuirre</option>
                         <option value="109" label="Sean Livingston">Sean Livingston</option>
                         <option value="110" label="Joanne McDougal">Joanne McDougal</option>
-                    </select></p>
-                    <p></p>
-                    <table style="display: none" id="hiddenEmployeeRecords" align="center" border="1"
-                           cellpadding="2"
-                           cellspacing="0" width="90%">
-                        <div>
-                        </div>
-                    </table>
-                    <table align="center" border="1" cellpadding="2" cellspacing="0" width="90%">
-                        <tbody>
-                        <tr>
-                            <td>User ID</td>
-                            <td>First Name</td>
-                            <td>Last Name</td>
-                            <td>SSN</td>
-                            <td>Salary</td>
-                        </tr>
-                        <tr id="employeeRecord"></tr>
-                        </tbody>
-                    </table>
+                    </select>
+                    <table style="display: none" id="hiddenEmployeeRecords"></table>
+                    <div class="table-responsive">
+                        <table class="table hr-table">
+                            <thead>
+                            <tr>
+                                <th scope="col">User ID</th>
+                                <th scope="col">First Name</th>
+                                <th scope="col">Last Name</th>
+                                <th scope="col">SSN</th>
+                                <th scope="col">Salary</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr id="employeeRecord"></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <div class="hr-answer">
+                <label for="answer">What is Neville Bartholomew's salary?</label>
+                <div>
+                    <input id="answer" name="answer" value="" type="TEXT"/>
+                    <input name="SUBMIT" value="Submit Answer" type="SUBMIT"/>
                 </div>
             </div>
-            <table cellpadding="2" cellspacing="0">
-                <tbody>
-                <tr>
-                    <td>What is Neville Bartholomew's salary?</td>
-                    <td><input id="answer" name="answer" value="" type="TEXT"/></td>
-                    <td align="LEFT"><input name="SUBMIT" value="Submit Answer" type="SUBMIT"/></td>
-                </tr>
-                </tbody>
-            </table>
         </form>
         <!-- do not remove the two following div's, this is where your feedback/output will land -->
         <div class="attack-feedback"></div>
@@ -75,8 +82,8 @@
 </div>
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/clientsidefiltering/documentation/ClientSideFiltering_final.adoc}"></div>
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/clientSideFilteringFree.css}"/>
-    <script th:src="@{/lesson_js/clientSideFilteringFree.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/clientSideFilteringFree.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/clientSideFilteringFree.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <div class="attack-container">
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
 
@@ -93,8 +100,8 @@
                     </div>
                     <div class="col-xs-5" style="border:0px solid gray">
                         <h3>Samsung Galaxy S8</h3>
-                        <h5 style="color:#337ab7"><a href="http://www.samsung.com">Samsung</a> ·
-                            <small style="color:#337ab7">(124421 reviews)</small>
+                        <h5 style="color:var(--bs-link-color)"><a href="http://www.samsung.com">Samsung</a> ·
+                            <small style="color:var(--bs-link-color)">(124421 reviews)</small>
                         </h5>
 
                         <h6 class="title-price">

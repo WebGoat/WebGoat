@@ -107,16 +107,8 @@ public class ChallengeIntegrationTest extends IntegrationTest {
         .asString();
 
     // Should email WebWolf inbox this should give a hint to the link being static
-    RestAssured.given()
-        .when()
-        .relaxedHTTPSValidation()
-        .cookie("JSESSIONID", getWebGoatCookie())
-        .formParams("email", getUser() + "@webgoat.org")
-        .post(webGoatUrlConfig.url("challenge/7"))
-        .then()
-        .statusCode(200)
-        .extract()
-        .asString();
+    checkAssignment(
+        webGoatUrlConfig.url("challenge/7"), Map.of("email", getUser() + "@webgoat.org"), false);
 
     // Check whether email has been received in the WebGoat mailbox
     var responseBody = readMailbox();
@@ -138,6 +130,7 @@ public class ChallengeIntegrationTest extends IntegrationTest {
 
     String flag = result.substring(result.indexOf("flag") + 6, result.indexOf("flag") + 42);
     checkAssignment(webGoatUrlConfig.url("challenge/flag/7"), Map.of("flag", flag), true);
+    checkResults("Challenge7");
   }
 
   @Test

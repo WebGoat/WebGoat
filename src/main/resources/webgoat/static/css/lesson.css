@@ -1,0 +1,733 @@
+/*
+ * Styles for lesson content inside the WebGoat shell: assignment boxes,
+ * feedback, solution and image blocks, and the AsciiDoc blocks lessons are
+ * written in. Colours come from the theme tokens in theme.css, so lessons
+ * follow light and dark mode.
+ */
+
+/* lesson_content.html starts with an (often empty) message and a line break. */
+.lesson-content > #message:empty,
+.lesson-content > #message:empty + br {
+  display: none;
+}
+
+#lesson-content-wrapper img {
+  max-width: min(100%, 800px);
+  height: auto;
+}
+
+#lesson-content-wrapper table td,
+#lesson-content-wrapper table th {
+  padding: 3px;
+}
+
+#lesson-content-wrapper h1,
+#lesson-content-wrapper h2,
+#lesson-content-wrapper h3,
+#lesson-content-wrapper h4,
+#lesson-content-wrapper h5,
+#lesson-content-wrapper h6 {
+  margin-top: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#lesson-content-wrapper h1 { font-size: 1.6rem; }
+#lesson-content-wrapper h2 { font-size: 1.35rem; }
+#lesson-content-wrapper h3 { font-size: 1.15rem; }
+#lesson-content-wrapper h4 { font-size: 1.05rem; }
+#lesson-content-wrapper h5 { font-size: 1rem; }
+#lesson-content-wrapper h6 { font-size: 0.9rem; }
+
+#lesson-content-wrapper pre {
+  padding: 16px 18px;
+  border: 1px solid var(--wg-code-border);
+  border-radius: 8px;
+  background: var(--wg-code-bg);
+  color: var(--wg-code-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#lesson-content-wrapper code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--wg-chip);
+  font-size: 0.875em;
+}
+
+#lesson-content-wrapper pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+#lesson-content-wrapper pre a {
+  color: #ff9b8c;
+}
+
+/* Code with line numbers is a table inside a dark block. */
+#lesson-content-wrapper table.CodeRay,
+#lesson-content-wrapper table.CodeRay .line-numbers {
+  background: transparent;
+  color: inherit;
+}
+
+#lesson-content-wrapper table.CodeRay .line-numbers,
+#lesson-content-wrapper table.CodeRay .line-numbers * {
+  color: #9aa5b8;
+}
+
+#lesson-content-wrapper table.CodeRay pre {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/*
+ * Syntax colours. Code blocks are dark in both themes, while coderay.css is made for a light
+ * background. Every token starts as plain text, so a token without a rule here stays readable.
+ */
+
+#lesson-content-wrapper pre.CodeRay span {
+  background: transparent;
+  color: inherit;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.keyword, .reserved, .directive, .tag, .doctype, .include) {
+  color: #ff9b8c;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.string, .string *, .attribute-value, .char, .symbol, .regexp, .regexp *) {
+  color: #a5d6a7;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.type, .predefined-type, .class, .exception, .definition, .constant) {
+  color: #f6d38a;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.annotation, .decorator, .function, .attribute-name, .entity, .predefined) {
+  color: #c9b6ff;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.key, .key *, .integer, .float, .hex, .predefined-constant, .variable, .local-variable) {
+  color: #8ecbff;
+}
+
+#lesson-content-wrapper pre.CodeRay :is(.comment, .preprocessor) {
+  color: #9aa5b8;
+}
+
+#lesson-content-wrapper pre.CodeRay .error {
+  color: #ffb4ab;
+  text-decoration: underline wavy;
+}
+
+/* ----------------------------------------------------- AsciiDoc tables */
+
+#lesson-content-wrapper table.tableblock {
+  width: 100%;
+  margin: 16px 0 24px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+#lesson-content-wrapper table.tableblock.fit-content {
+  width: auto;
+}
+
+#lesson-content-wrapper table.tableblock > caption {
+  caption-side: top;
+  color: var(--bs-secondary-color);
+}
+
+#lesson-content-wrapper table.tableblock > * > tr > :is(th, td) {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bs-border-color);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+#lesson-content-wrapper table.tableblock > :last-child > tr:last-child > :is(th, td) {
+  border-bottom: 0;
+}
+
+#lesson-content-wrapper table.tableblock > thead > tr > th {
+  background: var(--wg-inset);
+  font-weight: 600;
+}
+
+#lesson-content-wrapper table.tableblock > :nth-child(1 of thead, tbody) > tr:first-child > :first-child {
+  border-top-left-radius: 7px;
+}
+
+#lesson-content-wrapper table.tableblock > :nth-child(1 of thead, tbody) > tr:first-child > :last-child {
+  border-top-right-radius: 7px;
+}
+
+#lesson-content-wrapper table.tableblock code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#lesson-content-wrapper table.tableblock p.tableblock {
+  margin: 0;
+}
+
+#lesson-content-wrapper table.tableblock p.tableblock + p.tableblock {
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------- assignments */
+
+.attack-container,
+.nonattack-container {
+  position: relative;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--wg-inset);
+}
+
+.attack-container input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='hidden']):not(.form-control),
+.attack-container select:not(.form-select):not(.form-control),
+.attack-container textarea:not(.form-control) {
+  padding: 6px 10px;
+  border: 1px solid var(--wg-input-border);
+  border-radius: 6px;
+  background: var(--wg-surface);
+  color: var(--bs-body-color);
+}
+
+.attack-container input[type='submit'],
+.attack-container button:not(.btn):not([class*='btn-']) {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--wg-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* One-line fields do not need the full width of a large screen. */
+.attack-container :where(.input-group, input.form-control, select.form-control) {
+  max-width: 560px;
+}
+
+/*
+ * Space around loose fields and buttons, also when they wrap. :where() keeps this
+ * weak, so the margins in a lesson's own CSS win. Grouped controls stay together.
+ */
+.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-btn > *, .input-group-addon > *, .btn-group > *, .ace_editor *)) {
+  max-width: 100%;
+  margin-block: 4px;
+}
+
+.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-btn > *, .input-group-addon > *, .btn-group > *, .ace_editor *, .w-100, .btn-block)):where(:has(+ :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, button, a.btn), + .dropdown-menu + button)) {
+  max-width: calc(100% - 8px);
+  margin-right: 8px;
+}
+
+.assignment-success {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+}
+
+.attack-feedback {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.attack-output {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+#lesson-content-wrapper .wg-stack-trace {
+  max-height: 400px;
+  margin: 0;
+  overflow: auto;
+  font-size: 0.8rem;
+  white-space: pre;
+}
+
+.info {
+  color: var(--wg-accent-text);
+  font-weight: 600;
+}
+
+div.lesson-page-solution {
+  position: relative;
+  isolation: isolate;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--wg-ok-border);
+  border-radius: 10px;
+  background: var(--wg-ok-bg);
+}
+
+/* The puzzle is a black SVG; as a mask it takes the theme colour. It stays behind the text. */
+div.lesson-page-solution::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 10px;
+  right: 10px;
+  width: 75px;
+  height: 75px;
+  background: var(--wg-ok);
+  opacity: 0.5;
+  -webkit-mask: url('img/solution.svg') center / contain no-repeat;
+  mask: url('img/solution.svg') center / contain no-repeat;
+}
+
+/* Dark drawings without a background. The hue rotation keeps colours such as green recognisable. */
+[data-bs-theme='dark'] .lesson-content img[src$='images/wolf-enabled.png'],
+[data-bs-theme='dark'] .lesson-content img[src$='images/redirect-flow.svg'] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* A transparent diagram with dark text and coloured boxes; it needs a light background. */
+.lesson-content img[src$='images/jwt_diagram.png'] {
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Screenshots of WebGoat itself come in two versions, one for each theme. */
+[data-bs-theme='dark'] .lesson-content .light-theme-only,
+[data-bs-theme='light'] .lesson-content .dark-theme-only {
+  display: none;
+}
+
+.lesson-content :is(.dark-theme-only, .light-theme-only) {
+  margin: 16px 0;
+}
+
+.lesson-content :is(.dark-theme-only, .light-theme-only) img {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+}
+
+div.lesson-image img {
+  max-width: 50%;
+  height: auto;
+  margin: 10px 0 20px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+}
+
+.webwolf-enabled,
+.solution {
+  position: absolute;
+  top: 10px;
+  right: 25px;
+  width: 42px;
+  height: 47px;
+}
+
+.lesson-help,
+.lesson-help-button {
+  display: none;
+}
+
+.table-nonfluid {
+  width: auto;
+  margin-bottom: 15px;
+}
+
+.cookie-table,
+.param-table {
+  border: 1px solid var(--bs-border-color);
+}
+
+.cookie-table tr td,
+.param-table tr td {
+  width: 220px;
+  max-width: 240px;
+  padding: 3px 3px 3px 5px;
+  font-size: x-small;
+  word-wrap: break-word;
+}
+
+/* ------------------------------------------------------ AsciiDoc blocks */
+
+.admonitionblock td.icon [class^="fa icon-"] {
+    font-size: 2.5em;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, .5);
+    cursor: default
+}
+
+.admonitionblock td.icon .icon-note::before {
+    content: "\f430";
+    color: #19407c
+}
+
+.admonitionblock td.icon .icon-tip::before {
+    content: "\f468";
+    text-shadow: 1px 1px 2px rgba(155, 155, 0, .8);
+    color: var(--bs-body-color)
+}
+
+.admonitionblock td.icon .icon-warning::before {
+    content: "\f33a";
+    color: #bf6900
+}
+
+.admonitionblock td.icon .icon-caution::before {
+    content: "\f7f6";
+    color: #bf3400
+}
+
+.admonitionblock td.icon .icon-important::before {
+    content: "\f332";
+    color: #bf0000
+}
+
+.quoteblock {
+    margin: 0 1em 1.25em 1.5em;
+    display: table
+}
+
+.quoteblock:not(.excerpt) > .title {
+    margin-left: -1.5em;
+    margin-bottom: .75em
+}
+
+.quoteblock blockquote, .quoteblock p {
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1.6;
+    font-style: italic;
+}
+
+.quoteblock blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0
+}
+
+.quoteblock blockquote::before {
+    content: "\201c";
+    float: left;
+    font-size: 2.75em;
+    font-weight: bold;
+    line-height: .6em;
+    margin-left: -.6em;
+    color: var(--wg-accent-text);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .1)
+}
+
+.quoteblock blockquote > .paragraph:last-child p {
+    margin-bottom: 0
+}
+
+.quoteblock .attribution {
+    margin-top: .75em;
+    margin-right: .5ex;
+    text-align: right
+}
+
+.verseblock {
+    margin: 0 1em 1.25em
+}
+
+.verseblock pre {
+    font-family: "Open Sans", "DejaVu Sans", sans;
+    font-size: 1.15rem;
+    color: inherit;
+    font-weight: 300;
+    text-rendering: optimizeLegibility
+}
+
+.verseblock pre strong {
+    font-weight: 400
+}
+
+.verseblock .attribution {
+    margin-top: 1.25rem;
+    margin-left: .5ex
+}
+
+.quoteblock .attribution, .verseblock .attribution {
+    font-size: .9375em;
+    line-height: 1.45;
+    font-style: italic
+}
+
+.quoteblock .attribution br, .verseblock .attribution br {
+    display: none
+}
+
+.quoteblock .attribution cite, .verseblock .attribution cite {
+    display: block;
+    letter-spacing: -.025em;
+    color: var(--bs-secondary-color)
+}
+
+.quoteblock.abstract blockquote::before, .quoteblock.excerpt blockquote::before, .quoteblock .quoteblock blockquote::before {
+    display: none
+}
+
+.quoteblock.abstract blockquote, .quoteblock.abstract p, .quoteblock.excerpt blockquote, .quoteblock.excerpt p, .quoteblock .quoteblock blockquote, .quoteblock .quoteblock p {
+    line-height: 1.6;
+    word-spacing: 0
+}
+
+.quoteblock.abstract {
+    margin: 0 1em 1.25em;
+    display: block
+}
+
+.quoteblock.abstract > .title {
+    margin: 0 0 .375em;
+    font-size: 1.15em;
+    text-align: center
+}
+
+.quoteblock.excerpt > blockquote, .quoteblock .quoteblock {
+    padding: 0 0 .25em 1em;
+    border-left: .25em solid #dddddf
+}
+
+.quoteblock.excerpt, .quoteblock .quoteblock {
+    margin-left: 0
+}
+
+.quoteblock.excerpt blockquote, .quoteblock.excerpt p, .quoteblock .quoteblock blockquote, .quoteblock .quoteblock p {
+    color: inherit;
+    font-size: 1.0625rem
+}
+
+.quoteblock.excerpt .attribution, .quoteblock .quoteblock .attribution {
+    color: inherit;
+    text-align: left;
+    margin-right: 0
+}
+
+.conum {
+    display: inline-block;
+    color: #fff !important;
+    background: rgba(0, 0, 0, .8);
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+    text-align: center;
+    font-size: .90em;
+    width: 1.67em;
+    height: 1.67em;
+    line-height: 1.67em;
+    font-family: "Open Sans", "DejaVu Sans", sans-serif;
+    font-style: normal;
+    font-weight: bold
+}
+
+.conum * {
+    color: #fff !important
+}
+
+.conum + b {
+    display: none
+}
+
+.conum::after {
+    content: attr(data-value)
+}
+
+pre .conum {
+    position: relative;
+    top: -.125em
+}
+
+b.conum * {
+    color: inherit !important
+}
+
+.spacing {
+    margin-left: 5px;
+}
+
+/* A panel with the data of an assignment, such as a database export or an intercepted header. */
+.lesson-panel {
+  background: var(--wg-inset);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 4px;
+  margin: 1rem 0;
+  padding: 1rem;
+}
+
+.lesson-panel-header {
+  border-bottom: 2px solid var(--wg-accent);
+  color: var(--wg-accent-text);
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+}
+
+.lesson-panel-data {
+  overflow-x: auto;
+}
+
+.lesson-panel-data table {
+  background: var(--wg-surface);
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+  width: 100%;
+}
+
+.lesson-panel-data th,
+.lesson-panel-data td {
+  border: 1px solid var(--bs-border-color);
+  padding: 0.45rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.lesson-panel-data code {
+  overflow-wrap: anywhere;
+}
+
+.lesson-panel-output {
+  background: var(--wg-code-bg);
+  color: var(--wg-code-text);
+  margin-top: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.75rem;
+}
+
+.lesson-panel-wrap {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lesson-form .form-control {
+  margin-bottom: 0.75rem;
+}
+
+/* A question with a choice of answers, in the quizzes and other assignments. */
+.lesson-question {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  background: var(--wg-inset);
+}
+
+.lesson-question legend {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.lesson-question .form-check:last-child {
+  margin-bottom: 0;
+}
+
+.attack-container .lesson-question {
+  background: var(--wg-surface);
+}
+
+.attack-container.quiz .lesson-question:not(.correct, .incorrect) {
+  background: var(--wg-inset);
+}
+
+/* The login form of a fictional site. */
+.lesson-login {
+  max-width: 400px;
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  background: var(--wg-surface);
+}
+
+.lesson-login-title,
+.lesson-login > .nav {
+  margin-bottom: 1.25rem;
+}
+
+.lesson-login-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lesson-login-title .bi {
+  margin-right: 0.25rem;
+  color: var(--wg-accent-text);
+}
+
+.lesson-login .nav-link {
+  color: var(--bs-secondary-color);
+}
+
+.lesson-login .nav-link:is(:hover, .active) {
+  color: var(--bs-body-color);
+}
+
+.lesson-login .nav-link.active {
+  border-bottom-color: var(--wg-accent);
+}
+
+.lesson-login label:not(.form-check-label) {
+  margin-bottom: 0.25rem;
+}
+
+.lesson-login .form-control {
+  margin-bottom: 1rem;
+}
+
+.lesson-login-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+/* A log file. It is dark in both themes, like the code blocks. */
+.lesson-log {
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--wg-code-border);
+  border-radius: 8px;
+  background: var(--wg-code-bg);
+  color: var(--wg-code-text);
+}
+
+.lesson-log-header {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--wg-code-border);
+  background: rgb(255 255 255 / 5%);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lesson-log-header .bi {
+  margin-right: 0.25rem;
+}
+
+.lesson-log-lines {
+  min-height: 6rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* The output continues on the line of the log, and a new line starts at the left. */
+.lesson-log .attack-output {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lesson-log .attack-output:not([style*='display: none']) {
+  display: inline !important;
+}

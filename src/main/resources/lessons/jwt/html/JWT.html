@@ -44,7 +44,7 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_signing.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <script th:src="@{/lesson_js/jwt-voting.js}" language="JavaScript"></script>
     <div class="attack-container">
         <div class="attack-feedback"></div>
@@ -62,7 +62,7 @@
                         <div class="pull-right">
                             <div class="dropdown">
                                 <button type="button" data-toggle="dropdown" class="btn btn-default dropdown-toggle"
-                                        title="Change user">
+                                        title="Change user" aria-label="Change user">
                                     <i class="fa fa-user"></i> <span class="caret"></span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-left">
@@ -79,9 +79,9 @@
                                                                onclick="javascript:loginVotes('Sylvester')"
                                                                th:text="Sylvester">current</a></li>
                                 </ul>
-                                <button type="button" class="btn btn-default fa fa-refresh" title="Refresh votes"
-                                        onclick="javascript:getVotings()"/>
-                                <button type="submit" class="btn btn-default fa fa-trash-o" title="Reset votes"/>
+                                <button type="button" class="btn btn-default fa fa-refresh" title="Refresh votes" aria-label="Refresh votes"
+                                        onclick="javascript:getVotings()"></button>
+                                <button type="submit" class="btn btn-default fa fa-trash-o" title="Reset votes" aria-label="Reset votes"></button>
                             </div>
                             <div>
                                 <p class="text-right">Welcome back, <b><span id="name"></span></b></p>
@@ -113,13 +113,11 @@
 
 <div class="lesson-page-wrapper">
     <span id="quiz_id" data-quiz_id="jwt"></span>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css}"/>
-    <script th:src="@{/js/quiz.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <link rel="import" type="application/json" th:href="@{/lesson_js/questions_jwt.json}"/>
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_libraries_assignment.adoc}"></div>
     <div class="attack-container">
-        <div class="attack-feedback"></div>
-        <div class="attack-output"></div>
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
         <div class="container-fluid">
             <form id="quiz-form" class="attack-form" accept-charset="UNKNOWN"
@@ -127,8 +125,7 @@
                   th:action="@{/JWT/quiz}"
                   role="form">
                 <div id="q_container"></div>
-                <br/>
-                <input name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
             </form>
         </div>
         <div class="attack-feedback"></div>
@@ -183,10 +180,10 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_refresh_assignment.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <script th:src="@{/lesson_js/bootstrap.min.js}" language="JavaScript"></script>
-    <script th:src="@{/lesson_js/jwt-buy.js}" language="JavaScript"></script>
-    <script th:src="@{/lesson_js/jwt-refresh.js}" language="JavaScript"></script>
+    <script th:src="@{/lesson_js/jwt-buy.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+    <script th:src="@{/lesson_js/jwt-refresh.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <div class="attack-container">
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
@@ -230,8 +227,8 @@
                                 <td class="col-sm-1 col-md-1 text-center"><strong>$<span
                                         id="totalPrice1">14.61</span></strong></td>
                                 <td class="col-sm-1 col-md-1">
-                                    <button type="button" class="btn btn-danger">
-                                        <span class="glyphicon glyphicon-remove"></span> Remove
+                                    <button type="button" class="btn btn-danger btn-sm" title="Remove" aria-label="Remove">
+                                        <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
@@ -257,8 +254,8 @@
                                 <td class="col-sm-1 col-md-1 text-center"><strong>$<span
                                         id="totalPrice2">9.98</span></strong></td>
                                 <td class="col-md-1">
-                                    <button type="button" class="btn btn-danger">
-                                        <span class="glyphicon glyphicon-remove"></span> Remove
+                                    <button type="button" class="btn btn-danger btn-sm" title="Remove" aria-label="Remove">
+                                        <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
@@ -279,13 +276,13 @@
                                 <td>  </td>
                                 <td>  </td>
                                 <td>
-                                    <button type="button" class="btn btn-default">
-                                        <span class="glyphicon glyphicon-shopping-cart"></span> Continue Shopping
+                                    <button type="button" class="btn btn-secondary text-nowrap">
+                                        <span class="glyphicon glyphicon-shopping-cart" aria-hidden="true"></span> Continue Shopping
                                     </button>
                                 </td>
                                 <td>
-                                    <button type="submit" class="btn btn-success">
-                                        Checkout <span class="glyphicon glyphicon-play"></span>
+                                    <button type="submit" class="btn btn-success text-nowrap">
+                                        Checkout <span class="glyphicon glyphicon-play" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
@@ -313,8 +310,8 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_claim_misuse_jku_assignment.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
-    <script th:src="@{/lesson_js/jwt-jku.js}"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/jwt-jku.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 
     <div class="attack-container">
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
@@ -380,15 +377,15 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_claim_misuse_kid_assignment.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
-    <script th:src="@{/lesson_js/jwt-kid.js}"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/jwt-kid.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
     <div class="attack-container">
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST"
               th:action="@{/JWT/kid/delete?token=eyJ0eXAiOiJKV1QiLCJraWQiOiJ3ZWJnb2F0X2tleSIsImFsZyI6IkhTMjU2In0.ewogICJpc3MiOiAiV2ViR29hdCBUb2tlbiBCdWlsZGVyIiwKICAiaWF0IjogMTUyNDIxMDkwNCwKICAiZXhwIjogMTYxODkwNTMwNCwKICAiYXVkIjogIndlYmdvYXQub3JnIiwKICAic3ViIjogImplcnJ5QHdlYmdvYXQuY29tIiwKICAidXNlcm5hbWUiOiAiSmVycnkiLAogICJFbWFpbCI6ICJqZXJyeUB3ZWJnb2F0LmNvbSIsCiAgIlJvbGUiOiBbCiAgICAiQ2F0IgogIF0KfQ.CgZ27DzgVW8gzc0n6izOU638uUCi6UhiOJKYzoEZGE8}">
             <div class="container-fluid">
-                <div id="toast"></div>
+                <div id="toast-kid"></div>
                 <div class="col-sm-6 col-md-4 col-lg-3 mt-4">
                     <div class="card card-inverse card-info">
                         <img th:src="@{/images/jerry.png}" class="card-img-top"></img>

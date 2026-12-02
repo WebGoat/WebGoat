@@ -8,6 +8,7 @@ import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
@@ -44,6 +45,7 @@ public class HijackSessionAssignment implements AssignmentEndpoint {
       @RequestParam String username,
       @RequestParam String password,
       @CookieValue(value = COOKIE_NAME, required = false) String cookieValue,
+      HttpServletRequest request,
       HttpServletResponse response) {
 
     Authentication authentication;
@@ -51,7 +53,7 @@ public class HijackSessionAssignment implements AssignmentEndpoint {
       authentication =
           provider.authenticate(
               Authentication.builder().name(username).credentials(password).build());
-      setCookie(response, authentication.getId());
+      setCookie(response, authentication.getId(), request.isSecure());
     } else {
       authentication = provider.authenticate(Authentication.builder().id(cookieValue).build());
     }
@@ -63,10 +65,11 @@ public class HijackSessionAssignment implements AssignmentEndpoint {
     return failed(this).build();
   }
 
-  private void setCookie(HttpServletResponse response, String cookieValue) {
+  private void setCookie(HttpServletResponse response, String cookieValue, boolean secure) {
     Cookie cookie = new Cookie(COOKIE_NAME, cookieValue);
     cookie.setPath("/WebGoat");
-    cookie.setSecure(true);
+    // Some browsers do not store a secure cookie when the site uses HTTP.
+    cookie.setSecure(secure);
     response.addCookie(cookie);
   }
 }

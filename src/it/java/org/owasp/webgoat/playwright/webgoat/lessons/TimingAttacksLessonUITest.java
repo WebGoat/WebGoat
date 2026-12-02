@@ -11,6 +11,7 @@ import com.microsoft.playwright.Browser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
@@ -68,5 +69,35 @@ public class TimingAttacksLessonUITest extends PlaywrightTest {
     lessonPage.submitMitigation("early-exit", "message-digest");
     assertThat(lessonPage.mitigationFeedback())
         .containsText("MessageDigest.isEqual is the appropriate Java comparison");
+  }
+
+  @Test
+  @EnabledIfSystemProperty(
+      named = "webgoat.demo",
+      matches = "true",
+      disabledReason = "the response times of a busy build machine differ too much")
+  @DisplayName("Recover the complete tag through response timing")
+  void shouldRecoverTheTag() {
+    lessonPage.navigateTo(4);
+    lessonPage.submitTag("tag", "00000000");
+    assertThat(lessonPage.tagFeedback("tag")).containsText("not correct");
+
+    lessonPage.submitTag("tag", lessonPage.recoverTag());
+    assertThat(lessonPage.tagFeedback("tag")).containsText("You reconstructed");
+  }
+
+  @Test
+  @EnabledIfSystemProperty(
+      named = "webgoat.demo",
+      matches = "true",
+      disabledReason = "needs thousands of requests and a quiet computer")
+  @DisplayName("Recover the tag although the response times have random delays")
+  void shouldRecoverTheNoisyTag() {
+    lessonPage.navigateTo(6);
+    lessonPage.submitTag("noisy-tag", "00000000");
+    assertThat(lessonPage.tagFeedback("noisy-tag")).containsText("not correct");
+
+    lessonPage.submitTag("noisy-tag", lessonPage.recoverNoisyTag());
+    assertThat(lessonPage.tagFeedback("noisy-tag")).containsText("extracted the signal");
   }
 }

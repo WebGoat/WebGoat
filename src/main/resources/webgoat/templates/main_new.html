@@ -1,293 +1,191 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+<html lang="en" data-bs-theme="dark" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <meta http-equiv="Expires" CONTENT="-1"/>
-    <meta http-equiv="Pragma" CONTENT="no-cache"/>
-    <meta http-equiv="Cache-Control" CONTENT="no-cache"/>
-    <meta http-equiv="Cache-Control" CONTENT="no-store"/>
-
-    <!--  CSS -->
-    <link rel="shortcut icon" th:href="@{/css/img/favicon.ico}" type="image/x-icon"/>
-
-    <link rel="stylesheet" type="text/css" th:href="@{/css/main.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/font-awesome.min.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/animate.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/coderay.css}"/>
-    <!--  end of CSS -->
-
-    <!-- Require.js used to load js asynchronously -->
-    <script src="js/libs/require.min.js" data-main="js/main"></script>
-    <meta http-equiv="Content-Type" content="text/id; charset=UTF-8"/>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta http-equiv="Cache-Control" content="no-store"/>
     <title>WebGoat</title>
+
+    <!-- Sets data-bs-theme from the saved choice before the first paint. -->
+    <script th:src="@{/js/theme-init.js}"></script>
+
+    <link rel="shortcut icon" th:href="@{/css/img/favicon.ico}" type="image/x-icon"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <link rel="stylesheet" th:href="@{/css/lesson.css}"/>
+    <link rel="stylesheet" th:href="@{/css/bs3-compat.css}"/>
+    <link rel="stylesheet" th:href="@{/css/coderay.css}"/>
+
+    <!--
+      Classic scripts in a fixed order, so the global $ is always the same jQuery:
+      1. jQuery 2.1.4 + jQuery UI 1.10, deliberately outdated for the Vulnerable Components lesson,
+         moved out of the way as webgoat.customjs.jqueryVuln;
+      2. jQuery 4 + jQuery UI as the global $ for the lessons;
+      3. Bootstrap JS and Polyglot.
+      The shell itself is an ES module (js/main.js).
+      main.js and jquery-ui-1.10.4.js existed before the rewrite with RequireJS code in them. The
+      version in their URL keeps browsers from using an old cached copy.
+    -->
+    <script th:src="@{/js/libs/jquery-2.1.4.min.js}"></script>
+    <script th:src="@{/js/libs/jquery-ui-1.10.4.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+    <script>window.webgoatVulnerableJQuery = jQuery.noConflict(true);</script>
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/jquery-ui/jquery-ui.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/libs/polyglot.min.js}"></script>
+    <script type="module" th:src="@{/js/main.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 </head>
 <body>
 
-<section id="container">
-    <header id="header">
-        <!--logo start-->
-        <div class="brand">
-            <a th:href="@{/welcome.mvc}" class="logo"><span>Web</span>Goat</a>
-        </div>
-        <!--logo end-->
-        <div id="lesson-title-wrapper">
-
-        </div><!--lesson title end-->
-        <div style="position: absolute;width:600px; z-index:3; top:22px; right: -90px;">
-            <input class="form-control" type="text" id="search" name="search" th:placeholder="#{searchmenu}"  style="width:200px;display:inline-block" />
-
-            <!-- webwolf menu item -->
-            <a th:href="@{/WebWolf}" target="_blank">
-                <button type="button" id="webwolf-button" class="btn btn-default right_nav_button"
-                        title="WebWolf">
-                    <img th:src="@{/css/img/wolf.svg}"></img>
-                </button>
+<div class="wg-shell" id="container">
+    <aside class="wg-sidebar" id="sidebar" aria-label="Lessons">
+        <div class="wg-sidebar-head">
+            <a th:href="@{/welcome.mvc}" class="wg-brand">
+                <span class="wg-logo" aria-hidden="true"><img th:src="@{/css/img/logo.svg}" alt="" width="26" height="27"/></span>
+                <span>WebGoat</span>
             </a>
-            <!-- user menu item -->
-            <div class="btn-group">
-            <div class="dropdown" style="display:inline">
-                <button type="button" data-toggle="dropdown" class="btn btn-default dropdown-toggle" id="user-menu">
-                    <i class="fa fa-user"></i> <span class="caret"></span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-left">
-                    <li role="presentation"><a role="menuitem" tabindex="-1" th:href="@{/logout}"
-                                               th:text="#{logout}">Logout</a></li>
-                    <li role="presentation" class="divider"></li>
-                    <li role="presentation" class="disabled"><a role="menuitem" tabindex="-1" href="#">User: <span sec:authentication="name"></span></a>
-                    </li>
-                    <li role="presentation" class="disabled"><a role="menuitem" tabindex="-1" href="#">Role:
-                        <span sec:authorize="hasAuthority('WEBGOAT_USER')">User</span>
-                        <span sec:authorize="hasAuthority('WEBGOAT_ADMIN')">Admin</span>
-                    </a>
-                    </li>
-                    <li role="presentation" class="divider"></li>
-                    <li role="presentation" class="disabled"><a role="menuitem" tabindex="-1" href="#">
-                        <span th:text="#{version}">Version:</span><span>: </span>
-                        <span th:text="${@environment.getProperty('webgoat.build.version')}"></span></a>
-                    </li>
-                    <li role="presentation" class="disabled"><a role="menuitem" tabindex="-1" href="#">
-                        <span th:text="#{build}">Build:</span><span>: </span>
-                        <span th:text="${@environment.getProperty('webgoat.build.number')}"></span></a>
-                    </li>
-                </ul>
-            </div>
-            </div>
-            <!-- language select menu item -->
-            <!-- free flag images from https://flagicons.lipis.dev -->
-            <div class="btn-group">
-            <div class="dropdown" style="display:inline">
-                <button type="button" data-toggle="dropdown" class="btn btn-default dropdown-toggle" id="lang-button">
-                    <div th:switch="${#locale.language}">
-                        <div th:case="'nl'">
-                            <img th:src="@{${'/css/img/'}+${#locale.language}+${'lang.svg'}}"></img><span class="caret"></span>
-                        </div>
-                        <div th:case="'de'">
-                            <img th:src="@{${'/css/img/'}+${#locale.language}+${'lang.svg'}}"></img><span class="caret"></span>
-                        </div>
-                        <div th:case="'fr'">
-                            <img th:src="@{${'/css/img/'}+${#locale.language}+${'lang.svg'}}"></img><span class="caret"></span>
-                        </div>
-                        <div th:case="'es'">
-                            <img th:src="@{${'/css/img/'}+${#locale.language}+${'lang.svg'}}"></img><span class="caret"></span>
-                        </div>
-                        <div th:case="*">
-                            <img th:src="@{${'/css/img/enlang.svg'}}"></img><span class="caret"></span>
-                        </div>
-                    </div>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-left">
-                    <li role="presentation">
-                        <a role="menuitem" th:href="@{/start.mvc?lang=en#lesson/WebGoatIntroduction.lesson}">
-                            <img th:src="@{${'/css/img/enlang.svg'}}" alt="English" height="20"></img> English
-                        </a>
-                    </li>
-                    <li role="presentation" class="divider"></li>
-                    <li role="presentation">
-                        <a role="menuitem" th:href="@{/start.mvc?lang=de#lesson/WebGoatIntroduction.lesson}">
-                            <img th:src="@{${'/css/img/delang.svg'}}" alt="Deutsch" height="20"></img> Deutsch
-                        </a>
-                    </li>
-                    <li role="presentation">
-                        <a role="menuitem" th:href="@{/start.mvc?lang=fr#lesson/WebGoatIntroduction.lesson}">
-                            <img th:src="@{${'/css/img/frlang.svg'}}" alt="Français" height="20"></img> Français
-                        </a>
-                    </li>
-                    <li role="presentation">
-                        <a role="menuitem" th:href="@{/start.mvc?lang=nl#lesson/WebGoatIntroduction.lesson}">
-                            <img th:src="@{${'/css/img/nllang.svg'}}" alt="Nederlands" height="20"></img> Nederlands
-                        </a>
-                    </li>
-                    <li role="presentation">
-                        <a role="menuitem" th:href="@{/start.mvc?lang=es#lesson/WebGoatIntroduction.lesson}">
-                            <img th:src="@{${'/css/img/eslang.svg'}}" alt="Spanish" height="20"></img> Español
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            </div>
-            <!-- mailbox menu item -->
-            <span style="position:relative;display:inline-block">
-                <button type="button" id="mailbox-button" class="btn btn-default right_nav_button"
-                        th:title="#{mailbox}" th:data-url="@{/mail}" th:data-count-url="@{/mail/count}">
-                    <i class="fa fa-envelope"></i>
-                </button>
-                <span id="mailbox-count" class="badge" style="display:none;position:absolute;top:-5px;right:-6px;background:#e84c3d;color:#fff;border-radius:10px;padding:2px 6px;font-size:11px;"></span>
-            </span>
-            <!-- reportcard menu item -->
-            <div style="display:inline" id="settings">
-                <!-- Admin panel: visible only to administrators -->
-                <span sec:authorize="hasAuthority('WEBGOAT_ADMIN')">
-                    <a href="#adminPanel">
-                        <button type="button" id="admin-button" class="btn btn-default right_nav_button"
-                                title="Administration">
-                            <i class="fa fa-users"></i>
-                        </button>
-                    </a>
-                </span>
-                <a href="#reportCard">
-                    <button type="button" id="report-card-button" class="btn btn-default right_nav_button button-up"
-                            th:title="#{report.card}">
-                       <i class="fa fa-bar-chart-o"></i>
-                    </button>
-                </a>
-            </div>
-            <!-- about menu item -->
-            <button type="button" id="about-button" class="btn btn-default right_nav_button" th:title="#{about}"
-                    data-toggle="modal" data-target="#about-modal">
-                <i class="fa fa-info"></i>
-            </button>
-            <!-- GitHub menu item -->
-            <a th:href="@{https://github.com/WebGoat/WebGoat}" target="_blank">
-                <button type="button" class="btn btn-default right_nav_button" data-toggle="tooltip">
-                    <i class="fa fa-github"></i>
-                </button>
-            </a>
+            <span class="wg-overall-progress" id="overall-progress" th:title="#{menu.progress}" hidden="hidden"></span>
         </div>
-    </header>
-
-    <aside class="sidebar">
-        <div id="menu-container"></div>
+        <nav id="menu-container" aria-label="Lesson menu"></nav>
     </aside>
-    <!--sidebar left end-->
 
-    <!--main content start-->
-    <section class="main-content-wrapper">
-        <section id="main-content">
-            <div id="lesson-page" class="pages">
-                <div class="row">
-                    <div class="col-md-8">
-                        <div class="col-md-12" align="left">
-                            <div id="lesson-content-wrapper" class="panel">
-                                <div class="" id="error-notification-container">
-                                    <div class="" id="error-notification">
-                                        <i class="fa fa-exclamation-circle"> There was an unexpected error. Please try
-                                            again.</i>
-                                    </div>
-                                </div>
-                                <div class="" id="help-controls">
-                                    <button class="btn btn-primary btn-xs btn-danger help-button"
-                                            id="show-hints-button" th:text="#{show.hints}">Show hints
-                                    </button>
+    <div class="wg-main">
+        <header class="wg-topbar" id="header">
+            <div class="wg-topbar-start">
+                <button type="button" class="wg-icon-button wg-menu-toggle" id="menu-toggle"
+                        aria-controls="sidebar" aria-expanded="false" aria-label="Lesson menu">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+            </div>
+            <label class="wg-search" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span class="visually-hidden" th:text="#{searchmenu}">Search lesson</span>
+                <input type="search" id="search" name="search" autocomplete="off" th:placeholder="#{searchmenu}"/>
+            </label>
+            <nav class="wg-actions" aria-label="Actions">
+                <a th:href="@{/WebWolf}" target="_blank" rel="noopener" class="wg-icon-button" id="webwolf-button"
+                   title="WebWolf" aria-label="WebWolf">
+                    <span class="wg-wolf-icon" aria-hidden="true"></span>
+                </a>
+                <button type="button" class="wg-icon-button" id="mailbox-button" th:title="#{mailbox}"
+                        th:aria-label="#{mailbox}" th:data-url="@{/mail}" th:data-count-url="@{/mail/count}">
+                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                    <span class="wg-badge" id="mailbox-count" style="display: none"></span>
+                </button>
+                <a href="#reportCard" class="wg-icon-button" id="report-card-button" th:title="#{report.card}"
+                   th:aria-label="#{report.card}">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                </a>
+                <a href="#adminPanel" class="wg-icon-button" id="admin-button" title="Administration"
+                   aria-label="Administration" sec:authorize="hasAuthority('WEBGOAT_ADMIN')">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                </a>
+                <button type="button" class="wg-icon-button" id="theme-toggle">
+                    <i class="bi" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown">
+                    <button type="button" class="wg-avatar" id="user-menu" data-bs-toggle="dropdown"
+                            aria-expanded="false" aria-label="User menu" th:title="${#authentication.name}">
+                        <i class="bi bi-person-fill" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="user-menu">
+                        <li><h6 class="dropdown-header">
+                            <span sec:authentication="name"></span>
+                            <span class="text-body-secondary fw-normal">
+                                (<span sec:authorize="hasAuthority('WEBGOAT_USER')">User</span><span
+                                    sec:authorize="hasAuthority('WEBGOAT_ADMIN')">Admin</span>)
+                            </span>
+                        </h6></li>
+                        <li><span class="dropdown-item-text small text-body-secondary">
+                            <span th:text="#{version}">Version</span>:
+                            <span th:text="${@environment.getProperty('webgoat.build.version')}"></span>,
+                            <span th:text="#{build}">Build</span>:
+                            <span th:text="${@environment.getProperty('webgoat.build.number')}"></span>
+                        </span></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><h6 class="dropdown-header">Language</h6></li>
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=en#lesson/WebGoatIntroduction.lesson}">
+                            <img th:src="@{/css/img/enlang.svg}" alt="" height="14"/> English</a></li>
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=de#lesson/WebGoatIntroduction.lesson}">
+                            <img th:src="@{/css/img/delang.svg}" alt="" height="14"/> Deutsch</a></li>
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=fr#lesson/WebGoatIntroduction.lesson}">
+                            <img th:src="@{/css/img/frlang.svg}" alt="" height="14"/> Français</a></li>
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=nl#lesson/WebGoatIntroduction.lesson}">
+                            <img th:src="@{/css/img/nllang.svg}" alt="" height="14"/> Nederlands</a></li>
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=es#lesson/WebGoatIntroduction.lesson}">
+                            <img th:src="@{/css/img/eslang.svg}" alt="" height="14"/> Español</a></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><button type="button" class="dropdown-item" data-bs-toggle="modal"
+                                    data-bs-target="#about-modal" th:text="#{about}">About WebGoat</button></li>
+                        <li><a class="dropdown-item" href="https://github.com/WebGoat/WebGoat" target="_blank"
+                               rel="noopener">GitHub <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item" role="menuitem" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
 
-                                    <button class="btn btn-xs help-button" id="restart-lesson-button"
-                                            th:text="#{reset.lesson}">Reset Lesson
-                                    </button>
-                                </div>
+        <main id="main-content">
+            <div id="error-notification-container" role="alert">
+                <div class="alert alert-danger shadow mb-0" id="error-notification">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    There was an unexpected error. Please try again.
+                </div>
+            </div>
 
-                                <div class="lesson-hint" id="lesson-hint-container">
-                                    <!--<h4>Hints</h4>-->
-                                    <div class="panel">
-                                        <div id="message" class="info" th:utext="${message}"></div>
-                                        <div class="panel-body" id="lesson-hint">
-                                            <span class="glyphicon-class glyphicon glyphicon-circle-arrow-left"
-                                                  id="show-prev-hint"></span>
-                                            <span class="glyphicon-class glyphicon glyphicon-circle-arrow-right"
-                                                  id="show-next-hint"></span>
-                                            <br/>
-                                            <span id="lesson-hint-content"></span>
-                                        </div>
-                                    </div>
-                                </div>
+            <div class="wg-page-head">
+                <div>
+                    <div class="wg-breadcrumb" id="lesson-breadcrumb"></div>
+                    <div id="lesson-title-wrapper"></div>
+                </div>
+                <div id="help-controls">
+                    <button type="button" class="wg-button-secondary" id="show-hints-button"
+                            th:text="#{show.hints}">Show hints</button>
+                    <button type="button" class="wg-button-quiet" id="restart-lesson-button"
+                            th:text="#{reset.lesson}">Reset lesson</button>
+                </div>
+            </div>
 
-                                <div class="lesson-hint" id="lesson-overview-container">
-                                    <div class="panel">
-                                        <div class="panel-body" id="lesson-overview"></div>
-                                    </div>
-                                </div>
-                                <div id="lesson-page-controls">
+            <section id="lesson-page" class="pages">
+                <div id="lesson-page-controls"></div>
 
-                                </div>
-
-                                <div class="lesson-content">
-
-                                </div>
+                <article id="lesson-content-wrapper">
+                    <div id="lesson-hint-container">
+                        <div id="lesson-hint" role="note">
+                            <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                            <div id="lesson-hint-content"></div>
+                            <div class="wg-hint-nav">
+                                <span id="lesson-hint-position"></span>
+                                <button type="button" id="show-prev-hint" aria-label="Previous hint">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" id="show-next-hint" aria-label="Next hint">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div id="report-card-page" class="pages" style="display: none;">
-            </div>
-            <div id="admin-panel-page" class="pages" style="display: none;">
-            </div>
-        </section>
-    </section>
 
-</section>
+                    <div class="lesson-content"></div>
+                </article>
 
+                <nav class="wg-pager" id="lesson-pager" aria-label="Previous and next page"></nav>
+            </section>
+            <section id="report-card-page" class="pages" style="display: none;"></section>
+            <section id="admin-panel-page" class="pages" style="display: none;"></section>
+        </main>
+    </div>
+</div>
 
 <!-- About WebGoat Modal -->
-<div class="modal" id="about-modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade" id="about-modal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content" th:replace="~{about :: about}"></div>
     </div>
 </div>
 
-<!-- Show the number of e-mails in the mailbox on the mailbox button -->
-<script type="text/javascript">
-    (function () {
-        var button = document.getElementById('mailbox-button');
-        var badge = document.getElementById('mailbox-count');
-        if (!button || !badge) {
-            return;
-        }
-        function refreshMailboxCount() {
-            fetch(button.getAttribute('data-count-url'), {credentials: 'same-origin'})
-                .then(function (response) { return response.ok ? response.json() : null; })
-                .then(function (data) {
-                    var count = data ? data.count : 0;
-                    if (count > 0) {
-                        badge.textContent = count > 99 ? '99+' : count;
-                        badge.style.display = 'inline-block';
-                    } else {
-                        badge.style.display = 'none';
-                    }
-                })
-                .catch(function () { /* ignore, leave badge hidden */ });
-        }
-        // Open the mailbox in a separate popup window (reused on subsequent clicks).
-        button.addEventListener('click', function () {
-            var popup = window.open(
-                button.getAttribute('data-url'),
-                'webgoatMailbox',
-                'width=900,height=650,resizable=yes,scrollbars=yes');
-            if (popup) {
-                popup.focus();
-            }
-        });
-        refreshMailboxCount();
-        // Keep the count up to date while the user works on a lesson.
-        setInterval(refreshMailboxCount, 3000);
-        // Refresh immediately when the user returns to the WebGoat tab (e.g. after reading mail).
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) {
-                refreshMailboxCount();
-            }
-        });
-    })();
-</script>
 </body>
-
-
 </html>

@@ -5,7 +5,7 @@
 <link rel="stylesheet" type="text/css"
 	href="http://code.jquery.com/ui/1.9.1/themes/base/jquery-ui.css" />
 
-<script language="JavaScript" th:src="@{/lesson_js/handler.js}"></script>
+<script language="JavaScript" th:src="@{/lesson_js/handler.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 
 <!-- 1 -->
 <div class="lesson-page-wrapper">

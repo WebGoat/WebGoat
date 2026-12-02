@@ -12,6 +12,7 @@ This document describes how you can contribute to WebGoat. Please read it carefu
 * [How to Contribute to the Project](#how-to-contribute-to-the-project)
 * [How to set up your Contributor Environment](#how-to-set-up-your-contributor-environment)
 * [How to get your PR Accepted](#how-to-get-your-pr-accepted)
+* [Browser tests and demo](#browser-tests-and-demo)
 
 ## How to Contribute to the project
 
@@ -28,7 +29,7 @@ The minimum requirements for code contributions are:
 
 1. The code _must_ be compliant with the configured Java Google Formatter, Checkstyle and PMD rules.
 2. All new and changed code _should_ have a corresponding unit and/or integration test.
-3. New and changed lessons _must_ have a corresponding integration test.
+3. New and changed lessons _must_ have a corresponding integration test. Every lesson with assignments also needs a [browser test](#browser-tests-and-demo), the build checks this.
 4. [Status checks](https://docs.github.com/en/github/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/about-status-checks) should pass for your last commit.
 
 Additionally, the following guidelines can help:
@@ -108,6 +109,58 @@ For example: `Fix #545` or `Closes #10`
 If at any time you want to work on a different issue, you can simply switch to a different branch, as explained in step 5.
 
 > Tip: Don't try to work on too many issues at once though, as it will be a lot more difficult to merge branches the longer they are open.
+
+## Browser tests and demo
+
+The [Playwright](https://playwright.dev/java/) tests solve the lessons in a real browser. They are in `src/it/java/org/owasp/webgoat/playwright`. Playwright downloads the browsers the first time you run them.
+
+The examples are for Linux and macOS. On Windows, use `.\mvnw.cmd`, and put quotes around options with a dot in PowerShell, for example `"-Dwebgoat.port=18180"`.
+
+### Watch a browser solve every lesson
+
+```shell
+./mvnw verify "-Pstart-server,demo"
+```
+
+This builds WebGoat, starts it and opens a browser. One user, `demogoat`, then solves the lessons with the normal browser tests. The caption at the bottom of the page shows the current attack. One timing attack needs thousands of requests, so the page does not change for a few minutes.
+
+At the end you see the report card, and every lesson in the menu should be green. WebGoat keeps running until you close the browser window, so you can look around first:
+
+* Open <http://127.0.0.1:18280/WebGoat> in another browser.
+* Log in as `demogoat` with password `demogoat`.
+
+When you close the window, WebGoat stops. The build fails if an attack failed or a lesson is not solved, and shows which one. Don't use the computer for other heavy work during the demo, and make sure it does not go to sleep, because that can disturb the timing attacks. On macOS, you can put `caffeinate -i` before the command to keep the computer awake.
+
+The demo has its own ports (18280 and 19290) and its own data, so it does not change the users and progress of a WebGoat you already use. The data is in the `webgoat_18280` directory in the temporary directory of your system. You can run the demo again without removing it, because it first resets all lessons.
+
+|                    Option                     |       Default       |                                                                Description                                                                |
+|-----------------------------------------------|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| `-Dplaywright.headed=false`                   | `true`              | Run without a visible browser. WebGoat stops at the end. Use this to check that every lesson can be solved, for example before a release. |
+| `-Dplaywright.slowmo=500`                     | `150`               | Wait this number of milliseconds after every browser action.                                                                              |
+| `-Dwebgoat.port=...` and `-Dwebwolf.port=...` | `18280` and `19290` | Use other ports. This also uses another data directory.                                                                                   |
+
+Tests with `@Tag(Demo.NOT_IN_DEMO)` are not part of the demo. Use this tag for a test that resets a lesson halfway, or that does not solve anything.
+
+### Run the browser tests
+
+By default, the tests use ports 8080 and 9090. **Stop your own WebGoat first, or use other ports**, as in these examples. Otherwise the tests can use your WebGoat and change its users and progress.
+
+```shell
+# All unit, integration and browser tests
+./mvnw verify -Dwebgoat.port=18180 -Dwebwolf.port=19190
+
+# One browser test class
+./mvnw verify -Dwebgoat.port=18180 -Dwebwolf.port=19190 -Dtest=NoUnitTests -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=JWTLessonUITest
+
+# All browser tests in Firefox, use webkit for the engine of Safari
+./mvnw verify -Dwebgoat.port=18180 -Dwebwolf.port=19190 -Dtest=NoUnitTests -Dsurefire.failIfNoSpecifiedTests=false "-Dit.test=*UITest" -Dplaywright.browser=firefox
+```
+
+Add `-Dplaywright.headed=true -Dplaywright.slowmo=500` to see what a test does.
+
+> **Warning:** select browser and integration tests with `-Dit.test`, not with `-Dtest`. With `-Dtest` they run as unit tests. Maven does not start a test server for those, so they use the WebGoat that runs on port 8080. In the examples, `-Dtest=NoUnitTests` matches nothing, which skips the unit tests.
+
+The security key test of the WebAuthn lesson only runs in Chromium, because Playwright does not have a virtual security key for other browsers.
 
 ## What not to do
 

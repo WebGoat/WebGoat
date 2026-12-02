@@ -18,7 +18,7 @@ a.list-group-item.active small {
     padding: 0;
     border: none;
     border-radius: .28571429rem;
-    box-shadow: 0 1px 3px 0 #d4d4d5, 0 0 0 1px #d4d4d5;
+    box-shadow: 0 0 0 1px var(--bs-border-color);
 }
 
 .card-block {
@@ -27,7 +27,7 @@ a.list-group-item.active small {
     margin: 0;
     padding: 1em;
     border: none;
-    border-top: 1px solid rgba(34, 36, 38, .1);
+    border-top: 1px solid var(--bs-border-color);
     box-shadow: none;
 }
 
@@ -46,7 +46,7 @@ a.list-group-item.active small {
 .card-text {
     clear: both;
     margin-top: .5em;
-    color: rgba(0, 0, 0, .68);
+    color: var(--wg-soft);
 }
 
 .card-footer {
@@ -56,13 +56,13 @@ a.list-group-item.active small {
     left: 0;
     max-width: 100%;
     padding: .75em 1em;
-    color: rgba(0, 0, 0, .4);
-    border-top: 1px solid rgba(0, 0, 0, .05) !important;
-    background: #fff;
+    color: var(--bs-secondary-color);
+    border-top: 1px solid var(--bs-border-color) !important;
+    background: var(--wg-surface);
 }
 
 .card-inverse .btn {
-    border: 1px solid rgba(0, 0, 0, .05);
+    border: 1px solid var(--bs-border-color);
 }
 
 .profile {
@@ -74,7 +74,7 @@ a.list-group-item.active small {
     width: 50px;
     height: 50px;
     margin: 0;
-    border: 1px solid #fff;
+    border: 1px solid var(--bs-border-color);
     border-radius: 50%;
 }
 
@@ -103,14 +103,66 @@ a.list-group-item.active small {
 
 .meta {
     font-size: 1em;
-    color: rgba(0, 0, 0, .4);
+    color: var(--bs-secondary-color);
 }
 
 .meta a {
     text-decoration: none;
-    color: rgba(0, 0, 0, .4);
+    color: var(--bs-secondary-color);
 }
 
 .meta a:hover {
-    color: rgba(0, 0, 0, .87);
+    color: var(--bs-body-color);
+}
+
+/* Voting list: image, description and vote in three columns (3/6/3). */
+.attack-container:has(#votesList) .text-right {
+    margin-bottom: 8px;
+    text-align: right;
+}
+
+#votesList {
+    clear: both;
+}
+
+#votesList img {
+    width: 100%;
+    border-radius: 6px;
+}
+
+#votesList figure {
+    margin: 0;
+}
+
+#votesList .btn {
+    width: 100%;
+}
+
+#votesList .active .btn {
+    --bs-btn-color: #222;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #fff;
+    --bs-btn-hover-color: #222;
+    --bs-btn-hover-bg: #e9ecef;
+    --bs-btn-hover-border-color: #e9ecef;
+}
+
+@media (min-width: 768px) {
+    #votesList .list-group-item {
+        display: grid;
+        grid-template-columns: 3fr 6fr 3fr;
+        gap: 30px;
+        align-items: start;
+        padding: 12px 30px;
+    }
+
+    #votesList .list-group-item > div {
+        width: auto;
+        min-width: 0;
+        padding: 0;
+    }
+
+    #votesList .list-group-item > .clearfix {
+        display: none;
+    }
 }

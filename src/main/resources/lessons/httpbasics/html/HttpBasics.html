@@ -104,8 +104,8 @@
 
 <div class="lesson-page-wrapper">
     <span id="quiz_id" data-quiz_id="httpbasics"></span>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css}"/>
-    <script th:src="@{/js/quiz.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <link rel="import" type="application/json" th:href="@{/lesson_js/questions.json}"/>
     <div class="adoc-content" th:replace="~{doc:lessons/httpbasics/documentation/HttpBasics_quiz.adoc}"></div>
     <div class="attack-container">
@@ -115,8 +115,7 @@
                   method="POST" name="form"
                   th:action="@{/HttpBasics/quiz}" role="form">
                 <div id="q_container"></div>
-                <br />
-                <input name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
             </form>
         </div>
         <div class="attack-feedback"></div>

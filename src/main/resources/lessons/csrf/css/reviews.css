@@ -13,14 +13,14 @@
     margin-bottom: 0;
 }
 .post .post-heading .meta .title a {
-    color: black;
+    color: var(--bs-body-color);
 }
 .post .post-heading .meta .title a:hover {
-    color: #aaaaaa;
+    color: var(--bs-link-color);
 }
 .post .post-heading .meta .time {
     margin-top: 8px;
-    color: #999;
+    color: var(--bs-secondary-color);
 }
 .post .post-image .image {
     width:20%;
@@ -30,11 +30,11 @@
     padding: 5px;
 }
 .post .post-footer {
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--bs-border-color);
     padding: 15px;
 }
 .post .post-footer .input-group-addon a {
-    color: #454545;
+    color: var(--bs-body-color);
 }
 .post .post-footer .comments-list {
     padding: 0;
@@ -63,7 +63,7 @@
 }
 .post .post-footer .comments-list .comment .comment-heading .time {
     font-size: 12px;
-    color: #aaa;
+    color: var(--bs-secondary-color);
     margin-top: 0;
     display: inline;
 }
@@ -72,4 +72,9 @@
 }
 .post .post-footer .comments-list .comment > .comments-list {
     margin-left: 50px;
+}
+
+/* The review fields are stacked. */
+#csrf-review .form-control {
+    margin-bottom: 8px;
 }

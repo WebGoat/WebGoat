@@ -12,7 +12,7 @@
 <div class="lesson-page-wrapper">
     <!-- stripped down without extra comments -->
     <div class="adoc-content" th:replace="~{doc:lessons/bypassrestrictions/documentation/BypassRestrictions_FieldRestrictions.adoc}"></div>
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/bypass-restrictions.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/bypass-restrictions.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <div class="attack-container">
         <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
         <div class="container-fluid">
@@ -29,14 +29,19 @@
                     </div>
                 </div>
                 <div class="bypass-input-container"><b>Radio button with two possible values</b>
-                    <div class="input-group">
-                        <input type="radio" name="radio" value="option1" checked="checked"/> Option 1<br/>
-                        <input type="radio" name="radio" value="option2"/> Option 2<br/>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" id="bypass-option1" name="radio" value="option1" checked="checked"/>
+                        <label class="form-check-label" for="bypass-option1">Option 1</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" id="bypass-option2" name="radio" value="option2"/>
+                        <label class="form-check-label" for="bypass-option2">Option 2</label>
                     </div>
                 </div>
                 <div class="bypass-input-container"><b>Checkbox: value either on or off</b>
-                    <div class="input-group">
-                        <input type="checkbox" name="checkbox" checked="checked"> Checkbox</input>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="bypass-checkbox" name="checkbox" checked="checked"/>
+                        <label class="form-check-label" for="bypass-checkbox">Checkbox</label>
                     </div>
                 </div>
                 <div class="bypass-input-container"><b>Input restricted to max 5 characters</b>
