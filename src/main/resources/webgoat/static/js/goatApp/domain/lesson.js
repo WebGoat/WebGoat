@@ -77,13 +77,16 @@ export class LessonPage {
   /**
    * @param {number} index zero-based, as used in the route
    * @param {HTMLElement} element the `.lesson-page-wrapper`
-   * @param {readonly Assignment[]} assignments
+   * @param {readonly Assignment[]} assignments the forms in an `.attack-container`
    * @param {PageKindValue} kind
+   * @param {readonly Assignment[]} [otherAssignments] lesson forms outside an `.attack-container`,
+   *   such as an example form that posts to another mapping of the same assignment
    */
-  constructor(index, element, assignments, kind) {
+  constructor(index, element, assignments, kind, otherAssignments = []) {
     this.index = index;
     this.element = element;
     this.assignments = assignments;
+    this.otherAssignments = otherAssignments;
     this.kind = kind;
     Object.freeze(this);
   }
@@ -94,11 +97,11 @@ export class LessonPage {
    */
   static fromElement(element, index) {
     const kind = element.querySelector('.attack-container') ? PageKind.ASSIGNMENT : PageKind.CONTENT;
-    const forms = element.querySelectorAll('.attack-container form.attack-form');
-    const assignments = Object.freeze(
-      Array.from(forms, (form) => Assignment.fromForm(/** @type {HTMLFormElement} */ (form)))
-    );
-    return new LessonPage(index, element, assignments, kind);
+    const forms = Array.from(element.querySelectorAll('form.attack-form'), (form) => /** @type {HTMLFormElement} */ (form));
+    const inContainer = (/** @type {HTMLFormElement} */ form) => form.closest('.attack-container') !== null;
+    const assignments = Object.freeze(forms.filter(inContainer).map(Assignment.fromForm));
+    const otherAssignments = Object.freeze(forms.filter((form) => !inContainer(form)).map(Assignment.fromForm));
+    return new LessonPage(index, element, assignments, kind, otherAssignments);
   }
 
   /** One-based number shown to the user. */
@@ -112,12 +115,19 @@ export class LessonPage {
    * (advanced): login and register); the page counts as solved once the
    * first one is.
    *
+   * An assignment with several mappings is tracked under one of them, and Java does not define
+   * which one. When no form in an `.attack-container` is tracked, a tracked form elsewhere on the
+   * page counts: on CSRF page 7 that is the example form.
+   *
    * @param {Progress} progress
    * @returns {PageStatusValue}
    */
   status(progress) {
     if (this.kind === PageKind.CONTENT) return PageStatus.CONTENT;
-    const primary = this.assignments.find((a) => progress.isTracked(a)) ?? this.assignments[0];
+    const primary =
+      this.assignments.find((a) => progress.isTracked(a)) ??
+      this.otherAssignments.find((a) => progress.isTracked(a)) ??
+      this.assignments[0];
     return !primary || progress.isSolved(primary) ? PageStatus.SOLVED : PageStatus.UNSOLVED;
   }
 }

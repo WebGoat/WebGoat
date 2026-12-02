@@ -248,6 +248,31 @@ class ShellUITest extends PlaywrightTest {
       assertThat(page).hasURL(Pattern.compile("HttpBasics\\.lesson/2$"));
     }
 
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"/WebGoat/csrf/feedback", "/WebGoat/csrf/feedback/message"})
+    @DisplayName("a page follows its assignment, whichever of the assignment's paths the server tracks")
+    void pathOfTrackedAssignment(String path, Browser browser) {
+      // An assignment with several mappings is tracked under one of them. Java does not define
+      // which one, and on some computers CSRF page 7 is tracked under its example form.
+      var shell = new ShellPage(Authentication.tweety(browser));
+      var page = shell.getPage();
+      var progress = "[{\"assignment\":{\"name\":\"CSRFFeedback\",\"path\":\"%s\"},\"solved\":true}]";
+      var hints = "[{\"hint\":\"Look at the content type\",\"assignmentPath\":\"%s\"}]";
+      page.route("**/service/lessonoverview.mvc/CSRF", route -> json(route, progress.formatted(path)));
+      page.route("**/service/hint.mvc", route -> json(route, hints.formatted(path)));
+
+      shell.openHash("lesson/CSRF.lesson/6");
+      assertThat(shell.currentPageLink()).hasText("7");
+      assertThat(page.locator(".attack-link.solved-true")).hasText("7");
+
+      shell.showHintsButton().click();
+      assertThat(shell.getHintContent()).hasText("Look at the content type");
+    }
+
+    private static void json(Route route, String body) {
+      route.fulfill(new Route.FulfillOptions().setContentType("application/json").setBody(body));
+    }
+
     @Test
     @DisplayName("resetting a lesson clears feedback, output and progress")
     void resetLesson(Browser browser) {

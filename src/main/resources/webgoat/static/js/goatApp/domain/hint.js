@@ -40,7 +40,12 @@ export class Hint {
    */
   static forPage(hints, page) {
     if (!page) return [];
-    return page.assignments.flatMap((assignment) => hints.filter((hint) => hint.appliesTo(assignment)));
+    const forAssignments = (/** @type {readonly Assignment[]} */ assignments) =>
+      assignments.flatMap((assignment) => hints.filter((hint) => hint.appliesTo(assignment)));
+    // Hints of forms outside an `.attack-container` only count when the page has no others; see
+    // LessonPage#status.
+    const hintsOfPage = forAssignments(page.assignments);
+    return hintsOfPage.length > 0 ? hintsOfPage : forAssignments(page.otherAssignments);
   }
 }
 
