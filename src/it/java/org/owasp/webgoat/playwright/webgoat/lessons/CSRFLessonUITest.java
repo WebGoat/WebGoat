@@ -121,8 +121,14 @@ class CSRFLessonUITest extends PlaywrightTest {
             "enctype='text/plain'",
             "<input type='hidden' value='\"}'"
                 + " name='{\"name\":\"WebGoat\",\"email\":\"a@b.org\",\"content\":\"hello'>");
+    assertThat(response).as("response to the attack").contains("the flag is:");
     lesson.field("confirmFlagVal").fill(find("([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})", response));
     submitFlag();
+    assertThat(
+            lesson
+                .getVisibleLessonPage()
+                .locator(".attack-container:has(#confirm-flag-feedback) .attack-feedback"))
+        .containsText("Congratulations");
 
     lesson.assertSolved(7);
   }
