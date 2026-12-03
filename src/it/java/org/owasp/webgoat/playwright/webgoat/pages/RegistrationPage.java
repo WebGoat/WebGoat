@@ -11,6 +11,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import lombok.Getter;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 public class RegistrationPage {
 
@@ -23,7 +24,7 @@ public class RegistrationPage {
   }
 
   public void open() {
-    page.navigate(webGoatUrl("registration"));
+    Navigation.navigate(page, webGoatUrl("registration"));
   }
 
   public void register(String username, String password) {

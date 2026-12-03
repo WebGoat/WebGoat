@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.AssignmentPage;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 class PasswordResetLessonUITest extends PlaywrightTest {
 
@@ -123,7 +124,7 @@ class PasswordResetLessonUITest extends PlaywrightTest {
     }
 
     var other = lesson.getPage().context().newPage();
-    other.navigate(webWolfURL("requests"));
+    Navigation.navigate(other, webWolfURL("requests"));
     var links =
         Pattern.compile("reset-password/([0-9a-f-]{36})")
             .matcher(other.locator("body").textContent());
@@ -133,7 +134,7 @@ class PasswordResetLessonUITest extends PlaywrightTest {
     }
     assertThat(link).as("reset link in WebWolf").isNotNull();
 
-    other.navigate(webGoatUrl("PasswordReset/reset/reset-password/" + link));
+    Navigation.navigate(other, webGoatUrl("PasswordReset/reset/reset-password/" + link));
     other.locator("#password").fill("new-password");
     other.getByText("Save").click();
     assertThat(other.locator("body")).containsText("Password changed successfully");

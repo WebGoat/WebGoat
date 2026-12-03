@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.AssignmentPage;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 class Challenge7UITest extends PlaywrightTest {
 
@@ -47,9 +48,9 @@ class Challenge7UITest extends PlaywrightTest {
 
     // The Git repository contains the code that creates this link.
     var reset = lesson.getPage().context().newPage();
-    reset.navigate(link);
+    Navigation.navigate(reset, link);
     assertThat(reset.locator("body")).containsText("not the reset link for admin");
-    reset.navigate(linkStart + "375afe1104f4a487a73823c50a9292a2");
+    Navigation.navigate(reset, linkStart + "375afe1104f4a487a73823c50a9292a2");
     var flag = AssignmentPage.findFlag(reset.locator("body").textContent());
     reset.close();
 

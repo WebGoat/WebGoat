@@ -11,6 +11,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.LoadState;
 import lombok.Getter;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 public class WebGoatLoginPage {
 
@@ -23,7 +24,7 @@ public class WebGoatLoginPage {
   }
 
   public void open() {
-    page.navigate(webGoatUrl("login"));
+    Navigation.navigate(page, webGoatUrl("login"));
   }
 
   public void login(String username, String password) {

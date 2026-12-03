@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.AssignmentPage;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 class WebWolfIntroductionLessonUITest extends PlaywrightTest {
 
@@ -54,7 +55,7 @@ class WebWolfIntroductionLessonUITest extends PlaywrightTest {
     resetPage.getByText("Save").click();
     resetPage.waitForURL("**/landing?uniqueCode=*");
 
-    resetPage.navigate(webWolfURL("requests"));
+    Navigation.navigate(resetPage, webWolfURL("requests"));
     var code =
         Pattern.compile("uniqueCode=(\\w+)").matcher(resetPage.locator("body").textContent());
     assertThat(code.find()).as("request in WebWolf").isTrue();

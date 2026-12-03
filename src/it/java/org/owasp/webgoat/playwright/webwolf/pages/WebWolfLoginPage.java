@@ -11,6 +11,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import lombok.Getter;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 public class WebWolfLoginPage {
 
@@ -26,7 +27,7 @@ public class WebWolfLoginPage {
   }
 
   public void open() {
-    page.navigate(webWolfURL("login"));
+    Navigation.navigate(page, webWolfURL("login"));
   }
 
   public void login(String username, String password) {
