@@ -45,4 +45,5 @@ jobs:
                     cache: 'maven'
             # Browser test classes run in parallel only on Linux: on the other runners four browsers at once are too slow.
             -   name: Build with Maven
-                run: mvn --no-transfer-progress verify -Dit.parallel=${{ runner.os == 'Linux' }}
+                # Quoted: PowerShell on Windows splits an unquoted -Dname.with.dots argument.
+                run: mvn --no-transfer-progress verify "-Dit.parallel=${{ runner.os == 'Linux' }}"
