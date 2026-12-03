@@ -37,8 +37,6 @@ public class WebSecurityConfig {
                         "/css/**",
                         "/images/**",
                         "/js/**",
-                        "/fonts/**",
-                        "/plugins/**",
                         "/webjars/**",
                         "/proxy.pac",
                         "/registration",

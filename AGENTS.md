@@ -3,16 +3,17 @@
 ## Target tech stack
 
 - Java 25 source and target; annotation processing uses `maven.compiler.proc=full`.
-- Spring Boot 4.1.1 parent; single executable JAR, version `2026.5-SNAPSHOT`.
+- Spring Boot 4.1.2 parent; single executable JAR, version `2026.6-SNAPSHOT`.
 - Maven Wrapper 3.9.9; use `./mvnw`, not an installed Maven version.
 - Gradle is not configured; Maven is the only supported build system.
 - Spring MVC, Thymeleaf, Security, Data JPA, Actuator, and OAuth2 Client.
 - HSQLDB persistence with Flyway-owned schemas; Hibernate DDL is disabled.
 - Lombok 1.18.48; compiler plugin 3.16.0.
-- JUnit 5 and Spring Test for unit/component tests.
-- REST Assured 6.0.1 and Playwright 1.62.0 for integration/UI tests.
-- Bootstrap 5.3.5 and jQuery 4.0.0 provide the browser UI.
-- Google Java Format runs through Spotless 3.10.2.
+- JUnit 6 and Spring Test for unit/component tests.
+- REST Assured 6.2.0 and Playwright 1.64.0 for integration/UI tests.
+- Bootstrap 5.3.5, Bootstrap Icons 1.13.1, jQuery 4.0.0 and jQuery UI 1.14.1 (webjars) provide the browser UI.
+- The shell is plain ES modules in `static/js/goatApp/`; there is no Node or front-end build step.
+- Google Java Format runs through Spotless 3.10.3.
 - Maven Checkstyle Plugin 3.6.0 and Maven PMD Plugin 3.15.0 enforce rules.
 - Default endpoints: WebGoat `/WebGoat` on 8080; WebWolf `/WebWolf` on 9090.
 
@@ -45,6 +46,7 @@
 - `src/main/resources/application-webwolf.properties` - WebWolf runtime configuration.
 - `src/main/resources/lessons/` - Lesson HTML, AsciiDoc, CSS, JavaScript, data.
 - `src/main/resources/webgoat/` - WebGoat shell templates and static assets.
+- `src/main/resources/webgoat/static/js/goatApp/` - Shell ES modules: router, store, views, server sync.
 - `src/main/resources/webwolf/` - WebWolf templates and static assets.
 - `src/main/resources/db/container/` - Container Flyway migrations.
 - `src/test/java/` - Unit and Spring component tests.
@@ -69,6 +71,13 @@
 - Scope lesson state per user or HTTP session when state can change.
 - Bound deliberate cracking, timing, polling, and resource-exhaustion exercises.
 - Add unit or component coverage and an integration or Playwright test.
+- Use Bootstrap 5 classes and Bootstrap Icons in lesson HTML; there is no Bootstrap 3 layer.
+- `.attack-form`, `.attack-container`, `.attack-feedback`, `.attack-output`, `.lesson-page-wrapper`
+  and the `hidden` class are the contract between lessons and the shell.
+- When a lesson CSS or JS file changes, add `(v=${@environment.getProperty('webgoat.build.version')})`
+  to its link, so browsers do not use an old copy.
+- jQuery 2.1.4 and jQuery UI 1.10.4 in `static/js/libs/` are deliberately old for a lesson; do not
+  update or remove them.
 
 ## Strict architectural constraints
 
@@ -97,7 +106,15 @@
 - Surefire runs unit and Spring component tests from `src/test/java`.
 - Failsafe runs REST and Playwright tests from `src/it/java`.
 - The `start-server` profile starts WebGoat and WebWolf during integration tests.
-- GitHub Actions runs `mvn verify` on Windows, Ubuntu, and macOS Intel.
+- GitHub Actions runs `mvn verify` on Windows, Ubuntu, and macOS (Apple silicon).
+- Browser test classes run in parallel (`-Dit.threads`, default 4), each thread with its own
+  users; REST tests and timing tests are `@Isolated`. `-Dit.parallel=false` runs them one by one.
+  On GitHub Actions only the Linux build runs them in parallel.
+- The tests use ports 8080 and 9090 by default and change users and progress there. Stop a local
+  WebGoat first, or pass `-Dwebgoat.port=18180 -Dwebwolf.port=19190`.
+- Select UI and REST tests with `-Dit.test`, never with a `-Dtest` pattern, which runs them in the
+  unit test phase.
+- `./mvnw verify "-Pstart-server,demo"` solves every lesson in a visible browser (see CONTRIBUTING.md).
 - Filesystem changes need tests covering paths, cleanup, and line endings.
 - Linux/macOS use `./mvnw`; Windows PowerShell uses `.\mvnw.cmd`.
 

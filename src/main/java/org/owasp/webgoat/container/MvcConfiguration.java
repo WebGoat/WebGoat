@@ -167,14 +167,6 @@ public class MvcConfiguration implements WebMvcConfigurer {
         .addResourceHandler("/js/**")
         .addResourceLocations("classpath:/webgoat/static/js/")
         .setCacheControl(REVALIDATE);
-    registry
-        .addResourceHandler("/plugins/**")
-        .addResourceLocations("classpath:/webgoat/static/plugins/")
-        .setCacheControl(REVALIDATE);
-    registry
-        .addResourceHandler("/fonts/**")
-        .addResourceLocations("classpath:/webgoat/static/fonts/")
-        .setCacheControl(REVALIDATE);
 
     // WebGoat lessons
     registry

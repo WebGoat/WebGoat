@@ -7,6 +7,7 @@ package org.owasp.webgoat.playwright.webgoat.lessons;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 import com.microsoft.playwright.Browser;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -46,6 +47,11 @@ class CrossSiteScriptingMitigationLessonUITest extends PlaywrightTest {
         <tr><td>First Name:</td><td>${e:forHtml(param.first_name)}</td></tr>
         <tr><td>Last Name:</td><td>${e:forHtml(param.last_name)}</td></tr>
         </tbody></table></body></html>""");
+    // The editor highlights the code as HTML; Ace loads mode-html.js for that.
+    Assertions.assertThat(
+            lesson.getPage().evaluate("() => ace.edit('editor').session.getMode().$id"))
+        .isEqualTo("ace/mode/html");
+    assertThat(lesson.getVisibleLessonPage().locator("#editor .ace_tag-name").first()).isVisible();
     lesson.button("Submit").click();
 
     lesson.assertSolved(5);
