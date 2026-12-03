@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.lessons.Assignment;
+import org.owasp.webgoat.container.lessons.Lesson;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.container.session.Course;
 import org.owasp.webgoat.container.users.UserProgressRepository;
@@ -43,8 +44,21 @@ public class LessonProgressService {
 
     var lessonProgress = userProgress.getLessonProgress(lesson);
     return lessonProgress.getLessonOverview().entrySet().stream()
-        .map(entry -> new LessonOverview(entry.getKey().getAssignment(), entry.getValue()))
+        .map(
+            entry ->
+                new LessonOverview(current(lesson, entry.getKey().getAssignment()), entry.getValue()))
         .toList();
+  }
+
+  /**
+   * The assignment as the lesson defines it now. Progress keeps the path an assignment had when the
+   * user first opened the lesson, and the page links progress to its forms by path.
+   */
+  private static Assignment current(Lesson lesson, Assignment saved) {
+    return lesson.getAssignments().stream()
+        .filter(assignment -> assignment.getName().equals(saved.getName()))
+        .findFirst()
+        .orElse(saved);
   }
 
   @AllArgsConstructor

@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AttackResult;
+import org.owasp.webgoat.container.assignments.TrackedMapping;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,6 +33,7 @@ public class MailAssignment implements AssignmentEndpoint {
     this.mailURL = mailURL;
   }
 
+  @TrackedMapping
   @PostMapping("/WebGoat/mail/send")
   @ResponseBody
   public AttackResult sendEmail(
