@@ -7,7 +7,7 @@
 
 <div th:replace="~{fragments/header :: header}"/>
 
-<script type="text/javascript" th:src="@{/js/jwt.js}"></script>
+<script type="text/javascript" th:src="@{/js/jwt.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 
 
 <div class="container mt-3">
