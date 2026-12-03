@@ -15,6 +15,7 @@ import lombok.Getter;
 import org.assertj.core.api.Assertions;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.playwright.webgoat.demo.Demo;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 @Getter
 public class LessonPage {
@@ -40,7 +41,7 @@ public class LessonPage {
   }
 
   public void open(LessonName lessonName) {
-    page.navigate(webGoatUrl("start.mvc#lesson/%s".formatted(lessonName.lessonName())));
+    Navigation.navigate(page, webGoatUrl("start.mvc#lesson/%s".formatted(lessonName.lessonName())));
   }
 
   /**

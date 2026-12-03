@@ -567,7 +567,7 @@ class ShellUITest extends PlaywrightTest {
       assertThat(response.headers().get("cache-control")).isEqualTo("no-cache");
     }
 
-    page.navigate(webGoatUrl("start.mvc"));
+    org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(page, webGoatUrl("start.mvc"));
     assertThat(page.locator("script[src*='js/main.js?v=']")).hasCount(1);
     assertThat(page.locator("script[src*='js/libs/jquery-ui-1.10.4.js?v=']")).hasCount(1);
 

@@ -42,6 +42,7 @@ import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
 import org.owasp.webgoat.playwright.webgoat.demo.Demo;
 import org.owasp.webgoat.playwright.webgoat.helpers.Authentication;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.AssignmentPage;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 class JWTLessonUITest extends PlaywrightTest {
 
@@ -209,7 +210,7 @@ class JWTLessonUITest extends PlaywrightTest {
     var keys = generator.generateKeyPair();
     var keySet = new JsonWebKeySet(new RsaJsonWebKey((RSAPublicKey) keys.getPublic())).toJson();
     var webWolf = lesson.getPage().context().newPage();
-    webWolf.navigate(webWolfURL("files"));
+    Navigation.navigate(webWolf, webWolfURL("files"));
     webWolf
         .locator("input[type=file]")
         .setInputFiles(

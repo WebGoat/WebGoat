@@ -13,6 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.playwright.webgoat.PlaywrightTest;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 /** The last step of {@link SolveAllLessonsDemo}. */
 class AllLessonsSolvedCheck extends PlaywrightTest {
@@ -29,7 +30,7 @@ class AllLessonsSolvedCheck extends PlaywrightTest {
   @DisplayName("every lesson is solved")
   void everyLessonIsSolved(Browser browser) {
     var page = Demo.openPage(browser);
-    page.navigate(webGoatUrl("start.mvc#reportCard"));
+    Navigation.navigate(page, webGoatUrl("start.mvc#reportCard"));
     assertThat(page.locator("#lesson-title")).hasText("Report card");
     @SuppressWarnings("unchecked")
     var unsolved = (List<String>) page.evaluate(UNSOLVED_LESSONS);

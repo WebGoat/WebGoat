@@ -13,6 +13,7 @@ import com.microsoft.playwright.options.AriaRole;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.owasp.webgoat.container.lessons.LessonName;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 public class SecurityMisconfigurationLessonPage extends LessonPage {
 
@@ -25,7 +26,7 @@ public class SecurityMisconfigurationLessonPage extends LessonPage {
   }
 
   public void open(LessonName lessonName) {
-    getPage().navigate(webGoatUrl("start.mvc#lesson/%s".formatted(lessonName.lessonName())));
+    Navigation.navigate(getPage(), webGoatUrl("start.mvc#lesson/%s".formatted(lessonName.lessonName())));
   }
 
   public void fillDefaultCredentials(String username, String password) {

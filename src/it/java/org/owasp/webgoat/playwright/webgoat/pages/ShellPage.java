@@ -11,6 +11,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import lombok.Getter;
 import org.owasp.webgoat.playwright.webgoat.pages.lessons.LessonPage;
+import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 /**
  * The WebGoat shell around the lessons: lesson menu, page navigation, hints, report card and
@@ -34,7 +35,7 @@ public class ShellPage extends LessonPage {
   }
 
   public void openHash(String hash) {
-    getPage().navigate(webGoatUrl("start.mvc#" + hash));
+    Navigation.navigate(getPage(), webGoatUrl("start.mvc#" + hash));
   }
 
   /** The menu button of a category; its accessible name starts with the full category title. */
