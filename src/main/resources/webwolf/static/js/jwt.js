@@ -1,3 +1,7 @@
+// Requests can answer out of order, and someone may still be typing when an answer arrives.
+// Only the answer to the newest request, sent after the last change, updates the page.
+let latestCall = 0;
+
 (function ($) {
     $.fn.getFormData = function () {
         var data = {};
@@ -30,7 +34,11 @@ const registerReactiveListener = (element, callback) => {
         return;
     }
     ['input', 'keyup', 'change', 'paste'].forEach((eventName) => {
-        element.addEventListener(eventName, () => debounce(callback));
+        element.addEventListener(eventName, () => {
+            // An answer to a request sent before this change is out of date.
+            latestCall++;
+            debounce(callback);
+        });
     });
 };
 
@@ -60,7 +68,9 @@ function toggleVerificationMode(mode) {
 toggleVerificationMode(document.querySelector('input[name="verificationMode"]:checked').value);
 });
 
+
 function call(encode) {
+        const callNumber = ++latestCall;
         var url = encode ? 'jwt/encode' : 'jwt/decode';
         var formData = encode ? $('#encodeForm').getFormData() : $('#decodeForm').getFormData();
         var mode = $("input[name='verificationMode']:checked").val();
@@ -79,17 +89,26 @@ function call(encode) {
             url: url,
             data: formData,
             success: function (data) {
-                update(data)
+                if (callNumber === latestCall) update(data, encode);
             },
             contentType: "application/x-www-form-urlencoded",
             dataType: 'json'
-        }).always(() => hideLoading());
+        }).always(() => {
+            if (callNumber === latestCall) hideLoading();
+        });
 }
 
-function update(token) {
-    $('#token').val(token.encoded);
-    $('#payload').val(token.payload);
-    $('#header').val(token.header);
+/**
+ * Decoding fills in the header and payload; encoding fills in the token. The field
+ * someone is typing in is never overwritten, so typing is not disturbed.
+ */
+function update(token, encoded) {
+    if (encoded) {
+        $('#token').val(token.encoded);
+    } else {
+        $('#payload').val(token.payload);
+        $('#header').val(token.header);
+    }
     $('#token').css('background-color', token.validToken ? '#FFFFFF' : 'lightcoral');
     $('#header').css('background-color', token.validHeader ? '#FFFFFF' : 'lightcoral');
     $('#payload').css('background-color', token.validPayload ? '#FFFFFF' : 'lightcoral');
