@@ -53,13 +53,16 @@ export class MenuCategory {
    * @param {readonly MenuLesson[]} lessons
    * @param {string} code OWASP code, e.g. `A7`; empty for the other categories
    * @param {MenuGroupValue} group
+   * @param {string} [icon] Bootstrap Icons class that stands for a category without a code in the
+   *   narrow menu
    */
-  constructor(id, title, lessons, code, group) {
+  constructor(id, title, lessons, code, group, icon = DEFAULT_ICON) {
     this.id = id;
     this.title = title;
     this.lessons = lessons;
     this.code = code;
     this.group = group;
+    this.icon = icon;
     Object.freeze(this);
   }
 
@@ -85,9 +88,20 @@ export class MenuCategory {
       return new MenuLesson(`${id}-${menuId(lessonTitle)}`, lessonTitle, Route.parse(child.link ?? ''), child.complete);
     });
     const code = OWASP_KEY.exec(dto.name)?.[1].toUpperCase() ?? '';
-    return new MenuCategory(id, title, Object.freeze(lessons), code, groupOf(dto.name, code));
+    return new MenuCategory(id, title, Object.freeze(lessons), code, groupOf(dto.name, code), ICONS[dto.name]);
   }
 }
+
+/** Icons of the categories without an OWASP code, by label key. */
+const ICONS = Object.freeze(
+  /** @type {Record<string, string>} */ ({
+    'category.introduction': 'bi-house',
+    'category.general': 'bi-book',
+    'category.client.side': 'bi-window',
+    'category.challenge': 'bi-trophy',
+  })
+);
+const DEFAULT_ICON = 'bi-folder';
 
 /**
  * @param {string} key label key of the category

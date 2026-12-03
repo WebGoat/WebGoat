@@ -131,6 +131,150 @@ class ShellUITest extends PlaywrightTest {
   }
 
   @Nested
+  @DisplayName("Narrow menu")
+  class NarrowMenu {
+
+    private static final String LESSON = "Missing Function Level Access Control";
+
+    private ShellPage openLesson(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.openHash("lesson/MissingFunctionAC.lesson");
+      assertThat(shell.getLessonTitle()).hasText(LESSON);
+      return shell;
+    }
+
+    private static int width(Locator element) {
+      return ((Number) element.evaluate("e => Math.round(e.getBoundingClientRect().width)")).intValue();
+    }
+
+    @Test
+    @DisplayName("the menu button narrows the menu to a rail, shows where you are and remembers it")
+    void collapseAndExpand(Browser browser) {
+      var shell = openLesson(browser);
+      var page = shell.getPage();
+      var toggle = page.locator("#menu-toggle");
+      var location = page.locator("#lesson-location");
+      assertThat(toggle).hasAttribute("aria-expanded", "true");
+      assertThat(location).isHidden();
+      int lessonWidth = width(page.locator(".wg-main"));
+
+      toggle.click();
+
+      assertThat(toggle).hasAttribute("aria-expanded", "false");
+      assertThat(width(page.locator("#sidebar"))).isEqualTo(72);
+      assertThat(width(page.locator(".wg-main"))).isEqualTo(lessonWidth + 208);
+      assertThat(shell.menuCategory("(A1) Broken Access Control").locator(".wg-nav-short")).hasText("A1");
+      assertThat(shell.menuLesson(LESSON)).isHidden();
+      assertThat(location)
+          .hasText(Pattern.compile("^A1\\s*Broken Access Control.*0 of \\d+ lessons solved.*page 1 of 4$"));
+      assertThat(page.locator("#lesson-breadcrumb")).isHidden();
+
+      page.reload();
+      assertThat(shell.getLessonTitle()).hasText(LESSON);
+      assertThat(toggle).hasAttribute("aria-expanded", "false");
+      assertThat(location).isVisible();
+
+      toggle.click();
+      assertThat(toggle).hasAttribute("aria-expanded", "true");
+      assertThat(width(page.locator("#sidebar"))).isEqualTo(280);
+      assertThat(location).isHidden();
+      assertThat(shell.menuLesson(LESSON)).isVisible();
+    }
+
+    @Test
+    @DisplayName("hovering or focusing a category in the rail shows its lessons, which can be opened")
+    void flyout(Browser browser) {
+      var shell = openLesson(browser);
+      var page = shell.getPage();
+      page.locator("#menu-toggle").click();
+
+      shell.menuCategory("(A2) Cryptographic Failures").hover();
+      assertThat(shell.menuLesson("Cryptographic Basics")).isVisible();
+      shell.menuLesson("Cryptographic Basics").click();
+      assertThat(shell.getLessonTitle()).hasText("Cryptographic Basics");
+      assertThat(page.locator("#lesson-location")).containsText("Cryptographic Failures");
+
+      // The lessons cover the page below them, such as the page bar next to General.
+      shell.menuCategory("General").hover();
+      var general = shell.getMenu().locator(".wg-nav-item:has([aria-label^='General']) .wg-nav-lessons");
+      assertThat(general).isVisible();
+      assertThat(
+              general.evaluate(
+                  """
+                  list => {
+                    const r = list.getBoundingClientRect();
+                    const covered = [];
+                    for (let x = r.left + 4; x < r.right - 4; x += 8) {
+                      for (let y = r.top + 4; y < r.bottom - 4; y += 8) {
+                        const hit = document.elementFromPoint(x, y);
+                        if (!list.contains(hit)) covered.push(hit?.outerHTML.slice(0, 60));
+                      }
+                    }
+                    return covered;
+                  }
+                  """))
+          .asList()
+          .isEmpty();
+
+      // A category at the bottom opens its lessons above, inside the window.
+      page.setViewportSize(1280, 620);
+      var last = shell.getMenu().locator(".wg-nav-category").last();
+      last.scrollIntoViewIfNeeded();
+      last.hover();
+      var lessons = shell.getMenu().locator(".wg-nav-item").last().locator(".wg-nav-lessons");
+      assertThat(lessons).isVisible();
+      var bottom = ((Number) lessons.evaluate("e => e.getBoundingClientRect().bottom")).doubleValue();
+      assertThat(bottom).isLessThanOrEqualTo(620);
+      assertThat(lessons.getByRole(AriaRole.LINK).last()).isInViewport();
+
+      page.mouse().move(900, 500);
+      assertThat(shell.menuLesson("SQL Injection (intro)")).isHidden();
+      shell.menuCategory("(A3) Injection").focus();
+      assertThat(shell.menuLesson("SQL Injection (intro)")).isVisible();
+    }
+
+    @Test
+    @DisplayName("the [ key switches the menu, but not while typing")
+    void keyboardShortcut(Browser browser) {
+      var shell = openLesson(browser);
+      var page = shell.getPage();
+      var toggle = page.locator("#menu-toggle");
+
+      page.keyboard().press("[");
+      assertThat(toggle).hasAttribute("aria-expanded", "false");
+
+      var search = page.locator("#search");
+      search.press("[");
+      assertThat(search).hasValue("[");
+      assertThat(toggle).hasAttribute("aria-expanded", "false");
+
+      search.fill("");
+      shell.getLessonTitle().click();
+      page.keyboard().press("[");
+      assertThat(toggle).hasAttribute("aria-expanded", "true");
+    }
+
+    @Test
+    @DisplayName("on a small screen the menu button still opens the full menu as a drawer")
+    void smallScreen(Browser browser) {
+      var shell = openLesson(browser);
+      var page = shell.getPage();
+      var toggle = page.locator("#menu-toggle");
+      toggle.click();
+      assertThat(toggle).hasAttribute("aria-expanded", "false");
+
+      page.setViewportSize(390, 800);
+      assertThat(page.locator("#lesson-location")).isHidden();
+      assertThat(toggle).hasAttribute("aria-expanded", "false");
+
+      toggle.click();
+      assertThat(toggle).hasAttribute("aria-expanded", "true");
+      assertThat(shell.menuLesson(LESSON)).isVisible();
+      assertThat(width(page.locator("#sidebar"))).isEqualTo(280);
+    }
+  }
+
+  @Nested
   @DisplayName("Assignments")
   class Assignments {
 
