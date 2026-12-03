@@ -3,6 +3,10 @@
  * The lesson menu in the sidebar: categories under group headings, each with
  * a progress ring, and the lessons of the open category. The total number of
  * solved lessons is shown next to the logo.
+ *
+ * In the narrow menu (theme.css, `data-wg-menu="collapsed"`) only the rings are
+ * shown, with the OWASP code or an icon in them. Hovering or focusing a
+ * category shows its lessons next to the rail.
  */
 
 import { h, mount } from '../core/dom.js';
@@ -91,10 +95,14 @@ export class MenuView {
    * @param {string | undefined} currentLesson
    */
   #category(category, open, currentLesson) {
-    const { id, title, name, code, solved, lessons } = category;
+    const { id, title, name, code, icon, solved, lessons } = category;
     return h(
       'li',
-      { class: open ? 'wg-nav-item open' : 'wg-nav-item' },
+      {
+        class: open ? 'wg-nav-item open' : 'wg-nav-item',
+        onmouseenter: placeFlyout,
+        onfocusin: placeFlyout,
+      },
       h(
         'button',
         {
@@ -102,19 +110,25 @@ export class MenuView {
           class: 'wg-nav-category',
           id: `${id}-toggle`,
           category: id,
-          title: `${solved} / ${lessons.length}`,
           'aria-label': `${title}, ${solved} / ${lessons.length}`,
           'aria-expanded': String(open),
           'aria-controls': id,
           onclick: () => this.#toggle(id),
         },
-        progressRing(solved, lessons.length),
+        progressRing(solved, lessons.length, code, icon),
         h('span', { class: 'wg-nav-name' }, name),
         code && h('span', { class: 'wg-nav-code' }, code)
       ),
       h(
         'ul',
         { class: 'wg-nav-lessons', id, hidden: !open },
+        h(
+          'li',
+          { class: 'wg-nav-flyout-head', 'aria-hidden': 'true' },
+          code && h('span', { class: 'wg-nav-code' }, code),
+          h('span', { class: 'wg-nav-name' }, name),
+          h('span', { class: 'wg-nav-count' }, `${solved} / ${lessons.length}`)
+        ),
         lessons.map((lesson) => this.#lesson(lesson, lesson.route.lessonName === currentLesson))
       )
     );
@@ -148,15 +162,41 @@ export class MenuView {
 /**
  * @param {number} solved
  * @param {number} total
+ * @param {string} code OWASP code, shown in the narrow menu
+ * @param {string} icon shown in the narrow menu when there is no code
  */
-function progressRing(solved, total) {
+function progressRing(solved, total, code, icon) {
   const complete = total > 0 && solved === total;
   const percentage = total > 0 ? Math.round((solved / total) * 100) : 0;
   return h(
     'span',
-    { class: 'wg-nav-ring', style: `--wg-progress: ${percentage}%`, 'aria-hidden': 'true' },
-    complete && h('i', { class: 'bi bi-check' })
+    { class: complete ? 'wg-nav-ring complete' : 'wg-nav-ring', style: `--wg-progress: ${percentage}%`, 'aria-hidden': 'true' },
+    complete && h('i', { class: 'bi bi-check wg-nav-check' }),
+    code ? h('span', { class: 'wg-nav-short' }, code) : h('i', { class: `bi ${icon} wg-nav-short` })
   );
+}
+
+/** Space between a flyout and the bottom of the window. */
+const FLYOUT_MARGIN = 12;
+
+/**
+ * The lessons of a category in the narrow menu are fixed next to the rail, so the
+ * scrolling menu does not cut them off. They start at the height of the category,
+ * or higher when they would not fit below it.
+ *
+ * @param {Event} event
+ */
+function placeFlyout(event) {
+  const item = /** @type {HTMLElement} */ (event.currentTarget);
+  const list = item.querySelector('.wg-nav-lessons');
+  const place = () => {
+    const height = list instanceof HTMLElement ? list.offsetHeight : 0;
+    const top = Math.min(item.getBoundingClientRect().top, window.innerHeight - height - FLYOUT_MARGIN);
+    item.style.setProperty('--wg-flyout-top', `${Math.max(FLYOUT_MARGIN, Math.round(top))}px`);
+  };
+  place();
+  // The list shows once the hover or focus style applies; measure it again then.
+  requestAnimationFrame(place);
 }
 
 /** Solved lessons out of all lessons, next to the logo. */

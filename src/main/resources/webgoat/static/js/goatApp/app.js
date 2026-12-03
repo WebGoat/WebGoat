@@ -17,6 +17,7 @@ import { AdminView } from './views/admin.js';
 import { HintsView } from './views/hints.js';
 import { LayoutView } from './views/layout.js';
 import { LessonView } from './views/lesson.js';
+import { LocationView } from './views/location.js';
 import { MailboxView } from './views/mailbox.js';
 import { MenuView, OverallProgressView } from './views/menu.js';
 import { ErrorNotificationView } from './views/notifications.js';
@@ -63,6 +64,7 @@ export async function startApp() {
   });
   new MenuView({ store, root: byId('menu-container') });
   new OverallProgressView({ store, root: byId('overall-progress') });
+  new LocationView({ store, root: byId('lesson-location') });
   new TitleView({ store, root: byId('lesson-title-wrapper'), breadcrumb: byId('lesson-breadcrumb') });
   new ThemeToggle({ store, button: byId('theme-toggle') });
   new LayoutView({

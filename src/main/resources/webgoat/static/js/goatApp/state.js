@@ -6,6 +6,7 @@
 
 import { Store } from './core/store.js';
 import { Route } from './router.js';
+import { initialMenuCollapsed } from './menuMode.js';
 import { initialTheme } from './theme.js';
 
 /** @typedef {import('./domain/lesson.js').Lesson} Lesson */
@@ -32,6 +33,7 @@ import { initialTheme } from './theme.js';
  * @property {HintPanel} hintPanel
  * @property {import('./theme.js').ThemeValue} theme
  * @property {boolean} menuOpen the sidebar on small screens
+ * @property {boolean} menuCollapsed the sidebar is a narrow rail on large screens
  */
 
 /** @type {HintPanel} */
@@ -51,6 +53,7 @@ export function createAppStore() {
       hintPanel: HIDDEN_HINTS,
       theme: initialTheme(),
       menuOpen: false,
+      menuCollapsed: initialMenuCollapsed(),
     })
   );
 }
