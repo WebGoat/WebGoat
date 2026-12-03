@@ -15,9 +15,15 @@ import org.hamcrest.CoreMatchers;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.owasp.webgoat.ServerUrlConfig;
 import org.springframework.http.HttpStatus;
 
+/**
+ * REST tests share the user webgoat and change lesson state that some lessons keep for all users,
+ * such as comments. They run alone while the browser tests run in parallel (see pom.xml).
+ */
+@Isolated
 public abstract class IntegrationTest {
 
   protected final ServerUrlConfig webGoatUrlConfig = ServerUrlConfig.webGoat();
