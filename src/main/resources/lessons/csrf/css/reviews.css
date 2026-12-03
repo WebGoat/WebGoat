@@ -33,7 +33,7 @@
     border-top: 1px solid var(--bs-border-color);
     padding: 15px;
 }
-.post .post-footer .input-group-addon a {
+.post .post-footer .input-group-text a {
     color: var(--bs-body-color);
 }
 .post .post-footer .comments-list {

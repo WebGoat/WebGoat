@@ -29,7 +29,7 @@ $(document).ready(initialise);
 			<pre id="basicauthtoken" class="lesson-panel-output lesson-panel-wrap">Loading header...</pre>
 		</div>
 		<div class="attack-container">
-			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/encoding/basic-auth}">
 				<label for="crypto-basic-user">Username</label>
 				<input class="form-control" id="crypto-basic-user" name="answer_user" type="text" autocomplete="off"/>
@@ -50,7 +50,7 @@ $(document).ready(initialise);
 			<pre id="xortoken" class="lesson-panel-output lesson-panel-wrap">{xor}Oz4rPj0+LDovPiwsKDAtOw==</pre>
 		</div>
 		<div class="attack-container">
-			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/encoding/xor}">
 				<label for="crypto-xor-password">Decoded password</label>
 				<input class="form-control" id="crypto-xor-password" name="answer_pwd1" type="text" autocomplete="off"/>
@@ -80,7 +80,7 @@ $(document).ready(initialise);
 			</div>
 		</div>
 		<div class="attack-container">
-			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/hashing}">
 				<label for="crypto-hash-1">Password for hash 1</label>
 				<input class="form-control" id="crypto-hash-1" name="answer_pwd1" type="text" autocomplete="off"/>
@@ -107,7 +107,7 @@ $(document).ready(initialise);
 			<pre id="privatekey" class="lesson-panel-output lesson-panel-wrap">Loading private key...</pre>
 		</div>
 		<div class="attack-container">
-			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/signing/verify}">
 				<label for="crypto-modulus">Modulus of the public key, as a hex string</label>
 				<input class="form-control" id="crypto-modulus" name="modulus" type="text" autocomplete="off"/>
@@ -134,7 +134,7 @@ $(document).ready(initialise);
 			<pre class="lesson-panel-output lesson-panel-wrap">U2FsdGVkX199jgh5oANElFdtCxIEvdEvciLi+v+5loE+VCuy6Ii0b+5byb5DXp32RPmT02Ek1pf55ctQN+DHbwCPiVRfFQamDmbHBUpD7as=</pre>
 		</div>
 		<div class="attack-container">
-			<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/secure/defaults}">
 				<label for="crypto-secret-text">Decrypted message</label>
 				<input class="form-control" id="crypto-secret-text" name="secretText" type="text" autocomplete="off"/>

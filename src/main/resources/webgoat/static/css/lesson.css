@@ -221,12 +221,12 @@
  * Space around loose fields and buttons, also when they wrap. :where() keeps this
  * weak, so the margins in a lesson's own CSS win. Grouped controls stay together.
  */
-.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-btn > *, .input-group-addon > *, .btn-group > *, .ace_editor *)) {
+.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-text > *, .btn-group > *, .ace_editor *)) {
   max-width: 100%;
   margin-block: 4px;
 }
 
-.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-btn > *, .input-group-addon > *, .btn-group > *, .ace_editor *, .w-100, .btn-block)):where(:has(+ :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, button, a.btn), + .dropdown-menu + button)) {
+.attack-container :where(input:not([type='checkbox'], [type='radio'], [type='hidden'], .form-control), select:not(.form-control), button, a.btn):where(:not(.input-group > *, .input-group-text > *, .btn-group > *, .ace_editor *, .w-100)):where(:has(+ :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, button, a.btn), + .dropdown-menu + button)) {
   max-width: calc(100% - 8px);
   margin-right: 8px;
 }
@@ -324,6 +324,7 @@ div.lesson-image img {
 .webwolf-enabled,
 .solution {
   position: absolute;
+  z-index: 1;
   top: 10px;
   right: 25px;
   width: 42px;
@@ -731,3 +732,81 @@ b.conum * {
 .lesson-log .attack-output:not([style*='display: none']) {
   display: inline !important;
 }
+
+/* ------------------------------------------------------- contract with the lessons */
+
+/* Lessons hide elements with the Bootstrap 3 class `hidden`. The shell removes it from
+   `.assignment-success i` when an assignment is solved. */
+.hidden {
+  display: none !important;
+}
+
+.assignment-success i {
+  font-size: 1.5em;
+  color: var(--wg-ok);
+}
+
+/* -------------------------------------------------- Bootstrap 5 classes in lessons */
+
+/* A button next to a field stands on its own. Icons stay attached to the field. */
+.lesson-content .input-group > :not(:first-child).btn {
+  margin-left: 8px !important;
+  border-radius: var(--bs-btn-border-radius) !important;
+}
+
+.lesson-content .input-group > .form-control:has(+ .btn) {
+  border-top-right-radius: var(--bs-border-radius) !important;
+  border-bottom-right-radius: var(--bs-border-radius) !important;
+}
+
+/* An icon box with a button in it is no box: the button stands on its own. */
+.lesson-content .input-group > .input-group-text:has(> .btn) {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Cards in lessons, as the Bootstrap 3 panels looked. */
+.lesson-content .card {
+  --bs-card-bg: var(--wg-surface);
+  --bs-card-cap-bg: var(--wg-inset);
+}
+
+/* A card header in the WebGoat accent colour. */
+.lesson-card-accent {
+  background: var(--wg-accent);
+  color: #fff;
+}
+
+/* An example menu bar inside a lesson. */
+.lesson-navbar {
+  margin-bottom: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+  background: var(--wg-surface);
+}
+
+.lesson-content .dropdown-menu {
+  --bs-dropdown-bg: var(--wg-surface);
+  --bs-dropdown-border-color: var(--bs-border-color);
+  --bs-dropdown-border-radius: 8px;
+  --bs-dropdown-link-color: var(--bs-body-color);
+  --bs-dropdown-link-hover-color: #fff;
+  --bs-dropdown-link-hover-bg: var(--wg-accent);
+  --bs-dropdown-link-active-color: #fff;
+  --bs-dropdown-link-active-bg: var(--wg-accent);
+  padding: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+}
+
+.lesson-content .dropdown-item {
+  border-radius: 6px;
+}
+
+/* Bootstrap colour classes, readable in both themes. */
+.lesson-content .text-success { color: var(--wg-ok) !important; }
+.lesson-content .text-danger { color: var(--wg-bad) !important; }
+.lesson-content .text-warning { color: var(--wg-warn-text) !important; }
+.lesson-content .bg-light { background: var(--wg-chip) !important; }
+.lesson-content pre.bg-light { background: var(--wg-code-bg) !important; }

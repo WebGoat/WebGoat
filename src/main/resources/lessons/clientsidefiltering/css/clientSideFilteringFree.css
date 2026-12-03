@@ -17,14 +17,14 @@ div.section > div > input {margin:0px;padding-left:5px;font-size:10px;padding-ri
 @media (max-width: 426px) {
     .container {margin-top:0px !important;}
     .container > .row{padding:0px !important;}
-    .container > .row > .col-xs-12.col-sm-5{
+    .container > .row > .col-12.col-sm-5{
         padding-right:0px ;
     }
-    .container > .row > .col-xs-12.col-sm-9 > div > p{
+    .container > .row > .col-12.col-sm-9 > div > p{
         padding-left:0px !important;
         padding-right:0px !important;
     }
-    .container > .row > .col-xs-12.col-sm-9 > div > ul{
+    .container > .row > .col-12.col-sm-9 > div > ul{
         padding-left:10px !important;
 
     }

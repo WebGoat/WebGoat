@@ -21,7 +21,7 @@ a.list-group-item.active small {
     box-shadow: 0 0 0 1px var(--bs-border-color);
 }
 
-.card-block {
+.card-body {
     font-size: 1em;
     position: relative;
     margin: 0;
@@ -61,7 +61,7 @@ a.list-group-item.active small {
     background: var(--wg-surface);
 }
 
-.card-inverse .btn {
+.card .btn {
     border: 1px solid var(--bs-border-color);
 }
 

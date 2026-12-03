@@ -13,9 +13,9 @@ function loginVotes(user) {
 }
 
 var html = '<a href="#" class="list-group-item ACTIVE">' +
-    '<div class="media col-md-3">' +
+    '<div class="d-flex gap-3 align-items-start col-md-3">' +
     '<figure> ' +
-    '<img class="media-object img-rounded" src="images/IMAGE_SMALL" alt="placehold.it/350x250"/>' +
+    '<img class="rounded" src="images/IMAGE_SMALL" alt="placehold.it/350x250"/>' +
     '</figure>' +
     '</div> ' +
     '<div class="col-md-6">' +
@@ -26,12 +26,12 @@ var html = '<a href="#" class="list-group-item ACTIVE">' +
     '<h2 HIDDEN_VIEW_VOTES>NO_VOTES' +
     '<small HIDDEN_VIEW_VOTES> votes</small>' +
     '</h2>' +
-    '<button type="button" id="TITLE" class="btn BUTTON btn-lg btn-block" onclick="vote(this.id)">Vote Now!</button>' +
+    '<button type="button" id="TITLE" class="btn BUTTON btn-lg w-100" onclick="vote(this.id)">Vote Now!</button>' +
     '<div style="visibility:HIDDEN_VIEW_RATING;" class="stars"> ' +
-    '<span class="glyphicon glyphicon-star"></span>' +
-    '<span class="glyphicon glyphicon-star"></span>' +
-    '<span class="glyphicon glyphicon-star"></span>' +
-    '<span class="glyphicon glyphicon-star-empty"></span>' +
+    '<span class="bi bi-star-fill"></span>' +
+    '<span class="bi bi-star-fill"></span>' +
+    '<span class="bi bi-star-fill"></span>' +
+    '<span class="bi bi-star"></span>' +
     '</div>' +
     '<p HIDDEN_VIEW_RATING>Average AVERAGE<small> /</small>4</p>' +
     '</div>' +
@@ -45,7 +45,7 @@ function getVotings() {
             var voteTemplate = html.replace('IMAGE_SMALL', result[i].imageSmall);
             if (i === 0) {
                 voteTemplate = voteTemplate.replace('ACTIVE', 'active');
-                voteTemplate = voteTemplate.replace('BUTTON', 'btn-default');
+                voteTemplate = voteTemplate.replace('BUTTON', 'btn-outline-secondary');
             } else {
                 voteTemplate = voteTemplate.replace('ACTIVE', '');
                 voteTemplate = voteTemplate.replace('BUTTON', 'btn-primary');
