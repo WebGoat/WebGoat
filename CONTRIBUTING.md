@@ -158,6 +158,10 @@ By default, the tests use ports 8080 and 9090. **Stop your own WebGoat first, or
 
 Add `-Dplaywright.headed=true -Dplaywright.slowmo=500` to see what a test does.
 
+The browser test classes run in parallel, 4 at a time, against one WebGoat. Each thread logs in with its own users (`sylvester`, `sylvester2`, ...), so classes do not reset each other's lessons. The REST tests and the timing attack test run alone, because they use shared lesson state or measure response times. Use `-Dit.threads=2` to run fewer classes at a time, or `-Dit.parallel=false` to run them one by one, for example while you debug a test. The demo always runs one test at a time.
+
+The server log of the test run is `target/webgoat-it-<date>-<time>.log`.
+
 > **Warning:** select browser and integration tests with `-Dit.test`, not with `-Dtest`. With `-Dtest` they run as unit tests. Maven does not start a test server for those, so they use the WebGoat that runs on port 8080. In the examples, `-Dtest=NoUnitTests` matches nothing, which skips the unit tests.
 
 The security key test of the WebAuthn lesson only runs in Chromium, because Playwright does not have a virtual security key for other browsers.
