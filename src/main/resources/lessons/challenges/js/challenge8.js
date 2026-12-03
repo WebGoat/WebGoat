@@ -27,7 +27,7 @@ function average() {
             for (var i = 1; i <= 5; i++) {
                 var number = average["average"];
                 $("#star" + i).removeClass('btn-warning');
-                $("#star" + i).removeClass('btn-default');
+                $("#star" + i).removeClass('btn-outline-secondary');
                 $("#star" + i).removeClass('btn-grey');
 
                 if (i <= number) {

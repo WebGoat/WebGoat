@@ -48,7 +48,7 @@ class Challenge2Test extends LessonTest {
         .andExpect(content().string(containsString("/northstar/feeds")))
         .andExpect(content().string(containsString("/northstar/import")))
         .andExpect(content().string(containsString("/northstar/recovery")))
-        .andExpect(content().string(containsString("fa-flag-checkered")))
+        .andExpect(content().string(containsString("bi-flag-fill")))
         .andExpect(content().string(containsString("Submit result")));
   }
 

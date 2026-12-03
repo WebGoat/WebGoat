@@ -14,8 +14,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/theme.css}"/>
-    <link rel="stylesheet" th:href="@{/css/lesson.css}"/>
-    <link rel="stylesheet" th:href="@{/css/bs3-compat.css}"/>
+    <link rel="stylesheet" th:href="@{/css/lesson.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <link rel="stylesheet" th:href="@{/css/coderay.css}"/>
 
     <!--
