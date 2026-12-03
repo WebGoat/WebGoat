@@ -43,5 +43,6 @@ jobs:
                 uses: ./.github/actions/java-setup
                 with:
                     cache: 'maven'
+            # Browser test classes run in parallel only on Linux: on the other runners four browsers at once are too slow.
             -   name: Build with Maven
-                run: mvn --no-transfer-progress verify
+                run: mvn --no-transfer-progress verify -Dit.parallel=${{ runner.os == 'Linux' }}
