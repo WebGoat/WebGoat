@@ -4,7 +4,7 @@
  */
 package org.owasp.webgoat.lessons.challenges.challenge7;
 
-import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
+import static org.owasp.webgoat.container.assignments.AttackResultBuilder.informationMessage;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -37,7 +37,7 @@ public class Assignment7 implements AssignmentEndpoint {
 
   private static final String TEMPLATE =
       "Hi, you requested a password reset link, please use this <a target='_blank'"
-          + " href='%s:8080/WebGoat/challenge/7/reset-password/%s'>link</a> to reset your"
+          + " href='%s/WebGoat/challenge/7/reset-password/%s'>link</a> to reset your"
           + " password.\n"
           + " \n\n"
           + "If you did not request this password change you can ignore this message.\n"
@@ -85,7 +85,7 @@ public class Assignment7 implements AssignmentEndpoint {
                 .contents(
                     String.format(
                         TEMPLATE,
-                        uri.getScheme() + "://" + uri.getHost(),
+                        uri.getScheme() + "://" + uri.getAuthority(),
                         new PasswordResetLink().createPasswordReset(username, "webgoat")))
                 .sender("password-reset@webgoat-cloud.net")
                 .recipient(username)
@@ -94,7 +94,7 @@ public class Assignment7 implements AssignmentEndpoint {
         restTemplate.postForEntity(mailURL, mail, Object.class);
       }
     }
-    return success(this).feedback("email.send").feedbackArgs(email).build();
+    return informationMessage(this).feedback("email.send").feedbackArgs(email).build();
   }
 
   @GetMapping(value = "/challenge/7/.git", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)

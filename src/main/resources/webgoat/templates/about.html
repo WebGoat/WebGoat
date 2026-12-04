@@ -4,10 +4,10 @@
 <body>
 <div th:fragment="about" class="modal-content">
     <div class="modal-header">
-        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-        <h3 class="modal-title" id="myModalLabel">About WebGoat - Provided by the OWASP Foundation</h3>
+        <h3 class="modal-title fs-5" id="myModalLabel">About WebGoat - Provided by the OWASP Foundation</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
     </div>
-    <div class="modal-body modal-scroll">
+    <div class="modal-body">
         <p>Thanks for hacking The Goat!</p>
 
         <p>WebGoat is a demonstration of common web application flaws. The
@@ -93,7 +93,7 @@
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
     </div>
 </div>
 </body>

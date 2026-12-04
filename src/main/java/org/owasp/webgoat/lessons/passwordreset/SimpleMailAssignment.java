@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AttackResult;
+import org.owasp.webgoat.container.assignments.TrackedMapping;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,6 +35,7 @@ public class SimpleMailAssignment implements AssignmentEndpoint {
     this.mailURL = mailURL;
   }
 
+  @TrackedMapping
   @PostMapping(
       path = "/PasswordReset/simple-mail",
       consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)

@@ -4,24 +4,22 @@
  */
 package org.owasp.webgoat.container;
 
-import lombok.AllArgsConstructor;
-import org.owasp.webgoat.container.session.Course;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 @Controller
-@AllArgsConstructor
 public class HammerHead {
 
-  private final Course course;
-
-  /** Entry point for WebGoat, redirects to the first lesson found within the course. */
+  /**
+   * Entry point for WebGoat. The redirect has no fragment, so the browser keeps the page that was
+   * requested before the login. Without one, the shell opens the first lesson.
+   */
   @RequestMapping(
       path = "/attack",
       method = {RequestMethod.GET, RequestMethod.POST})
   public ModelAndView attack() {
-    return new ModelAndView("redirect:" + "start.mvc" + course.getFirstLesson().getLink());
+    return new ModelAndView("redirect:start.mvc");
   }
 }

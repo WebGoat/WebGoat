@@ -18,6 +18,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AssignmentHints;
 import org.owasp.webgoat.container.assignments.AttackResult;
+import org.owasp.webgoat.container.assignments.TrackedMapping;
 import org.owasp.webgoat.container.session.LessonSession;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,6 +67,7 @@ public class CSRFFeedback implements AssignmentEndpoint {
     return failed(this).build();
   }
 
+  @TrackedMapping
   @PostMapping(path = "/csrf/feedback", produces = "application/json")
   @ResponseBody
   public AttackResult flag(@RequestParam("confirmFlagVal") String flag) {

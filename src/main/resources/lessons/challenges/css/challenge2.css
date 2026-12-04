@@ -4,7 +4,7 @@
 }
 
 .partner-feed-kicker {
-  color: #526579;
+  color: var(--bs-secondary-color);
   font-size: 0.85rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -18,16 +18,16 @@
 }
 
 .partner-feed-card {
-  border: 1px solid #d5dde5;
+  border: 1px solid var(--bs-border-color);
   border-radius: 8px;
-  background: #fff;
+  background: var(--wg-inset);
   padding: 1.25rem;
 }
 
 .partner-feed-card code {
   display: block;
-  background: #f4f7fa;
-  border: 1px solid #dce5ed;
+  background: var(--wg-chip);
+  border: 1px solid var(--bs-border-color);
   border-radius: 4px;
   overflow-wrap: anywhere;
   margin-bottom: 1rem;
@@ -41,7 +41,7 @@
 }
 
 .partner-feed-preview {
-  background: #f4f7fa;
+  background: var(--wg-chip);
   border-radius: 6px;
   margin-top: 1rem;
   padding: 0.75rem 1rem;

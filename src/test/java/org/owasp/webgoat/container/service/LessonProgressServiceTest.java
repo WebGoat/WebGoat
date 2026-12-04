@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import org.assertj.core.util.Maps;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -42,7 +43,7 @@ class LessonProgressServiceTest {
 
   @BeforeEach
   void setup() {
-    Assignment assignment = new Assignment("test", "test", List.of());
+    Assignment assignment = new Assignment("test", "/WebGoat/lesson/saved-earlier", List.of());
     AssignmentProgress assignmentProgress = new AssignmentProgress(assignment);
     when(userProgressRepository.findByUser(any())).thenReturn(userProgress);
     when(userProgress.getLessonProgress(any(Lesson.class))).thenReturn(lessonTracker);
@@ -61,6 +62,22 @@ class LessonProgressServiceTest {
                 .accept(MediaType.APPLICATION_JSON_VALUE))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].assignment.name", is("test")))
+        .andExpect(jsonPath("$[0].solved", is(true)));
+  }
+
+  @Test
+  @DisplayName("the overview has the current path of an assignment, not the one saved with older progress")
+  void currentPath() throws Exception {
+    when(lesson.getAssignments())
+        .thenReturn(List.of(new Assignment("test", "/WebGoat/lesson/current", List.of())));
+
+    this.mockMvc
+        .perform(
+            MockMvcRequestBuilders.get("/service/lessonoverview.mvc/test.lesson")
+                .accept(MediaType.APPLICATION_JSON_VALUE))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].assignment.name", is("test")))
+        .andExpect(jsonPath("$[0].assignment.path", is("/WebGoat/lesson/current")))
         .andExpect(jsonPath("$[0].solved", is(true)));
   }
 }

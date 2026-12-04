@@ -3,3 +3,8 @@
     padding: 7px;
     margin-top: 7px;
 }
+
+/* Bootstrap 5 input groups are flex rows, which ignore the line breaks between options. */
+.bypass-input-container .input-group {
+    display: block;
+}

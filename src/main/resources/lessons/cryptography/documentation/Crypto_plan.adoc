@@ -1,4 +1,4 @@
-= Cryptography Basics
+= Cryptographic Basics
 
 == Concept
 
@@ -26,7 +26,7 @@ The goal is to get familiar with the following forms of techniques:
 
 * link:start.mvc#lesson/Cryptography.lesson/7[Security defaults]
 
-* link:start.mvc#lesson/Cryptography.lesson/8[Post quantum crypto]
+* link:start.mvc#lesson/Cryptography.lesson/8[Post-quantum cryptography]
 
 === Assignments
 

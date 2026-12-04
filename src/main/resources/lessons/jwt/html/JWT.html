@@ -18,7 +18,7 @@
     <div class="attack-container">
         <img th:src="@{/images/wolf-enabled.png}" class="webwolf-enabled"/>
         <form id="decode" class="attack-form" method="POST" name="form" th:action="@{/JWT/decode}">
-            <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+            <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
             <br>
             <div class="row">
                 <div class="col-lg-10">
@@ -44,12 +44,12 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_signing.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
-    <script th:src="@{/lesson_js/jwt-voting.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/jwt-voting.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <div class="attack-container">
         <div class="attack-feedback"></div>
         <div class="attack-output"></div>
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST"
               successCallback="jwtSigningCallback"
@@ -58,33 +58,33 @@
 
                 <div class="row">
 
-                    <div class="well">
-                        <div class="pull-right">
+                    <div class="lesson-panel">
+                        <div class="float-end">
                             <div class="dropdown">
-                                <button type="button" data-toggle="dropdown" class="btn btn-default dropdown-toggle"
-                                        title="Change user">
-                                    <i class="fa fa-user"></i> <span class="caret"></span>
+                                <button type="button" data-bs-toggle="dropdown" class="btn btn-outline-secondary dropdown-toggle"
+                                        title="Change user" aria-label="Change user">
+                                    <i class="bi bi-person" aria-hidden="true"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-left">
-                                    <li role="presentation"><a data-toggle="dropdown" role="menuitem" tabindex="-1"
+                                <ul class="dropdown-menu dropdown-menu-start">
+                                    <li role="presentation"><a class="dropdown-item" role="menuitem" tabindex="-1"
                                                                onclick="javascript:loginVotes('Guest')"
                                                                th:text="Guest">current</a></li>
-                                    <li role="presentation"><a role="menuitem" tabindex="-1"
+                                    <li role="presentation"><a class="dropdown-item" role="menuitem" tabindex="-1"
                                                                onclick="javascript:loginVotes('Tom')"
                                                                th:text="Tom">current</a></li>
-                                    <li role="presentation"><a role="menuitem" tabindex="-1"
+                                    <li role="presentation"><a class="dropdown-item" role="menuitem" tabindex="-1"
                                                                onclick="javascript:loginVotes('Jerry')"
                                                                th:text="Jerry">current</a></li>
-                                    <li role="presentation"><a role="menuitem" tabindex="-1"
+                                    <li role="presentation"><a class="dropdown-item" role="menuitem" tabindex="-1"
                                                                onclick="javascript:loginVotes('Sylvester')"
                                                                th:text="Sylvester">current</a></li>
                                 </ul>
-                                <button type="button" class="btn btn-default fa fa-refresh" title="Refresh votes"
-                                        onclick="javascript:getVotings()"/>
-                                <button type="submit" class="btn btn-default fa fa-trash-o" title="Reset votes"/>
+                                <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" title="Refresh votes" aria-label="Refresh votes"
+                                        onclick="javascript:getVotings()"></button>
+                                <button type="submit" class="btn btn-outline-secondary bi bi-trash" title="Reset votes" aria-label="Reset votes"></button>
                             </div>
                             <div>
-                                <p class="text-right">Welcome back, <b><span id="name"></span></b></p>
+                                <p class="text-end">Welcome back, <b><span id="name"></span></b></p>
                             </div>
                         </div>
 
@@ -113,22 +113,19 @@
 
 <div class="lesson-page-wrapper">
     <span id="quiz_id" data-quiz_id="jwt"></span>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css}"/>
-    <script th:src="@{/js/quiz.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <link rel="import" type="application/json" th:href="@{/lesson_js/questions_jwt.json}"/>
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_libraries_assignment.adoc}"></div>
     <div class="attack-container">
-        <div class="attack-feedback"></div>
-        <div class="attack-output"></div>
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <div class="container-fluid">
             <form id="quiz-form" class="attack-form" accept-charset="UNKNOWN"
                   method="POST" name="form"
                   th:action="@{/JWT/quiz}"
                   role="form">
                 <div id="q_container"></div>
-                <br/>
-                <input name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
             </form>
         </div>
         <div class="attack-feedback"></div>
@@ -154,11 +151,11 @@
     <pre id="secrettoken"></pre>
 
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" method="POST" name="form" th:action="@{/JWT/secret}">
-            <div class="form-group">
+            <div class="mb-3">
                 <div class="input-group">
-                    <div class="input-group-addon"><i class="fa fa-flag-checkered" aria-hidden="true"
+                    <div class="input-group-text"><i class="bi bi-flag-fill" aria-hidden="true"
                                                       style="font-size:20px"></i></div>
                     <input type="text" class="form-control" id="flag" name="token"
                            placeholder="XXX.YYY.ZZZ"/>
@@ -183,19 +180,18 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_refresh_assignment.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
-    <script th:src="@{/lesson_js/bootstrap.min.js}" language="JavaScript"></script>
-    <script th:src="@{/lesson_js/jwt-buy.js}" language="JavaScript"></script>
-    <script th:src="@{/lesson_js/jwt-refresh.js}" language="JavaScript"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/jwt-buy.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+    <script th:src="@{/lesson_js/jwt-refresh.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST"
               additionalHeaders="addBearerToken"
               th:action="@{/JWT/refresh/checkout}">
             <div class="container-fluid">
                 <div class="row">
-                    <div class="col-sm-12 col-md-10 col-md-offset-1">
+                    <div class="col-sm-12 col-md-10">
                         <table class="table table-hover">
                             <thead>
                             <tr>
@@ -209,13 +205,13 @@
                             <tbody>
                             <tr>
                                 <td class="col-sm-8 col-md-6">
-                                    <div class="media">
-                                        <img class="media-object" th:src="@{/images/product-icon.png}"
+                                    <div class="d-flex gap-3 align-items-start">
+                                        <img class="" th:src="@{/images/product-icon.png}"
                                              style="width: 72px; height: 72px;"></img>
-                                        <div class="media-body">
-                                            <h4 class="media-heading"><a href="#">Learn to defend your application with
+                                        <div class="flex-grow-1">
+                                            <h4 class="mt-0 mb-1"><a href="#">Learn to defend your application with
                                                 WebGoat</a></h4>
-                                            <h5 class="media-heading"> by <a href="#">WebGoat Publishing</a></h5>
+                                            <h5 class="mt-0 mb-1"> by <a href="#">WebGoat Publishing</a></h5>
                                             <span>Status: </span><span
                                                 class="text-success"><strong>In Stock</strong></span>
                                         </div>
@@ -230,20 +226,20 @@
                                 <td class="col-sm-1 col-md-1 text-center"><strong>$<span
                                         id="totalPrice1">14.61</span></strong></td>
                                 <td class="col-sm-1 col-md-1">
-                                    <button type="button" class="btn btn-danger">
-                                        <span class="glyphicon glyphicon-remove"></span> Remove
+                                    <button type="button" class="btn btn-danger btn-sm" title="Remove" aria-label="Remove">
+                                        <span class="bi bi-x-lg" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="col-md-6">
-                                    <div class="media">
-                                        <img class="media-object"
+                                    <div class="d-flex gap-3 align-items-start">
+                                        <img class=""
                                              th:src="@{/images/product-icon.png}"
                                              style="width: 72px; height: 72px;"></img>
-                                        <div class="media-body">
-                                            <h4 class="media-heading"><a href="#">Pentesting for professionals</a></h4>
-                                            <h5 class="media-heading"> by <a href="#">WebWolf Publishing</a></h5>
+                                        <div class="flex-grow-1">
+                                            <h4 class="mt-0 mb-1"><a href="#">Pentesting for professionals</a></h4>
+                                            <h5 class="mt-0 mb-1"> by <a href="#">WebWolf Publishing</a></h5>
                                             <span>Status: </span><span class="text-warning"><strong>Leaves warehouse in 2 - 3 weeks</strong></span>
                                         </div>
                                     </div>
@@ -257,8 +253,8 @@
                                 <td class="col-sm-1 col-md-1 text-center"><strong>$<span
                                         id="totalPrice2">9.98</span></strong></td>
                                 <td class="col-md-1">
-                                    <button type="button" class="btn btn-danger">
-                                        <span class="glyphicon glyphicon-remove"></span> Remove
+                                    <button type="button" class="btn btn-danger btn-sm" title="Remove" aria-label="Remove">
+                                        <span class="bi bi-x-lg" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
@@ -270,7 +266,7 @@
                                 <td>  </td>
                                 <td><h5>Subtotal<br></br>Estimated shipping</h5>
                                     <h3>Total</h3></td>
-                                <td class="text-right"><h5><strong>$<span
+                                <td class="text-end"><h5><strong>$<span
                                         id="subtotalJwt">24.59</span><br></br>$6.94</strong></h5>
                                     <h3>$<span id="totalJwt">31.53</span></h3></td>
                             </tr>
@@ -279,13 +275,13 @@
                                 <td>  </td>
                                 <td>  </td>
                                 <td>
-                                    <button type="button" class="btn btn-default">
-                                        <span class="glyphicon glyphicon-shopping-cart"></span> Continue Shopping
+                                    <button type="button" class="btn btn-secondary text-nowrap">
+                                        <span class="bi bi-cart-fill" aria-hidden="true"></span> Continue Shopping
                                     </button>
                                 </td>
                                 <td>
-                                    <button type="submit" class="btn btn-success">
-                                        Checkout <span class="glyphicon glyphicon-play"></span>
+                                    <button type="submit" class="btn btn-success text-nowrap">
+                                        Checkout <span class="bi bi-play-fill" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
@@ -313,20 +309,20 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_claim_misuse_jku_assignment.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
-    <script th:src="@{/lesson_js/jwt-jku.js}"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/jwt-jku.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST"
               th:action="@{/JWT/jku/delete?token=eyJ0eXAiOiJKV1QiLCJqa3UiOiJodHRwOi8vMTI3LjAuMC4xOjgwODAvV2ViR29hdC9pbWFnZXMvandrcy5qc29uIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJXZWJHb2F0IFRva2VuIEJ1aWxkZXIiLCJpYXQiOjE3NzczODQ4NjEsImV4cCI6MjIxOTIzNDQ2MSwiYXVkIjoid2ViZ29hdC5vcmciLCJzdWIiOiJqZXJyeUB3ZWJnb2F0LmNvbSIsInVzZXJuYW1lIjoiSmVycnkiLCJFbWFpbCI6ImplcnJ5QHdlYmdvYXQuY29tIiwiUm9sZSI6WyJDYXQiXX0.P6x2mSeN58GVRs6zz3OESnIwqdA9WND1pnBtix8c760j3_V4TPuQylfKA7TIQ7CN8dtTF0hY_5T-toa8VagkHvy27fYBDNK_XTwRjjoQu1U279e7ILuPvj53lkTOL5vtTYl5FGo4yRGXObPHdOka3tFXTO3296XAqUXiNSmLHCKO_rZiNX8zJJssVyUkGXA7cgGKZn_a77kndxsUukGGaZggqm2kBZng2SQbz3-6Lkrav6QU2GTwKXjuRLt852KuCSqpQYSyPoBWn3IuvgolrtUbb_BCsWX5tSKdXPp3Ffe592wDf_j92THukeKhC88Mu4_0KdwkMMovzCeH7YGXOw}">
             <div class="container-fluid">
                 <div id="toast"></div>
                 <div class="col-sm-6 col-md-4 col-lg-3 mt-4">
-                    <div class="card card-inverse card-info">
+                    <div class="card">
                         <img th:src="@{/images/jerry.png}" class="card-img-top"></img>
-                        <div class="card-block">
+                        <div class="card-body">
                             <figure class="profile profile-inline">
                                 <img th:src="@{/images/jerry.png}" class="profile-avatar" alt=""></img>
                             </figure>
@@ -342,9 +338,9 @@
                     </div>
                 </div>
                 <div class="col-sm-6 col-md-4 col-lg-3 mt-4">
-                    <div class="card card-inverse card-info">
+                    <div class="card">
                         <img th:src="@{/images/tom.png}" class="card-img-top"></img>
-                        <div class="card-block">
+                        <div class="card-body">
                             <figure class="profile profile-inline">
                                 <img th:src="@{/images/tom.png}" class="profile-avatar" alt=""></img>
                             </figure>
@@ -380,19 +376,19 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/jwt/documentation/JWT_claim_misuse_kid_assignment.adoc}"></div>
 
-    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css}"/>
-    <script th:src="@{/lesson_js/jwt-kid.js}"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/jwt.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/lesson_js/jwt-kid.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST"
               th:action="@{/JWT/kid/delete?token=eyJ0eXAiOiJKV1QiLCJraWQiOiJ3ZWJnb2F0X2tleSIsImFsZyI6IkhTMjU2In0.ewogICJpc3MiOiAiV2ViR29hdCBUb2tlbiBCdWlsZGVyIiwKICAiaWF0IjogMTUyNDIxMDkwNCwKICAiZXhwIjogMTYxODkwNTMwNCwKICAiYXVkIjogIndlYmdvYXQub3JnIiwKICAic3ViIjogImplcnJ5QHdlYmdvYXQuY29tIiwKICAidXNlcm5hbWUiOiAiSmVycnkiLAogICJFbWFpbCI6ICJqZXJyeUB3ZWJnb2F0LmNvbSIsCiAgIlJvbGUiOiBbCiAgICAiQ2F0IgogIF0KfQ.CgZ27DzgVW8gzc0n6izOU638uUCi6UhiOJKYzoEZGE8}">
             <div class="container-fluid">
-                <div id="toast"></div>
+                <div id="toast-kid"></div>
                 <div class="col-sm-6 col-md-4 col-lg-3 mt-4">
-                    <div class="card card-inverse card-info">
+                    <div class="card">
                         <img th:src="@{/images/jerry.png}" class="card-img-top"></img>
-                        <div class="card-block">
+                        <div class="card-body">
                             <figure class="profile profile-inline">
                                 <img th:src="@{/images/jerry.png}" class="profile-avatar" alt=""></img>
                             </figure>
@@ -408,9 +404,9 @@
                     </div>
                 </div>
                 <div class="col-sm-6 col-md-4 col-lg-3 mt-4">
-                    <div class="card card-inverse card-info">
+                    <div class="card">
                         <img th:src="@{/images/tom.png}" class="card-img-top"></img>
-                        <div class="card-block">
+                        <div class="card-body">
                             <figure class="profile profile-inline">
                                 <img th:src="@{/images/tom.png}" class="profile-avatar" alt=""></img>
                             </figure>

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge2.css}" />
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge-flag.css}" />
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge2.css(v=${@environment.getProperty('webgoat.build.version')})}" />
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/challenge-flag.css(v=${@environment.getProperty('webgoat.build.version')})}" />
 
 <div class="lesson-page-wrapper">
     <div class="partner-feed-dashboard">
@@ -45,11 +45,11 @@
         </section>
 
         <div class="attack-container partner-feed-submit">
-            <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+            <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
             <form class="attack-form challenge-flag-form" method="POST" th:action="@{/northstar/recovery}">
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-addon"><i class="fa fa-flag-checkered" aria-hidden="true"></i></div>
+                        <div class="input-group-text"><i class="bi bi-flag-fill" aria-hidden="true"></i></div>
                         <input id="partner-feed-result" name="flag" type="text" class="form-control" aria-label="Result" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" />
                     </div>
                     <div class="input-group partner-feed-flag-submit">

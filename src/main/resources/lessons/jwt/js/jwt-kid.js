@@ -3,6 +3,6 @@ function startFollowing(user) {
         type: 'POST',
         url: 'JWT/kid/follow/' + user
     }).then(function (result) {
-        $("#toast").append(result);
+        $("#toast-kid").append(result);
     })
 }

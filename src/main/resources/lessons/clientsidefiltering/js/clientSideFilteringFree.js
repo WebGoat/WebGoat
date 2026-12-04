@@ -1,3 +1,8 @@
+// $.isNumeric was removed in jQuery 4.
+function isNumeric(value) {
+    return (typeof value === "number" || typeof value === "string") && !isNaN(value - parseFloat(value));
+}
+
 $(document).ready(function () {
     //-- Click on detail
     $("ul.menu-items > li").on("click", function () {
@@ -15,7 +20,7 @@ $(document).ready(function () {
     //-- Click on QUANTITY
     $(".btn-minus").on("click", function () {
         var now = $(".quantity").val();
-        if ($.isNumeric(now)) {
+        if (isNumeric(now)) {
             if (parseInt(now) - 1 > 0) {
                 now--;
             }
@@ -29,7 +34,7 @@ $(document).ready(function () {
     })
     $(".btn-plus").on("click", function () {
         var now = $(".quantity").val();
-        if ($.isNumeric(now)) {
+        if (isNumeric(now)) {
             $(".quantity").val(parseInt(now) + 1);
         } else {
             $(".quantity").val("1");

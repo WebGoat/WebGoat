@@ -9,36 +9,34 @@
     <div class="adoc-content" th:replace="~{doc:lessons/missingac/documentation/missing-function-ac-02-client-controls.adoc}"></div>
 
     <div class="attack-container">
-        <nav class="navbar navbar-default">
+        <nav class="navbar navbar-expand lesson-navbar">
             <div class="container-fluid">
 
-                <div class="navbar-header">
-                    <a class="navbar-brand" href="#">WebGoat</a>
-                </div>
+                <a class="navbar-brand" href="#">WebGoat</a>
 
                 <div class="collapse navbar-collapse" id="alignment-example">
 
-                    <ul class="nav navbar-nav">
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Account<span class="caret"></span></a>
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Account</a>
                             <ul class="dropdown-menu" aria-labelledby="about-us">
-                                <li><a href="#">My Profile</a></li>
-                                <li><a href="#">Privacy/Security</a></li>
-                                <li><a href="#">Log Out</a></li>
+                                <li><a class="dropdown-item" href="#">My Profile</a></li>
+                                <li><a class="dropdown-item" href="#">Privacy/Security</a></li>
+                                <li><a class="dropdown-item" href="#">Log Out</a></li>
                             </ul>
                         </li>
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Messages<span class="caret"></span></a>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Messages</a>
                             <ul class="dropdown-menu" aria-labelledby="messages">
-                                <li><a href="#">Unread Messages (3)</a></li>
-                                <li><a href="#">Compose Message</a></li>
+                                <li><a class="dropdown-item" href="#">Unread Messages (3)</a></li>
+                                <li><a class="dropdown-item" href="#">Compose Message</a></li>
                             </ul>
                         </li>
-                        <li class="hidden-menu-item dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Admin<span class="caret"></span></a>
+                        <li class="nav-item hidden-menu-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Admin</a>
                             <ul class="dropdown-menu" aria-labelledby="admin">
-                                <li><a href="access-control/users">Users</a></li>
-                                <li><a href="access-control/config">Config</a></li>
+                                <li><a class="dropdown-item" href="access-control/users">Users</a></li>
+                                <li><a class="dropdown-item" href="access-control/config">Config</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -49,7 +47,7 @@
 
         <br/>
 
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST" name="form"
               th:action="@{/access-control/hidden-menu}">
@@ -72,7 +70,7 @@
     <div class="adoc-content" th:replace="~{doc:lessons/missingac/documentation/missing-function-ac-03-users.adoc}"></div>
 
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST" name="form"
               th:action="@{/access-control/user-hash}">
@@ -94,36 +92,34 @@
     <div class="adoc-content" th:replace="~{doc:lessons/missingac/documentation/missing-function-ac-04-users-fixed.adoc}"></div>
 
     <div class="attack-container">
-        <nav class="navbar navbar-default">
+        <nav class="navbar navbar-expand lesson-navbar">
             <div class="container-fluid">
 
-                <div class="navbar-header">
-                    <a class="navbar-brand" href="#">WebGoat</a>
-                </div>
+                <a class="navbar-brand" href="#">WebGoat</a>
 
                 <div class="collapse navbar-collapse" id="alignment-example-fix">
 
-                    <ul class="nav navbar-nav">
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Account<span class="caret"></span></a>
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Account</a>
                             <ul class="dropdown-menu" aria-labelledby="about-us">
-                                <li><a href="#">My Profile</a></li>
-                                <li><a href="#">Privacy/Security</a></li>
-                                <li><a href="#">Log Out</a></li>
+                                <li><a class="dropdown-item" href="#">My Profile</a></li>
+                                <li><a class="dropdown-item" href="#">Privacy/Security</a></li>
+                                <li><a class="dropdown-item" href="#">Log Out</a></li>
                             </ul>
                         </li>
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Messages<span class="caret"></span></a>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Messages</a>
                             <ul class="dropdown-menu" aria-labelledby="messages">
-                                <li><a href="#">Unread Messages (3)</a></li>
-                                <li><a href="#">Compose Message</a></li>
+                                <li><a class="dropdown-item" href="#">Unread Messages (3)</a></li>
+                                <li><a class="dropdown-item" href="#">Compose Message</a></li>
                             </ul>
                         </li>
-                        <li class="hidden-menu-item dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Admin<span class="caret"></span></a>
+                        <li class="nav-item hidden-menu-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Admin</a>
                             <ul class="dropdown-menu" aria-labelledby="admin">
-                                <li><a href="access-control/users-admin-fix">Users</a></li>
-                                <li><a href="access-control/config">Config</a></li>
+                                <li><a class="dropdown-item" href="access-control/users-admin-fix">Users</a></li>
+                                <li><a class="dropdown-item" href="access-control/config">Config</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -134,7 +130,7 @@
 
         <br/>
 
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="attack-form" accept-charset="UNKNOWN"
               method="POST" name="form"
               th:action="@{/access-control/user-hash-fix}">

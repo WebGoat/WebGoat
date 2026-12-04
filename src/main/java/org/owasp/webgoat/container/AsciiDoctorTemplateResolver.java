@@ -73,7 +73,11 @@ public class AsciiDoctorTemplateResolver extends FileTemplateResolver {
       extensionRegistry.inlineMacro("username", UsernameMacro.class);
 
       StringWriter writer = new StringWriter();
-      asciidoctor.convert(new InputStreamReader(is), writer, createAttributes());
+      // Asciidoctor loads parts such as the syntax highlighter on first use. Concurrent requests
+      // can break that, after which the pages fail until a restart.
+      synchronized (asciidoctor) {
+        asciidoctor.convert(new InputStreamReader(is), writer, createAttributes());
+      }
       return new StringTemplateResource(writer.getBuffer().toString());
     } catch (IOException e) {
       return new StringTemplateResource(

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/lesson.css}"/>
 <style>
     .cat-gallery {
         margin-top: 1.5rem;
@@ -93,18 +92,18 @@
              th:attr="data-status-url=@{/CommandInjection/safety/status}">
             Checking runtime status...
         </div>
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form id="safety-form"
               class="attack-form"
               method="POST"
               successCallback="refreshCommandInjectionSafetyStatus"
               th:action="@{/CommandInjection/safety}">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="ack">Type the acknowledgement</label>
                 <input class="form-control" id="ack" name="ack" placeholder="I understand commands will execute"
                        autocomplete="off"/>
             </div>
-            <button type="submit" class="btn btn-warning btn-block">I understand the risk</button>
+            <button type="submit" class="btn btn-warning w-100">I understand the risk</button>
         </form>
         <div class="attack-feedback"></div>
         <div class="attack-output"></div>
@@ -115,9 +114,9 @@
     <div class="adoc-content"
          th:replace="~{doc:lessons/commandinjection/documentation/CommandInjection_Task1.adoc}"></div>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form id="task1-form" class="attack-form" method="POST" th:action="@{/CommandInjection/task1/run}">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="host">Select host</label>
                 <select class="form-control" id="host" name="host">
                     <option value="localhost">localhost</option>
@@ -125,17 +124,17 @@
                     <option value="support.internal">support.internal</option>
                 </select>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="custom">Custom command fragment</label>
                 <input class="form-control" id="custom" name="custom" placeholder="Enter a custom host or command"
                        autocomplete="off"/>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="observed">Observed command</label>
                 <input class="form-control" id="observed" name="observed"
                        placeholder="Paste the exact command you observed" autocomplete="off"/>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Preview command</button>
+            <button type="submit" class="btn btn-primary w-100">Preview command</button>
         </form>
         <div class="attack-feedback"></div>
         <div class="attack-output"></div>
@@ -146,21 +145,21 @@
     <div class="adoc-content"
          th:replace="~{doc:lessons/commandinjection/documentation/CommandInjection_Task2.adoc}"></div>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form id="task2-form" class="attack-form" method="POST" th:action="@{/CommandInjection/task2/run}">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="base">Diagnostic command</label>
                 <input class="form-control" id="base" name="base" autocomplete="off"/>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="payload">Chained payload</label>
                 <input class="form-control" id="payload" name="payload" autocomplete="off"/>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="token">Build token</label>
                 <input class="form-control" id="token" name="token" autocomplete="off"/>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Run command</button>
+            <button type="submit" class="btn btn-primary w-100">Run command</button>
         </form>
         <div class="attack-feedback"></div>
         <div class="attack-output command-console"></div>
@@ -171,14 +170,14 @@
     <div class="adoc-content"
          th:replace="~{doc:lessons/commandinjection/documentation/CommandInjection_Task3.adoc}"></div>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form id="task3-search-form"
                 class="cat-search-form"
                 method="POST"
                 th:action="@{/CommandInjection/task3/search}"
                 data-feedback-target="cat-search-feedback"
                 data-output-target="cat-search-output">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="title">Cat name</label>
                 <div class="input-group cat-search-group">
                     <input
@@ -198,11 +197,11 @@
                 method="POST"
                 name="flag-form"
                 th:action="@{/CommandInjection/task3/flag}">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="flag">Flag</label>
                 <div class="input-group">
-                    <div class="input-group-addon">
-                        <i class="fa fa-flag-checkered" aria-hidden="true" style="font-size:20px"></i>
+                    <div class="input-group-text">
+                        <i class="bi bi-flag-fill" aria-hidden="true" style="font-size:20px"></i>
                     </div>
                     <input
                             type="text"
@@ -223,14 +222,14 @@
     <div class="adoc-content"
          th:replace="~{doc:lessons/commandinjection/documentation/CommandInjection_Task4.adoc}"></div>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form id="task4-search-form"
                 class="cat-search-form"
                 method="POST"
                 th:action="@{/CommandInjection/task4/search}"
                 data-feedback-target="cat-task4-feedback"
                 data-output-target="cat-task4-output">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="title-task4">Cat name</label>
                 <div class="input-group cat-search-group">
                     <input
@@ -250,11 +249,11 @@
                 method="POST"
                 name="api-key-form"
                 th:action="@{/CommandInjection/task4/key}">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="apikey">API key</label>
                 <div class="input-group">
-                    <div class="input-group-addon">
-                        <i class="fa fa-key" aria-hidden="true" style="font-size:20px"></i>
+                    <div class="input-group-text">
+                        <i class="bi bi-key-fill" aria-hidden="true" style="font-size:20px"></i>
                     </div>
                     <input
                             type="text"
@@ -276,9 +275,9 @@
     <div class="adoc-content"
          th:replace="~{doc:lessons/commandinjection/documentation/CommandInjection_Task5.adoc}"></div>
     <div class="attack-container">
-        <div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form id="task5-form" class="attack-form" method="POST" th:action="@{/CommandInjection/task5/evaluate}">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="mode">Execution mode</label>
                 <select class="form-control" id="mode" name="mode">
                     <option value="SHELL">Shell</option>
@@ -286,13 +285,15 @@
                     <option value="ALLOWLIST_ONLY">Fixed allowlist runner</option>
                 </select>
             </div>
-            <div class="checkbox">
-                <label><input type="checkbox" name="allowlist" value="true"/> Enable command allowlist</label>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="task5-allowlist" name="allowlist" value="true"/>
+                <label class="form-check-label" for="task5-allowlist">Enable command allowlist</label>
             </div>
-            <div class="checkbox">
-                <label><input type="checkbox" name="sanitiser" value="true"/> Enable input sanitiser</label>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="task5-sanitiser" name="sanitiser" value="true"/>
+                <label class="form-check-label" for="task5-sanitiser">Enable input sanitiser</label>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Test configuration</button>
+            <button type="submit" class="btn btn-primary w-100">Test configuration</button>
         </form>
         <div class="attack-feedback"></div>
         <div class="attack-output command-console"></div>

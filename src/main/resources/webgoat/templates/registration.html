@@ -1,91 +1,58 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" data-bs-theme="dark" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="#{login.page.title}">Login Page</title>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/main.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/font-awesome.min.css}"/>
-    <link rel="stylesheet" type="text/css" th:href="@{/css/animate.css}"/>
+    <title th:text="#{register.title}">Register</title>
+    <th:block th:replace="~{fragments/head :: styles}"></th:block>
 </head>
-<body>
-<section id="container">
-    <header id="header">
-        <div class="brand">
-            <a th:href="@{/start.mvc}" class="logo"><span>Web</span>Goat</a>
+<body class="wg-auth">
+<main class="wg-auth-card wg-auth-card-wide">
+    <a th:href="@{/start.mvc}" class="wg-brand wg-auth-brand">
+        <span class="wg-logo" aria-hidden="true"><img th:src="@{/css/img/logo.svg}" alt="" width="26" height="27"/></span>
+        <span>WebGoat</span>
+    </a>
+
+    <h1 class="h4 mb-3" th:text="#{register.title}">Please Sign Up</h1>
+    <form action="#" th:action="@{/register.mvc}" th:object="${userForm}" method="POST"
+          class="d-flex flex-column gap-3" novalidate="novalidate">
+        <div>
+            <label for="username" class="form-label" th:text="#{username}">Username</label>
+            <input autofocus="autofocus" type="text" class="form-control" th:field="*{username}"
+                   th:classappend="${#fields.hasErrors('username')}? 'is-invalid'"
+                   id="username" th:placeholder="#{username}" name="username" autocomplete="username"/>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">
+                Username error</div>
         </div>
-        <div class="lessonTitle">
+        <div>
+            <label for="password" class="form-label" th:text="#{password}">Password</label>
+            <input type="password" class="form-control" id="password" th:placeholder="#{password}"
+                   th:classappend="${#fields.hasErrors('password')}? 'is-invalid'"
+                   name="password" th:value="*{password}" autocomplete="new-password"/>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">
+                Password error</div>
         </div>
-
-    </header>
-    <section class="main-content-wrapper">
-
-        <section id="main-content">
-            <br/><br/>
-            <fieldset>
-                <legend th:text="#{register.title}">Please Sign Up</legend>
-                <form class="form-horizontal" action="#" th:action="@{/register.mvc}" th:object="${userForm}"
-                      method='POST'>
-
-                    <div class="form-group" th:classappend="${#fields.hasErrors('username')}? 'has-error'">
-                        <label for="username" class="col-sm-2 control-label" th:text="#{username}">Username</label>
-                        <div class="col-sm-4">
-                            <input autofocus="dummy_for_thymeleaf_parser" type="text" class="form-control"
-                                   th:field="*{username}"
-                                   id="username" th:placeholder="#{username}" name='username'/>
-                        </div>
-                        <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Username error</span>
-                    </div>
-                    <div class="form-group" th:classappend="${#fields.hasErrors('password')}? 'has-error'">
-                        <label for="password" class="col-sm-2 control-label" th:text="#{password}">Password</label>
-                        <div class="col-sm-4">
-                            <input type="password" class="form-control" id="password" th:placeholder="#{password}"
-                                   name='password' th:value="*{password}"/>
-                        </div>
-                        <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Password error</span>
-                    </div>
-                    <div class="form-group" th:classappend="${#fields.hasErrors('matchingPassword')}? 'has-error'">
-                        <label for="matchingPassword" class="col-sm-2 control-label" th:text="#{password.confirm}">Confirm
-                            password</label>
-                        <div class="col-sm-4">
-                            <input type="password" class="form-control" id="matchingPassword" th:placeholder="#{password}"
-                                   name='matchingPassword' th:value="*{matchingPassword}"/>
-                        </div>
-                        <span th:if="${#fields.hasErrors('matchingPassword')}" th:errors="*{matchingPassword}">Password error</span>
-
-                    </div>
-
-                    <div class="form-group" th:classappend="${#fields.hasErrors('agree')}? 'has-error'">
-                        <label class="col-sm-2 control-label" th:text="#{termsofuse}">Terms of use</label>
-                        <div class="col-sm-6">
-                            <div style="border: 1px solid #e5e5e5; height: 200px; overflow: auto; padding: 10px;">
-                                <p th:text="#{register.condition.1}" >Condition1</p>
-                                <p th:text="#{register.condition.2}">Condition2</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group" th:classappend="${#fields.hasErrors('agree')}? 'has-error'">
-                        <div class="col-sm-6 col-sm-offset-2">
-                            <div class="checkbox">
-                                <label>
-                                    <input type="checkbox" name="agree" value="agree"/><p th:text="#{terms.agree}">Agree with the terms and
-                                    conditions</p>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <div class="col-sm-offset-2 col-sm-6">
-                            <button type="submit" class="btn btn-primary" th:text="#{sign.up}">Sign up</button>
-                        </div>
-                    </div>
-                </form>
-            </fieldset>
-        </section>
-    </section>
-</section>
-
-
+        <div>
+            <label for="matchingPassword" class="form-label" th:text="#{password.confirm}">Confirm password</label>
+            <input type="password" class="form-control" id="matchingPassword" th:placeholder="#{password}"
+                   th:classappend="${#fields.hasErrors('matchingPassword')}? 'is-invalid'"
+                   name="matchingPassword" th:value="*{matchingPassword}" autocomplete="new-password"/>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('matchingPassword')}"
+                 th:errors="*{matchingPassword}">Password error</div>
+        </div>
+        <div>
+            <div class="form-label" th:text="#{termsofuse}">Terms of use</div>
+            <div class="wg-terms">
+                <p th:text="#{register.condition.1}">Condition1</p>
+                <p class="mb-0" th:text="#{register.condition.2}">Condition2</p>
+            </div>
+        </div>
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="agree" name="agree" value="agree"
+                   th:classappend="${#fields.hasErrors('agree')}? 'is-invalid'"/>
+            <label class="form-check-label" for="agree" th:text="#{terms.agree}">Agree with the terms and
+                conditions</label>
+        </div>
+        <button type="submit" class="btn btn-primary" th:text="#{sign.up}">Sign up</button>
+    </form>
+</main>
 </body>
 </html>

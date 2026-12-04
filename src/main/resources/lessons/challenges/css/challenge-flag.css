@@ -1,7 +1,7 @@
-.challenge-flag-form .input-group-addon {
+.challenge-flag-form .input-group-text {
   padding: 6px 9px;
 }
 
-.challenge-flag-form .fa-flag-checkered {
+.challenge-flag-form .bi-flag-fill {
   font-size: 16px;
 }

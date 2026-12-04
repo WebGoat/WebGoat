@@ -4,7 +4,7 @@
  */
 package org.owasp.webgoat.playwright.webgoat;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 import com.microsoft.playwright.Browser;
 import org.junit.jupiter.api.DisplayName;
@@ -24,12 +24,12 @@ public class RegistrationUITest extends PlaywrightTest {
     loginPage.login(Authentication.getTweety().name(), Authentication.getTweety().password());
 
     var newUsername = "newuser" + System.currentTimeMillis();
-    var password = "password123";
+    var password = "password";
     var registrationPage = new RegistrationPage(page);
     registrationPage.open();
     registrationPage.register(newUsername, password);
 
-    assertThat(page.content()).contains(newUsername);
+    assertThat(page.locator("#user-menu")).hasAttribute("title", newUsername);
   }
 
   @Test
@@ -40,9 +40,9 @@ public class RegistrationUITest extends PlaywrightTest {
     registrationPage.open();
 
     var newUsername = "newuser" + System.currentTimeMillis();
-    var password = "password123";
+    var password = "password";
     registrationPage.register(newUsername, password);
 
-    assertThat(page.content()).contains(newUsername);
+    assertThat(page.locator("#user-menu")).hasAttribute("title", newUsername);
   }
 }

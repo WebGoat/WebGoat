@@ -8,7 +8,7 @@ function login(user) {
         url: 'JWT/refresh/login',
         contentType: "application/json",
         data: JSON.stringify({user: user, password: "bm5nhSkxCXZkKRy4"})
-    }).success(
+    }).done(
         function (response) {
             localStorage.setItem('access_token', response['access_token']);
             localStorage.setItem('refresh_token', response['refresh_token']);
@@ -33,7 +33,7 @@ function newToken() {
         type: 'POST',
         url: 'JWT/refresh/newToken',
         data: JSON.stringify({refresh_token: localStorage.getItem('refresh_token')})
-    }).success(
+    }).done(
         function () {
             localStorage.setItem('access_token', apiToken);
             localStorage.setItem('refresh_token', refreshToken);

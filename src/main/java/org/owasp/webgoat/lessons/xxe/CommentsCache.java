@@ -30,33 +30,40 @@ public class CommentsCache {
     }
   }
 
-  private static final Comments comments = new Comments();
-  private static final Map<WebGoatUser, Comments> userComments = new HashMap<>();
   private static final DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd, HH:mm:ss");
 
-  public CommentsCache() {
-    initDefaultComments();
-  }
+  /** The comments every user sees from the start. */
+  private static final Comments defaultComments = new Comments();
 
-  void initDefaultComments() {
-    comments.add(new Comment("webgoat", LocalDateTime.now().format(fmt), "Silly cat...."));
-    comments.add(
-        new Comment(
-            "guest",
-            LocalDateTime.now().format(fmt),
-            "I think I will use this picture in one of my projects."));
-    comments.add(new Comment("guest", LocalDateTime.now().format(fmt), "Lol!! :-)."));
+  /** Comments that users posted for all users to see. */
+  private static final Comments comments = new Comments();
+
+  private static final Map<WebGoatUser, Comments> userComments = new HashMap<>();
+
+  public CommentsCache() {
+    synchronized (CommentsCache.class) {
+      if (defaultComments.isEmpty()) {
+        var now = LocalDateTime.now().format(fmt);
+        defaultComments.add(new Comment("webgoat", now, "Silly cat...."));
+        defaultComments.add(
+            new Comment("guest", now, "I think I will use this picture in one of my projects."));
+        defaultComments.add(new Comment("guest", now, "Lol!! :-)."));
+      }
+    }
   }
 
   protected Comments getComments(WebGoatUser user) {
-    Comments allComments = new Comments();
-    Comments commentsByUser = userComments.get(user);
-    if (commentsByUser != null) {
-      allComments.addAll(commentsByUser);
+    synchronized (CommentsCache.class) {
+      Comments allComments = new Comments();
+      Comments commentsByUser = userComments.get(user);
+      if (commentsByUser != null) {
+        allComments.addAll(commentsByUser);
+      }
+      allComments.addAll(comments);
+      allComments.addAll(defaultComments);
+      allComments.sort();
+      return allComments;
     }
-    allComments.addAll(comments);
-    allComments.sort();
-    return allComments;
   }
 
   /**
@@ -85,18 +92,23 @@ public class CommentsCache {
   public void addComment(Comment comment, WebGoatUser user, boolean visibleForAllUsers) {
     comment.setDateTime(LocalDateTime.now().format(fmt));
     comment.setUser(user.getUsername());
-    if (visibleForAllUsers) {
-      comments.add(comment);
-    } else {
-      var comments = userComments.getOrDefault(user.getUsername(), new Comments());
-      comments.add(comment);
-      userComments.put(user, comments);
+    synchronized (CommentsCache.class) {
+      if (visibleForAllUsers) {
+        comments.add(comment);
+      } else {
+        userComments.computeIfAbsent(user, u -> new Comments()).add(comment);
+      }
     }
   }
 
+  /**
+   * Removes the comments of one user, also the ones other users see. A reset of any lesson calls
+   * this, so it must not remove the comments of other users.
+   */
   public void reset(WebGoatUser user) {
-    comments.clear();
-    userComments.remove(user);
-    initDefaultComments();
+    synchronized (CommentsCache.class) {
+      comments.removeIf(comment -> user.getUsername().equals(comment.getUser()));
+      userComments.remove(user);
+    }
   }
 }

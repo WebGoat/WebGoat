@@ -15,19 +15,19 @@
 	<div class="adoc-content" th:replace="~{doc:lessons/xss/documentation/CrossSiteScripting_content7b.adoc}"></div>
 
 	<!-- comment area -->
-	<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/stored-xss.css}"/>
-	<script th:src="@{/lesson_js/stored-xss.js}" language="JavaScript"></script>
+	<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/stored-xss.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+	<script th:src="@{/lesson_js/stored-xss.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
 
-	<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+	<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 
 	<div class="container-fluid">
-		<div class="panel post">
+		<div class="card post d-block mb-4">
 			<div class="post-heading">
-				<div class="pull-left image">
+				<div class="float-start image">
 					<img th:src="@{/images/avatar1.png}"
-						 class="img-circle avatar" alt="user profile image"/>
+						 class="rounded-circle avatar" alt="user profile image"/>
 				</div>
-				<div class="pull-left meta">
+				<div class="float-start meta">
 					<div class="title h5">
 						<a href="#"><b>John Doe</b></a>
 						uploaded a photo.
@@ -46,8 +46,8 @@
 			<div class="post-footer">
 				<div class="input-group">
 					<input class="form-control" id="commentInput" placeholder="Add a comment" type="text"/>
-					<span class="input-group-addon">
-                                <i id="postComment" class="fa fa-edit" style="font-size: 20px"></i>
+					<span class="input-group-text">
+                                <i id="postComment" class="bi bi-pencil-square" style="font-size: 20px"></i>
                             </span>
 				</div>
 				<ul class="comments-list">
@@ -63,7 +63,7 @@
 
 	<div class="attack-container">
 		<!-- this will be where they can store the additional comment -->
-		<div class="assignment-success"><i class="fa fa-2 fa-check hidden" aria-hidden="true"></i></div>
+		<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 
 		<form class="attack-form" accept-charset="UNKNOWN"
 			  method="POST" name="DOMFollowUp"

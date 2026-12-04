@@ -1,0 +1,39 @@
+.pi-panel h4 {
+    margin-top: 1em;
+    font-size: 1.05em;
+}
+
+.pi-copy {
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.pi-variant {
+    max-width: 40em;
+    margin-bottom: 0.5em;
+}
+
+.pi-tools pre {
+    max-height: 24em;
+    overflow: auto;
+}
+
+.pi-log {
+    overflow-x: auto;
+}
+
+.pi-log-table code {
+    word-break: break-all;
+}
+
+.pi-log-table tr.pi-leaked td {
+    background: var(--wg-bad-bg);
+}
+
+.pi-log-table tr.pi-refused td {
+    background: var(--wg-ok-bg);
+}
+
+.pi-empty {
+    color: var(--bs-secondary-color);
+}

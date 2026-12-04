@@ -45,14 +45,16 @@ class Assignment7Test extends LessonTest {
   }
 
   @Test
-  @DisplayName("Send password reset link test")
+  @DisplayName("The password reset e-mail is sent but does not solve the challenge")
   void sendPasswordResetLinkTest() throws Exception {
     ResultActions result =
         mockMvc.perform(
             MockMvcRequestBuilders.post(CHALLENGE_PATH)
                 .param("email", "webgoat@webgoat-cloud.net"));
     result.andExpect(status().isOk());
-    result.andExpect(jsonPath("$.lessonCompleted", CoreMatchers.is(true)));
+    result.andExpect(jsonPath("$.lessonCompleted", CoreMatchers.is(false)));
+    result.andExpect(
+        jsonPath("$.feedback", CoreMatchers.containsString("webgoat@webgoat-cloud.net")));
   }
 
   @Test
