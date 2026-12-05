@@ -4,19 +4,26 @@
  */
 package org.owasp.webgoat.container.users;
 
+import jakarta.validation.constraints.Pattern;
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.owasp.webgoat.container.i18n.PluginMessages;
 import org.owasp.webgoat.container.session.Course;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 /**
  * REST controller exposing administration endpoints. All endpoints require the {@code
@@ -30,11 +37,18 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>{@code POST /service/admin/users/{username}/reset-password} – reset a user's password
  * </ul>
  */
+@Slf4j
 @RestController
 @RequestMapping("/service/admin")
 @AllArgsConstructor
 @EnableMethodSecurity
 public class AdminController {
+
+  /**
+   * Allow-list for the {@code username} path variable: the characters produced by registration and
+   * OAuth logins, bounded by the {@code users.username varchar(255)} column.
+   */
+  static final String USERNAME_PATTERN = "^[A-Za-z0-9._@-]{1,255}$";
 
   private static final String CHARS =
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$";
@@ -83,7 +97,8 @@ public class AdminController {
    */
   @GetMapping("/users/{username}")
   @PreAuthorize("hasAuthority('WEBGOAT_ADMIN')")
-  public ResponseEntity<UserDetail> userDetail(@PathVariable String username) {
+  public ResponseEntity<UserDetail> userDetail(
+      @PathVariable @Pattern(regexp = USERNAME_PATTERN) String username) {
     WebGoatUser user =
         userService.getAllUsers().stream()
             .filter(u -> u.getUsername().equals(username))
@@ -158,7 +173,8 @@ public class AdminController {
    */
   @PostMapping("/users/{username}/reset-password")
   @PreAuthorize("hasAuthority('WEBGOAT_ADMIN')")
-  public ResponseEntity<PasswordResetResponse> resetPassword(@PathVariable String username) {
+  public ResponseEntity<PasswordResetResponse> resetPassword(
+      @PathVariable @Pattern(regexp = USERNAME_PATTERN) String username) {
     String tempPassword = generateTemporaryPassword();
     try {
       userService.resetPassword(username, tempPassword);
@@ -166,6 +182,31 @@ public class AdminController {
       return ResponseEntity.notFound().build();
     }
     return ResponseEntity.ok(new PasswordResetResponse(username, tempPassword));
+  }
+
+  // ── Error handling ─────────────────────────────────────────────────────────
+
+  /** Rejects path variables that fail validation without echoing the input or internals. */
+  @ExceptionHandler(HandlerMethodValidationException.class)
+  public ResponseEntity<Map<String, String>> invalidInput(HandlerMethodValidationException e) {
+    return ResponseEntity.badRequest().body(Map.of("error", "Invalid request parameter"));
+  }
+
+  /** Lets Spring Security turn method-level denials into 403 instead of the generic 500 below. */
+  @ExceptionHandler(AccessDeniedException.class)
+  public void accessDenied(AccessDeniedException e) {
+    throw e;
+  }
+
+  /**
+   * Logs unexpected failures server-side and returns a generic body, so admin responses never
+   * carry exception class names, messages, or stack traces.
+   */
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<Map<String, String>> unexpectedError(Exception e) {
+    log.error("Unexpected error in admin endpoint", e);
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(Map.of("error", "Internal server error"));
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────────
