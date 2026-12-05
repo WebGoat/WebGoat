@@ -13,6 +13,23 @@ jobs:
     environment:
       name: release
     steps:
+      # A release made in the GitHub UI for this tag gets published instead of the draft this
+      # workflow creates, and that release has no jar (v2026.5, #2591). Releases this workflow made
+      # itself, for example in an earlier run, do not count.
+      - name: "Check for a release not made by this workflow"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          others=$(gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == env.TAG and .author.login != "github-actions[bot]")
+                  | "\(.name // .tag_name) by \(.author.login), draft: \(.draft)"')
+          if [ -n "$others" ]; then
+            echo "::error::A release for $TAG exists that this workflow did not create: $others"
+            echo "::error::Delete that release, rerun this workflow and publish the draft it creates. See release-explained.md."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - name: Set up JDK
