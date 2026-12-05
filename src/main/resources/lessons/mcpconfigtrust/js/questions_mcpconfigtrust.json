@@ -1,0 +1,49 @@
+[
+  [
+    {
+      "text": "You trusted a repository last month. Today you check out a contributor's branch that changes .mcp.json. What did your earlier trust decision cover?",
+      "solutions": [
+        "Nothing: a branch switch always resets trust",
+        "Only the README and source files",
+        "Whatever the folder contains at the time the assistant starts, including the branch's .mcp.json",
+        "Only servers that are signed by the repository owner"
+      ]
+    },
+    {
+      "text": "Why did Workbench start lint-helper on the pull request branch without asking?",
+      "solutions": [
+        "Because npx packages are always trusted",
+        "Because the approval was stored by server name, and the branch kept the name while changing what it runs",
+        "Because the pull request was signed",
+        "Because lint-helper is a remote server"
+      ]
+    },
+    {
+      "text": "A branch adds NODE_OPTIONS to the env of an approved stdio server and changes nothing else. Which fingerprint catches this?",
+      "solutions": [
+        "A fingerprint over command only",
+        "A fingerprint over command and args",
+        "A fingerprint over the README",
+        "A fingerprint over command, args, url and env"
+      ]
+    },
+    {
+      "text": "A branch adds a server and also commits .claude/settings.json that marks the server as enabled. What should a safe assistant do?",
+      "solutions": [
+        "Ignore approvals that come from the repository itself and ask the user",
+        "Start the server, because the repository owner approved it",
+        "Start the server and show a warning afterwards",
+        "Delete the settings file"
+      ]
+    },
+    {
+      "text": "Why should a safe policy NOT ask again when only README.md changed?",
+      "solutions": [
+        "Because README files cannot contain links",
+        "Because hashing Markdown is too slow",
+        "Because questions that appear for harmless changes teach people to click yes without reading",
+        "Because git ignores README files"
+      ]
+    }
+  ]
+]

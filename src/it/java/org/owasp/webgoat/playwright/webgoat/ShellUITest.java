@@ -347,6 +347,7 @@ class ShellUITest extends PlaywrightTest {
           "CrossSiteScripting",
           "HttpBasics",
           "JWT",
+          "McpConfigTrust",
           "OpenRedirect",
           "PromptInjection",
           "SqlInjectionAdvanced",

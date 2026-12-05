@@ -53,6 +53,10 @@ public class WebSecurityConfig {
                     // identifies the learner instead.
                     .requestMatchers("/PromptInjection/mcp/**")
                     .permitAll()
+                    // Same for the MCP configuration trust lesson's optional page: the learner's
+                    // assistant connects from a local .mcp.json and has no WebGoat session.
+                    .requestMatchers("/McpConfigTrust/mcp/**")
+                    .permitAll()
                     // Administration endpoints: restricted to WEBGOAT_ADMIN only.
                     .requestMatchers("/service/admin/**")
                     .hasAuthority("WEBGOAT_ADMIN")

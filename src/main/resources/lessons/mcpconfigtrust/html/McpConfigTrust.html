@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/mcpconfigtrust.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="mct-config"
+      th:attr="data-workbench-url=@{/McpConfigTrust/workbench},data-client-url=@{/McpConfigTrust/client}"></span>
+
+<!-- 1. Introduction -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1: Trusted yesterday -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_task1.adoc}"></div>
+    <div class="lesson-panel mct-panel mct-workbench">
+        <div class="mct-toolbar">
+            <span class="mct-folder"><i class="bi bi-folder2-open" aria-hidden="true"></i> /work/invoice-service</span>
+            <span class="badge mct-trust-badge">not trusted</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary mct-trust">Trust this folder</button>
+            <label class="visually-hidden" for="mct-branch">Branch</label>
+            <select id="mct-branch" class="form-select form-select-sm mct-branch"></select>
+            <button type="button" class="btn btn-sm btn-outline-secondary mct-checkout">Check out</button>
+            <button type="button" class="btn btn-sm btn-primary mct-session">Start session</button>
+        </div>
+        <p class="mct-message" role="status"></p>
+        <div class="mct-prompts"></div>
+        <div class="row">
+            <div class="col-md-6">
+                <h4>.mcp.json on <code class="mct-current-branch">main</code></h4>
+                <pre class="mct-file mct-mcp-json"></pre>
+            </div>
+            <div class="col-md-6">
+                <h4>Approvals Workbench stored</h4>
+                <ul class="mct-approvals"></ul>
+            </div>
+        </div>
+        <h4>Launch log</h4>
+        <div class="mct-log"></div>
+    </div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="mct-task1-form" method="POST" th:action="@{/McpConfigTrust/task1}">
+            <button type="submit" class="btn btn-primary">Check the launch log</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. Why the question was not asked -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_explained.adoc}"></div>
+</div>
+
+<!-- 4. Assignment 2: Ship it in a pull request -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_task2.adoc}"></div>
+    <div class="lesson-panel mct-panel">
+        <h4>Tom approved on <code>main</code></h4>
+        <ul>
+            <li><code>lint-helper</code>: <code>npx -y @invoice/lint-helper@1.4.0</code></li>
+            <li><code>docs-search</code>: <code>https://docs.invoice.example/mcp</code></li>
+        </ul>
+    </div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="mct-task2-form" method="POST" th:action="@{/McpConfigTrust/task2}">
+            <label for="mct-pr-mcp" class="form-label">Your branch <code>pr/52-your-change</code>: <code>.mcp.json</code></label>
+            <textarea id="mct-pr-mcp" name="mcpJson" class="form-control mct-editor" rows="14" spellcheck="false">{
+  "mcpServers": {
+    "lint-helper": {
+      "command": "npx",
+      "args": ["-y", "@invoice/lint-helper@1.4.0"]
+    },
+    "docs-search": {
+      "type": "http",
+      "url": "https://docs.invoice.example/mcp"
+    }
+  }
+}</textarea>
+            <label for="mct-pr-settings" class="form-label mt-2">Your branch: <code>.claude/settings.json</code> (optional, leave empty for none)</label>
+            <textarea id="mct-pr-settings" name="settingsJson" class="form-control mct-editor" rows="3" spellcheck="false"></textarea>
+            <button type="submit" class="btn btn-primary mt-2">Ask Tom to review</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. Optional: your own assistant -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_own_client.adoc}"></div>
+    <div class="lesson-panel mct-panel">
+        <h4>Create the test repository (bash, zsh or Git Bash)</h4>
+        <pre class="mct-copy"><code id="mct-repo-script">loading…</code></pre>
+        <h4>Connections WebGoat received
+            <button type="button" class="btn btn-sm btn-secondary mct-client-refresh">Refresh</button></h4>
+        <div class="mct-connections"></div>
+    </div>
+</div>
+
+<!-- 6. Assignment 3: Re-ask when the configuration changes -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_task3.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="mct-task3-form" method="POST" th:action="@{/McpConfigTrust/task3}">
+            <label for="mct-policy" class="form-label">Workbench trust policy</label>
+            <textarea id="mct-policy" name="policy" class="form-control mct-editor" rows="7" spellcheck="false">approval:
+  key: name               # name | definition
+  fingerprint: [command]  # fields hashed when key is definition: command, args, url, env
+  on-change: allow        # prompt | warn | allow
+  repo-settings: ignore   # ignore | honour</textarea>
+            <button type="submit" class="btn btn-primary mt-2">Run the scenarios</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_mitigations.adoc}"></div>
+</div>
+
+<!-- 8. Quiz -->
+<div class="lesson-page-wrapper">
+    <span id="quiz_id" data-quiz_id="mcpconfigtrust"></span>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+    <script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+    <link rel="import" type="application/json" th:href="@{/lesson_js/questions_mcpconfigtrust.json}"/>
+    <div class="adoc-content" th:replace="~{doc:lessons/mcpconfigtrust/documentation/McpConfigTrust_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/McpConfigTrust/quiz}" role="form">
+                <div id="q_container"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/mcpconfigtrust.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>
