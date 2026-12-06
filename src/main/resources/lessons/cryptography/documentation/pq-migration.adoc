@@ -5,6 +5,22 @@ A post-quantum migration is a change process, never an incident process.
 
 Cryptography sits in so many places that you cannot fix it in a few days, the way you patch a vulnerable library. Plan it as a programme of changes, with owners and release dates.
 
+== Summary: how to migrate
+
+[cols="1,3,3",options="header"]
+|===
+|Step |What you do |Done when
+|1. Inventory |List every use of cryptography in a CBOM: algorithm, key size, owner, how long it must stay secret or trusted. |You can answer "where do we use RSA or ECC?" for every system.
+|2. Prioritise |Rank by Mosca and harvest now, decrypt later: long-lived secrets, roots of trust and long lead times first. |Every item has a wave: now, next or later.
+|3. Hybrid key exchange |Turn on `X25519MLKEM768` (TLS 1.3) and `mlkem768x25519-sha256` (SSH). |No recorded traffic of sensitive systems uses a classical-only key exchange.
+|4. Certificates |Renew to P-384 now, build a PKI that issues ML-DSA certificates next. |New roots and certificates can be issued with ML-DSA.
+|5. Hidden dependants |Find pinned keys, devices and partners that depend on your keys, and ship their updates first. |Switching an algorithm breaks no app, device or partner.
+|6. Crypto agility |Remove hard-coded algorithms and make room for larger keys and signatures. |The next algorithm change is a configuration change.
+|7. Vendors |Ask about PQC support, hybrid, firmware signing, CNSA 2.0 and upgradability. |Every product in the CBOM has a PQC roadmap or a replacement plan.
+|===
+
+The sections below explain each step.
+
 == 1. Inventory
 
 Make a cryptographic bill of materials (CBOM): every protocol, library, certificate, key and stored ciphertext, with its algorithm, key size, owner and how long the data or the key must stay trusted. Look at TLS and SSH, but also at PKI, code and firmware signing, VPN/IPsec, tokens (JWT, SAML), backups, databases and the libraries your code uses. Scanners help, but configuration and code review find what they miss.
