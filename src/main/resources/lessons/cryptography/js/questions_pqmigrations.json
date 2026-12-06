@@ -50,7 +50,7 @@
       ]
     },
     {
-      "text": "What does the NSA name as the minimum for classical certificates and roots during the transition, and is it quantum-safe?",
+      "text": "Which base size does the NSA advisory name for classical roots of trust during the transition, and is it quantum-safe?",
       "solutions": [
         "RSA-2048, and yes",
         "P-256, and yes",

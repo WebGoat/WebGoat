@@ -39,6 +39,6 @@ If `x + y > z`, you are already late. Patient records that must stay confidentia
 
 * *NIST* published the first post-quantum standards in August 2024. NIST IR 8547 (final, October 2026) deprecates RSA, ECDSA, EdDSA and (EC)DH after 2030 and disallows them after 2035, for every key size.
 * The *NSA* advised on 2 December 2026 an "immediate transition" for National Security Systems (https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/[press release,window=_blank]). Its reasons: adversaries are already collecting encrypted data, and frontier AI companies report discoveries that affect cryptographic systems in use. Its process: inventory, assess risk, triage and implement, with firmware signatures and hardware roots of trust first, because they are hard to update after purchase.
-* The *EU* asks member states to start in 2026 and to migrate high-risk systems by 2030.
+* The *EU* asks all member states to start the transition by the end of 2026, and to move critical infrastructure as soon as possible, no later than the end of 2030 (https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography[European Commission,window=_blank]).
 
 The next page starts with the first step of every migration: finding out where you use cryptography.

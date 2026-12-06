@@ -43,7 +43,7 @@ Hybrid key exchange is the first thing to deploy, because it stops "harvest now,
 
 == The interim step: ECC P-384
 
-Post-quantum certificates are not yet supported everywhere. Until they are, the NSA advises a classical minimum of *P-384* (or RSA-3072) for certificates and roots of trust. That gives more margin against classical attacks, and ECC is the bridge most PKIs can use today. Remember it is a step, not the end: Shor breaks P-384 too.
+Post-quantum certificates are not yet supported everywhere. Until they are, the NSA advisory of December 2026 tells owners to use *RSA-3072 or P-384* as the base size for roots of trust, and names the CNSA 1.0 algorithms (P-384, RSA with at least a 3072-bit modulus) as the interim option for systems that cannot move yet. Its inventory step flags ECDH and ECDSA on any curve other than P-384 or P-521. That gives more margin against classical attacks, and ECC is the bridge most PKIs can use today. Remember it is a step, not the end: Shor breaks P-384 too.
 
 == Post-quantum is not just TLS
 
