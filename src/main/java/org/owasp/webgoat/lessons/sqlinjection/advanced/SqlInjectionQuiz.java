@@ -8,6 +8,9 @@ import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AttackResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,17 +28,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class SqlInjectionQuiz implements AssignmentEndpoint {
 
   String[] solutions = {"Solution 4", "Solution 3", "Solution 2", "Solution 3", "Solution 4"};
-  boolean[] guesses = new boolean[solutions.length];
+  // The marks of the last answers, per user: the controller is shared by all users.
+  private final Map<String, boolean[]> guesses = new ConcurrentHashMap<>();
 
   @PostMapping("/SqlInjectionAdvanced/quiz")
   @ResponseBody
   public AttackResult completed(
+      @CurrentUsername String username,
       @RequestParam String[] question_0_solution,
       @RequestParam String[] question_1_solution,
       @RequestParam String[] question_2_solution,
       @RequestParam String[] question_3_solution,
       @RequestParam String[] question_4_solution)
       throws IOException {
+    boolean[] results = new boolean[solutions.length];
     int correctAnswers = 0;
 
     String[] givenAnswers = {
@@ -50,12 +56,13 @@ public class SqlInjectionQuiz implements AssignmentEndpoint {
       if (givenAnswers[i].contains(solutions[i])) {
         // answer correct
         correctAnswers++;
-        guesses[i] = true;
+        results[i] = true;
       } else {
         // answer incorrect
-        guesses[i] = false;
+        results[i] = false;
       }
     }
+    guesses.put(username, results);
 
     if (correctAnswers == solutions.length) {
       return success(this).build();
@@ -66,7 +73,7 @@ public class SqlInjectionQuiz implements AssignmentEndpoint {
 
   @GetMapping("/SqlInjectionAdvanced/quiz")
   @ResponseBody
-  public boolean[] getResults() {
-    return this.guesses;
+  public boolean[] getResults(@CurrentUsername String username) {
+    return guesses.getOrDefault(username, new boolean[solutions.length]);
   }
 }
