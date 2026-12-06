@@ -47,6 +47,8 @@
 - `src/main/resources/lessons/` - Lesson HTML, AsciiDoc, CSS, JavaScript, data.
 - `src/main/resources/webgoat/` - WebGoat shell templates and static assets.
 - `src/main/resources/webgoat/static/js/goatApp/` - Shell ES modules: router, store, views, server sync.
+- `src/main/java/org/owasp/webgoat/container/events/` - Server-sent events that tell the shell when
+  progress or mail changed; publish one when you add a place that changes them.
 - `src/main/resources/webwolf/` - WebWolf templates and static assets.
 - `src/main/resources/db/container/` - Container Flyway migrations.
 - `src/test/java/` - Unit and Spring component tests.
