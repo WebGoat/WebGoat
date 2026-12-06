@@ -1,0 +1,24 @@
+= Assignment: sign with ML-DSA
+
+In Cryptographic Basics you signed with an RSA-2048 key. Now do the same with *ML-DSA-65* (FIPS 204), and see what changes.
+
+The server generated an ML-DSA-65 key pair for your session. Below are the private key (PKCS#8 PEM) and a challenge.
+
+. Sign the challenge with the private key. Sign exactly the characters of the challenge, without a newline.
+. Base64 encode the signature.
+. Find the size of the public key in bytes, and compare it with the RSA key of the Basics assignment.
+
+== Tools
+
+You need *OpenSSL 3.5 or newer*, the first release with ML-DSA and ML-KEM. Check with `openssl version`.
+
+If your OpenSSL is older, use Docker with the current directory mounted:
+
+[source,sh]
+----
+docker run --rm -v "$PWD":/work -w /work alpine/openssl:3.5.10 version
+----
+
+Every `openssl ...` command then becomes `docker run --rm -v "$PWD":/work -w /work alpine/openssl:3.5.10 ...` (with `-i` when it reads from a pipe).
+
+Watch out: the `openssl dgst -sha256 -sign` command from the RSA assignment does *not* work here. Pure ML-DSA signs the message itself, not a hash you calculate first. Use the hints if you get stuck.

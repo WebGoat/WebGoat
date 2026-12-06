@@ -1,0 +1,44 @@
+= Post-Quantum Migrations
+
+This lesson builds on link:start.mvc#lesson/Cryptography.lesson[Cryptographic Basics]. You should know the RSA signing assignment and the section on elliptic curve cryptography (ECC) on the encryption page.
+
+== What a quantum computer breaks
+
+A cryptographically relevant quantum computer (CRQC) runs *Shor's algorithm*, which solves the two problems that all of today's public-key cryptography rests on: factoring (RSA) and discrete logarithms (Diffie-Hellman, DSA and every elliptic curve scheme). Bigger keys do not help, and ECC is not safer than RSA here: it falls with fewer qubits.
+
+*Grover's algorithm* speeds up brute force on symmetric keys and hashes, but only by a square root. That halves the security level, it does not break the algorithm.
+
+[cols="2,2,3",options="header"]
+|===
+|Algorithm |After a CRQC |Why
+|RSA (any size), DH, DSA |broken |Shor
+|ECDH, X25519, ECDSA, Ed25519 (any curve, P-384 too) |broken |Shor
+|AES-128 |weakened |Grover: about 64-bit security
+|AES-256, SHA-256, SHA-384 |safe |Grover leaves enough margin
+|bcrypt, Argon2 (password hashing) |safe |hashes, no public-key maths
+|ML-KEM, ML-DSA, SLH-DSA, LMS/XMSS |safe |designed for it
+|===
+
+== Harvest now, decrypt later
+
+An attacker does not need a quantum computer today. They can record encrypted traffic now (TLS, VPN, encrypted mail) and decrypt it once a CRQC exists. Everything protected by a classical key exchange is exposed from the moment it is recorded.
+
+That is why *key exchange and encryption* are urgent now. A forged *signature* needs the quantum computer at the moment of forging, so most signatures can move later. The exception is anything that must stay trusted for years: CA roots, firmware and code signing keys that are built into devices.
+
+== Mosca's inequality
+
+Michele Mosca put the question as a sum:
+
+* `x`: how many years the data must stay secret
+* `y`: how many years your migration takes
+* `z`: how many years until a CRQC exists
+
+If `x + y > z`, you are already late. Patient records that must stay confidential for 30 years were at risk long before anyone builds a CRQC.
+
+== Why now
+
+* *NIST* published the first post-quantum standards in August 2024. NIST IR 8547 (final, October 2026) deprecates RSA, ECDSA, EdDSA and (EC)DH after 2030 and disallows them after 2035, for every key size.
+* The *NSA* advised on 2 December 2026 an "immediate transition" for National Security Systems (https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/[press release,window=_blank]). Its reasons: adversaries are already collecting encrypted data, and frontier AI companies report discoveries that affect cryptographic systems in use. Its process: inventory, assess risk, triage and implement, with firmware signatures and hardware roots of trust first, because they are hard to update after purchase.
+* The *EU* asks member states to start in 2026 and to migrate high-risk systems by 2030.
+
+The next page starts with the first step of every migration: finding out where you use cryptography.

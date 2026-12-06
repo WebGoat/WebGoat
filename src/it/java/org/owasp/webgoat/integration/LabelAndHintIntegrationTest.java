@@ -116,6 +116,7 @@ public class LabelAndHintIntegrationTest extends IntegrationTest {
             "CIA",
             "InsecureLogin",
             "Cryptography",
+            "PostQuantumMigrations",
             "PathTraversal",
             "XXE",
             "JWT",

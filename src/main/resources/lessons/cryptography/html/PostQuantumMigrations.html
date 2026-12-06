@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org">
+<header>
+<script>
+/**
+ * Load the ML-DSA private key and the challenge of this session.
+ */
+function loadPostQuantumKey() {
+	fetch('crypto/pq/getprivate', {credentials: 'same-origin'})
+		.then(response => response.json())
+		.then(data => {
+			document.getElementById('pq-privatekey').textContent = data.privateKey;
+			document.getElementById('pq-challenge').textContent = data.challenge;
+		});
+}
+$(document).ready(loadPostQuantumKey);
+</script>
+</header>
+<body>
+	<!-- 1. the quantum threat -->
+	<div class="lesson-page-wrapper">
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-threat.adoc}"></div>
+	</div>
+
+	<!-- 2. assignment A: crypto inventory -->
+	<div class="lesson-page-wrapper">
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-inventory.adoc}"></div>
+		<div class="attack-container">
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/pq/inventory}">
+				<div class="table-responsive">
+				<table class="table table-sm align-middle">
+					<thead>
+						<tr>
+							<th scope="col">#</th>
+							<th scope="col">Where and evidence</th>
+							<th scope="col">After a quantum computer</th>
+							<th scope="col">Migrate first</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">1</th>
+							<td>Session tokens (valid for 15 minutes)<pre class="lesson-panel-output lesson-panel-wrap mb-0">JWT header: {&quot;alg&quot;:&quot;RS256&quot;,&quot;typ&quot;:&quot;JWT&quot;}</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-1" name="verdict_1" aria-label="Row 1: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-1" name="first_1" value="true" aria-label="Row 1: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">2</th>
+							<td>Patient record API, TLS handshake log<pre class="lesson-panel-output lesson-panel-wrap mb-0">TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 group=x25519 sigalg=rsa_pss_rsae_sha256</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-2" name="verdict_2" aria-label="Row 2: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-2" name="first_2" value="true" aria-label="Row 2: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">3</th>
+							<td>Public website, TLS handshake log<pre class="lesson-panel-output lesson-panel-wrap mb-0">TLSv1.3 cipher=TLS_AES_128_GCM_SHA256 group=X25519MLKEM768 sigalg=ecdsa_secp256r1_sha256</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-3" name="verdict_3" aria-label="Row 3: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-3" name="first_3" value="true" aria-label="Row 3: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">4</th>
+							<td>Nightly database backups<pre class="lesson-panel-output lesson-panel-wrap mb-0">backup.encryption=AES-256-GCM
+backup.key=hsm://zorgportaal/backup-key</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-4" name="verdict_4" aria-label="Row 4: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-4" name="first_4" value="true" aria-label="Row 4: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">5</th>
+							<td>Archive of scanned referral letters<pre class="lesson-panel-output lesson-panel-wrap mb-0">openssl enc -aes-128-cbc -pbkdf2 -in letters.tar -out letters.tar.enc</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-5" name="verdict_5" aria-label="Row 5: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-5" name="first_5" value="true" aria-label="Row 5: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">6</th>
+							<td>Deploy key of the CI pipeline<pre class="lesson-panel-output lesson-panel-wrap mb-0">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3x... deploy@ci</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-6" name="verdict_6" aria-label="Row 6: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-6" name="first_6" value="true" aria-label="Row 6: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">7</th>
+							<td>Internal root CA certificate<pre class="lesson-panel-output lesson-panel-wrap mb-0">Signature Algorithm: ecdsa-with-SHA256
+Public-Key: (256 bit) ASN1 OID: prime256v1
+Not After : Dec 31 23:59:59 2045 GMT</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-7" name="verdict_7" aria-label="Row 7: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-7" name="first_7" value="true" aria-label="Row 7: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">8</th>
+							<td>Password hashes of portal users<pre class="lesson-panel-output lesson-panel-wrap mb-0">$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-8" name="verdict_8" aria-label="Row 8: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-8" name="first_8" value="true" aria-label="Row 8: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">9</th>
+							<td>Firmware of the bedside monitors<pre class="lesson-panel-output lesson-panel-wrap mb-0">firmware.sig: LMS_SHA256_M32_H20 / LMOTS_SHA256_N32_W8</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-9" name="verdict_9" aria-label="Row 9: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-9" name="first_9" value="true" aria-label="Row 9: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">10</th>
+							<td>Patient app for Android<pre class="lesson-panel-output lesson-panel-wrap mb-0">&lt;network-security-config&gt;
+  &lt;domain-config&gt;
+    &lt;domain&gt;api.example.nl&lt;/domain&gt;
+    &lt;pin-set&gt;
+      &lt;!-- RSA-2048 public key of the API server --&gt;
+      &lt;pin digest=&quot;SHA-256&quot;&gt;7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pin&gt;
+    &lt;/pin-set&gt;
+  &lt;/domain-config&gt;
+&lt;/network-security-config&gt;</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-10" name="verdict_10" aria-label="Row 10: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-10" name="first_10" value="true" aria-label="Row 10: migrate first"/>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">11</th>
+							<td>Administrator SSH access, ssh -v output<pre class="lesson-panel-output lesson-panel-wrap mb-0">debug1: kex: algorithm: mlkem768x25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519</pre></td>
+							<td>
+								<select class="form-select" id="pq-verdict-11" name="verdict_11" aria-label="Row 11: effect of a quantum computer" required>
+									<option value="" selected>Choose...</option>
+									<option value="safe">quantum-safe</option>
+									<option value="weakened">weakened</option>
+									<option value="broken">broken</option>
+								</select>
+							</td>
+							<td class="text-center">
+								<input class="form-check-input" type="checkbox" id="pq-first-11" name="first_11" value="true" aria-label="Row 11: migrate first"/>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				</div>
+				<button type="submit" class="btn btn-primary">Submit inventory</button>
+			</form>
+			<div class="attack-feedback"></div>
+			<div class="attack-output"></div>
+		</div>
+	</div>
+
+	<!-- 3. new algorithms and hybrid -->
+	<div class="lesson-page-wrapper">
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-algorithms.adoc}"></div>
+	</div>
+
+	<!-- 4. assignment B: sign with ML-DSA -->
+	<div class="lesson-page-wrapper">
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-signing.adoc}"></div>
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Challenge to sign</div>
+			<pre id="pq-challenge" class="lesson-panel-output lesson-panel-wrap">Loading challenge...</pre>
+		</div>
+		<div class="lesson-panel">
+			<div class="lesson-panel-header">Private ML-DSA-65 key</div>
+			<pre id="pq-privatekey" class="lesson-panel-output lesson-panel-wrap">Loading private key...</pre>
+		</div>
+		<div class="attack-container">
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/pq/verify}">
+				<label for="pq-signature">ML-DSA signature of the challenge, Base64 encoded</label>
+				<textarea class="form-control" id="pq-signature" name="signature" rows="4" autocomplete="off"></textarea>
+				<label for="pq-public-key-size">Size of the public key in bytes</label>
+				<input class="form-control" id="pq-public-key-size" name="publicKeySize" type="text" inputmode="numeric" autocomplete="off"/>
+				<button type="submit" class="btn btn-primary">Submit signature</button>
+			</form>
+			<div class="attack-feedback"></div>
+			<div class="attack-output"></div>
+		</div>
+	</div>
+
+	<!-- 5. migration steps -->
+	<div class="lesson-page-wrapper">
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-migration.adoc}"></div>
+	</div>
+
+	<!-- 6. quiz -->
+	<div class="lesson-page-wrapper">
+		<span id="quiz_id" data-quiz_id="pqmigrations"></span>
+		<link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}" />
+		<script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-quiz.adoc}"></div>
+		<div class="attack-container">
+			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+			<div class="container-fluid">
+				<form id="quiz-form" class="attack-form" method="POST" th:action="@{/crypto/pq/quiz}" role="form">
+					<div id="q_container"></div>
+					<input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT" />
+				</form>
+			</div>
+			<div class="attack-feedback"></div>
+			<div class="attack-output"></div>
+		</div>
+	</div>
+</body>
+</html>
