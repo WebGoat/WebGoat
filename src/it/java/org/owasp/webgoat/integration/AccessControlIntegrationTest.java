@@ -7,8 +7,8 @@ package org.owasp.webgoat.integration;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import java.util.Map;
-import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 class AccessControlIntegrationTest extends IntegrationTest {
 
@@ -31,7 +31,7 @@ class AccessControlIntegrationTest extends IntegrationTest {
         .contentType(ContentType.JSON)
         .get(webGoatUrlConfig.url("access-control/users-admin-fix"))
         .then()
-        .statusCode(HttpStatus.SC_FORBIDDEN);
+        .statusCode(HttpStatus.FORBIDDEN.value());
 
     // create user
     var userTemplate =
@@ -46,7 +46,7 @@ class AccessControlIntegrationTest extends IntegrationTest {
         .body(String.format(userTemplate, this.getUser(), this.getUser()))
         .post(webGoatUrlConfig.url("access-control/users"))
         .then()
-        .statusCode(HttpStatus.SC_OK);
+        .statusCode(HttpStatus.OK.value());
 
     // get the users
       var userHash =
