@@ -59,7 +59,7 @@ public class HttpBasicsExternalTest extends LessonTest {
                   MockMvcRequestBuilders.put("/HttpBasics/external?external=true")
                   .header("User-Agent", "Attacker")
                   .header("Content-Type", "application/x-www-form-urlencoded"))
-          .andExpect(status().isUnsupportedMediaType());
+          .andExpect(status().isBadRequest());
   }
 
   @Test
