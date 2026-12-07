@@ -7,6 +7,9 @@ package org.owasp.webgoat.lessons.jwt;
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AttackResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,12 +22,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class JWTQuiz implements AssignmentEndpoint {
 
   private final String[] solutions = {"Solution 1", "Solution 2"};
-  private final boolean[] guesses = new boolean[solutions.length];
+  // The marks of the last answers, per user: the controller is shared by all users.
+  private final Map<String, boolean[]> guesses = new ConcurrentHashMap<>();
 
   @PostMapping("/JWT/quiz")
   @ResponseBody
   public AttackResult completed(
+      @CurrentUsername String username,
       @RequestParam String[] question_0_solution, @RequestParam String[] question_1_solution) {
+    boolean[] results = new boolean[solutions.length];
     int correctAnswers = 0;
 
     String[] givenAnswers = {question_0_solution[0], question_1_solution[0]};
@@ -33,12 +39,13 @@ public class JWTQuiz implements AssignmentEndpoint {
       if (givenAnswers[i].contains(solutions[i])) {
         // answer correct
         correctAnswers++;
-        guesses[i] = true;
+        results[i] = true;
       } else {
         // answer incorrect
-        guesses[i] = false;
+        results[i] = false;
       }
     }
+    guesses.put(username, results);
 
     if (correctAnswers == solutions.length) {
       return success(this).build();
@@ -49,7 +56,7 @@ public class JWTQuiz implements AssignmentEndpoint {
 
   @GetMapping("/JWT/quiz")
   @ResponseBody
-  public boolean[] getResults() {
-    return this.guesses;
+  public boolean[] getResults(@CurrentUsername String username) {
+    return guesses.getOrDefault(username, new boolean[solutions.length]);
   }
 }

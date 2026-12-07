@@ -7,6 +7,9 @@ package org.owasp.webgoat.lessons.httpbasics;
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AttackResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,11 +23,13 @@ public class HttpBasicsQuiz implements AssignmentEndpoint {
 
   private final String[] solutions = {"Solution 2", "Solution 3", "Solution 1",
       "Solution 2", "Solution 3", "Solution 4", "Solution 4"};
-  boolean[] guesses = new boolean[solutions.length];
+  // The marks of the last answers, per user: the controller is shared by all users.
+  private final Map<String, boolean[]> guesses = new ConcurrentHashMap<>();
 
   @PostMapping("/HttpBasics/quiz")
   @ResponseBody
   public AttackResult completed(
+      @CurrentUsername String username,
       @RequestParam String[] question_0_solution,
       @RequestParam String[] question_1_solution,
       @RequestParam String[] question_2_solution,
@@ -32,6 +37,7 @@ public class HttpBasicsQuiz implements AssignmentEndpoint {
       @RequestParam String[] question_4_solution,
       @RequestParam String[] question_5_solution,
       @RequestParam String[] question_6_solution) {
+    boolean[] results = new boolean[solutions.length];
     int correctAnswers = 0;
 
     String[] givenAnswers = {
@@ -43,12 +49,13 @@ public class HttpBasicsQuiz implements AssignmentEndpoint {
       if (givenAnswers[i].contains(solutions[i])) {
         // answer correct
         correctAnswers++;
-        guesses[i] = true;
+        results[i] = true;
       } else {
         // answer incorrect
-        guesses[i] = false;
+        results[i] = false;
       }
     }
+    guesses.put(username, results);
 
     if (correctAnswers == solutions.length) {
       return success(this).build();
@@ -59,7 +66,7 @@ public class HttpBasicsQuiz implements AssignmentEndpoint {
 
   @GetMapping("/HttpBasics/quiz")
   @ResponseBody
-  public boolean[] getResults() {
-    return this.guesses;
+  public boolean[] getResults(@CurrentUsername String username) {
+    return guesses.getOrDefault(username, new boolean[solutions.length]);
   }
 }

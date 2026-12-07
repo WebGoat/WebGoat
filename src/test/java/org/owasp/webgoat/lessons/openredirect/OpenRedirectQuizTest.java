@@ -17,6 +17,7 @@ class OpenRedirectQuizTest {
   void correctAnswersSolveQuiz() {
     AttackResult result =
         quiz.submit(
+            "tom",
             new String[] {"Solution 0"},
             new String[] {"Solution 2"},
             new String[] {"Solution 0"},
@@ -29,12 +30,14 @@ class OpenRedirectQuizTest {
   void incorrectAnswerKeepsQuizUnsolvedAndUpdatesProgress() {
     AttackResult result =
         quiz.submit(
+            "tom",
             new String[] {"Solution 0"},
             new String[] {"Solution 1"},
             new String[] {"Solution 0"},
             new String[] {"Solution 0"});
 
     assertThat(result.assignmentSolved()).isFalse();
-    assertThat(quiz.results()).containsExactly(true, false, true, true);
+    assertThat(quiz.results("tom")).containsExactly(true, false, true, true);
+    assertThat(quiz.results("jerry")).containsExactly(false, false, false, false);
   }
 }
