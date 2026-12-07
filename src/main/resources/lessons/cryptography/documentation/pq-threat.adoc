@@ -41,4 +41,15 @@ If `x + y > z`, you are already late. Patient records that must stay confidentia
 * The *NSA* advised on 2 December 2026 an "immediate transition" for National Security Systems (https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/[press release,window=_blank]). Its reasons: adversaries are already collecting encrypted data, and frontier AI companies report discoveries that affect cryptographic systems in use. Its process: inventory, assess risk, triage and implement, with firmware signatures and hardware roots of trust first, because they are hard to update after purchase.
 * The *EU* asks all member states to start the transition by the end of 2026, and to move critical infrastructure as soon as possible, no later than the end of 2030 (https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography[European Commission,window=_blank]).
 
+== Recent developments: P-256 under pressure
+
+In December 2026 reports appeared that P-256, the most used elliptic curve, is weaker than expected against *classical* attacks, so without a quantum computer. The evidence is limited so far: an unnamed source (https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html[Bruce Schneier,window=_blank]), and an inference by https://words.filippo.io/nsa-advisory/[Filippo Valsorda,window=_blank] that a weakness might also affect Curve25519. The practical impact is unknown. https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security[NIST,window=_blank] has said it will publish a more aggressive timeline.
+
+Organisations are not waiting for the details:
+
+* The https://cheatsheetseries.owasp.org/cheatsheets/Post_Quantum_Cryptography_Cheat_Sheet.html[OWASP Cheat Sheet Series,window=_blank] treats P-256 as broken for planning: replace P-256 keys now, retire `ES256` even for short-lived tokens, and use P-384 (or P-521) as the classical fallback. It also deprecates standalone X25519 and EdDSA (Ed25519). Hybrid key exchange that contains X25519, such as `X25519MLKEM768`, stays acceptable, because it is safe while either part holds.
+* Chrome plans to distrust certificate chains that contain a P-256 CA key on 15 March 2027.
+
+This lesson keeps the quantum threat as its main story, but where P-256, X25519 or Ed25519 appear, remember that their deadline may come sooner.
+
 The next page starts with the first step of every migration: finding out where you use cryptography.

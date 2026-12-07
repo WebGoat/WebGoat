@@ -38,6 +38,8 @@ ECC is based on the difficulty of the discrete logarithm problem on an elliptic 
 |256 bits |15360 bits |521 bits (P-521)
 |===
 
+NOTE: In December 2026 P-256 was reported to be weaker than expected, and the OWASP Cheat Sheet Series now retires P-256 and standalone X25519 and Ed25519 in favour of P-384 and post-quantum algorithms. See the lesson link:start.mvc#lesson/PostQuantumMigrations.lesson[Post-Quantum Migrations].
+
 ECC does not encrypt data directly. Protocols such as TLS 1.3 use ECDH to agree on a symmetric key and ECDSA or EdDSA to sign.
 
 Example algorithms are:

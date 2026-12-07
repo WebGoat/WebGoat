@@ -39,7 +39,7 @@ During the transition you combine a classical and a post-quantum algorithm, so t
 * TLS 1.3: the group `X25519MLKEM768`, enabled by default in the major browsers and in OpenSSL 3.5. `SecP384r1MLKEM1024` is the stronger variant.
 * SSH: `mlkem768x25519-sha256`, the default key exchange since OpenSSH 10.0.
 
-Hybrid key exchange is the first thing to deploy, because it stops "harvest now, decrypt later".
+Hybrid key exchange is the first thing to deploy, because it stops "harvest now, decrypt later". It does not make the certificate or the handshake signature quantum-safe: authentication is a separate migration.
 
 == The interim step: ECC P-384
 
