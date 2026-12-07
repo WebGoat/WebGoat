@@ -85,7 +85,7 @@
     <jaxb.version>2.3.1</jaxb.version>
     <jjwt.version>0.9.1</jjwt.version>
     <jose4j.version>0.9.6</jose4j.version>
-    <jquery-ui.version>1.14.1</jquery-ui.version>
+    <jquery-ui.version>1.14.2</jquery-ui.version>
     <jquery.version>4.0.0</jquery.version>
     <jsoup.version>1.23.2</jsoup.version>
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
