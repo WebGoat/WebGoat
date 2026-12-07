@@ -46,4 +46,18 @@ class LessonTemplateLessonUITest extends PlaywrightTest {
     assertThat(lesson.output()).containsText("Custom Output");
     lesson.assertSolved(6);
   }
+
+  @Test
+  @DisplayName("the example quiz marks wrong and correct answers")
+  void solveQuiz() {
+    lesson.goToPage(7);
+    lesson.answerQuiz(0, 2);
+    assertThat(lesson.quizQuestions("incorrect")).hasCount(1);
+    assertThat(lesson.quizQuestions("correct")).hasCount(1);
+    lesson.assertNotSolved(7);
+
+    lesson.answerQuiz(1, 2);
+    assertThat(lesson.quizQuestions("correct")).hasCount(2);
+    lesson.assertSolved(7);
+  }
 }

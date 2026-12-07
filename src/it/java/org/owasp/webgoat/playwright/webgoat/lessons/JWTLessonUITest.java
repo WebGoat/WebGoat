@@ -140,11 +140,11 @@ class JWTLessonUITest extends PlaywrightTest {
   @DisplayName("the quiz marks wrong and correct answers")
   void solveQuiz() {
     lesson.goToPage(8);
-    lesson.answerQuiz(2, 2);
+    lesson.answerQuiz(1, 1);
     assertThat(lesson.quizQuestions("incorrect")).hasCount(1);
     lesson.assertNotSolved(8);
 
-    lesson.answerQuiz(1, 2);
+    lesson.answerQuiz(0, 1);
     assertThat(lesson.quizQuestions("correct")).hasCount(2);
     lesson.assertSolved(8);
   }

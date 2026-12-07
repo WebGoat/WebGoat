@@ -83,11 +83,11 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
   @DisplayName("the quiz marks wrong and correct answers")
   void solveQuiz() {
     lesson.goToPage(6);
-    lesson.answerQuiz(1, 3, 2, 3, 4);
+    lesson.answerQuiz(0, 2, 1, 2, 3);
     assertThat(lesson.quizQuestions("incorrect")).hasCount(1);
     lesson.assertNotSolved(6);
 
-    lesson.answerQuiz(4, 3, 2, 3, 4);
+    lesson.answerQuiz(3, 2, 1, 2, 3);
     assertThat(lesson.quizQuestions("correct")).hasCount(5);
     lesson.assertSolved(6);
   }

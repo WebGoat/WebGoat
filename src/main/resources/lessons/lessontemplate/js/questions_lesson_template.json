@@ -1,0 +1,20 @@
+{
+  "questions": [
+    {
+      "text": "Where are the right answers of a quiz?",
+      "solutions": [
+        "In the questions file, next to each choice",
+        "In the Java class of the quiz, on the server",
+        "In the lesson HTML"
+      ]
+    },
+    {
+      "text": "What does a lesson page need to show a quiz?",
+      "solutions": [
+        "A script and a stylesheet for the quiz",
+        "Its own JavaScript that draws the questions",
+        "An empty element with data-quiz inside an attack form"
+      ]
+    }
+  ]
+}

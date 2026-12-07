@@ -49,17 +49,17 @@ public class HttpBasicsLessonPage extends LessonPage {
 
     public void solveQuiz(boolean correct) {
         Page page = getPage();
-        page.waitForSelector("#q_container input[name='question_0_solution']");
-        page.locator("#question_0_2_input").check();
-        page.locator("#question_1_3_input").check();
-        page.locator("#question_2_1_input").check();
-        page.locator("#question_3_2_input").check();
-        page.locator("#question_4_3_input").check();
-        page.locator("#question_5_4_input").check();
+        page.waitForSelector("[data-quiz] input[name='question_0_solution']");
+        page.locator(".quiz_question[data-question='0'] input[value='1']").check();
+        page.locator(".quiz_question[data-question='1'] input[value='2']").check();
+        page.locator(".quiz_question[data-question='2'] input[value='0']").check();
+        page.locator(".quiz_question[data-question='3'] input[value='1']").check();
+        page.locator(".quiz_question[data-question='4'] input[value='2']").check();
+        page.locator(".quiz_question[data-question='5'] input[value='3']").check();
         if (!correct) {
-            page.locator("#question_6_3_input").check();
+            page.locator(".quiz_question[data-question='6'] input[value='2']").check();
         } else {
-            page.locator("#question_6_4_input").check();
+            page.locator(".quiz_question[data-question='6'] input[value='3']").check();
         }
 
         page.locator("#quiz-form input[type='SUBMIT']").click();
