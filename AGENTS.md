@@ -13,7 +13,7 @@
 - REST Assured 6.2.0 and Playwright 1.64.0 for integration/UI tests.
 - Bootstrap 5.3.5, Bootstrap Icons 1.13.1, jQuery 4.0.0 and jQuery UI 1.14.1 (webjars) provide the browser UI.
 - The shell is plain ES modules in `static/js/goatApp/`; there is no Node or front-end build step.
-- Google Java Format runs through Spotless 3.10.3.
+- Google Java Format runs through Spotless 3.11.0.
 - Maven Checkstyle Plugin 3.6.0 and Maven PMD Plugin 3.15.0 enforce rules.
 - Default endpoints: WebGoat `/WebGoat` on 8080; WebWolf `/WebWolf` on 9090.
 
