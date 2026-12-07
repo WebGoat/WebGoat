@@ -65,7 +65,7 @@
     <asciidoctorj.version>3.0.1</asciidoctorj.version>
     <bootstrap-icons.version>1.13.1</bootstrap-icons.version>
     <bootstrap.version>5.3.5</bootstrap.version>
-    <bouncycastle.version>1.85</bouncycastle.version>
+    <bouncycastle.version>1.86</bouncycastle.version>
     <cglib.version>3.3.0</cglib.version>
     <!-- do not update necessary for lesson -->
     <checkstyle.version>3.6.0</checkstyle.version>
@@ -74,7 +74,7 @@
     <commons-io.version>2.22.0</commons-io.version>
     <commons-lang3.version>3.14.0</commons-lang3.version>
     <commons-text.version>1.15.0</commons-text.version>
-    <guava.version>33.7.2-jre</guava.version>
+    <guava.version>33.8.0-jre</guava.version>
     <!-- A new log file per run, so the start of this run's server is in it (the Log Spoofing test reads it). -->
     <it.log.file>${project.build.directory}/webgoat-it-${maven.build.timestamp}.log</it.log.file>
     <!-- Browser test classes run in parallel, each thread with its own users; -Dit.parallel=false runs them one by one. -->
@@ -105,7 +105,7 @@
     <!-- rest-assured is no longer managed by the Spring Boot 4 BOM; 6.x is built for the
          Groovy 5 that Spring Boot 4 ships (5.x targets Groovy 4 and fails at runtime). -->
     <rest-assured.version>6.2.0</rest-assured.version>
-    <spotless-maven-plugin.version>3.10.3</spotless-maven-plugin.version>
+    <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
     <waittimeForServerStart>60</waittimeForServerStart>
     <webdriver.version>6.4.0</webdriver.version>
     <webgoat.context>/WebGoat</webgoat.context>
@@ -244,7 +244,7 @@
       <dependency>
         <groupId>org.jruby</groupId>
         <artifactId>jruby</artifactId>
-        <version>10.1.2.0</version>
+        <version>10.1.3.0</version>
       </dependency>
       <dependency>
         <groupId>com.microsoft.playwright</groupId>
@@ -683,7 +683,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.6.3</version>
+        <version>3.7.0</version>
         <executions>
           <execution>
             <id>restrict-log4j-versions</id>
