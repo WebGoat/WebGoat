@@ -41,7 +41,8 @@ public class UserProgress {
   }
 
   /**
-   * Returns an existing lesson progress or create a new one based on the lesson
+   * Returns an existing lesson progress, following the assignments the lesson has now, or create a
+   * new one based on the lesson
    *
    * @param lesson the lesson
    * @return a lesson tracker created if not already present
@@ -54,6 +55,7 @@ public class UserProgress {
       lessonProgress.add(newLessonTracker);
       return newLessonTracker;
     } else {
+      progress.get().followAssignmentsOf(lesson);
       return progress.get();
     }
   }
