@@ -355,13 +355,14 @@ class ShellUITest extends PlaywrightTest {
           "SqlInjectionAdvanced",
           "WebAuthn"
         })
-    @DisplayName("all quizzes look the same and do not use an old stylesheet or script")
+    @DisplayName("all quizzes look the same, drawn by the shell without a stylesheet or script of their own")
     void quizzes(String lesson, Browser browser) {
       var shell = new ShellPage(Authentication.tweety(browser));
       shell.open(new LessonName(lesson));
 
       var page = shell.getPage();
-      assertThat(page.locator("link[href*='/css/quiz.css?v=']")).hasCount(1);
+      assertThat(page.locator("link[href*='/css/quiz.css'], script[src*='/js/quiz.js']"))
+          .hasCount(0);
       assertThat(page.locator(".attack-container.quiz .attack-feedback")).hasCount(1);
       var question = page.locator(".quiz_question.lesson-question").first();
       assertThat(question.locator("legend")).hasText(Pattern.compile("^1\\."));

@@ -76,6 +76,9 @@
 - Use Bootstrap 5 classes and Bootstrap Icons in lesson HTML; there is no Bootstrap 3 layer.
 - `.attack-form`, `.attack-container`, `.attack-feedback`, `.attack-output`, `.lesson-page-wrapper`
   and the `hidden` class are the contract between lessons and the shell.
+- A quiz extends `Quiz` (container) with the right answers; the questions are in
+  `lessons/<lesson>/js/questions_<id>.json` and the page has `<div class="quiz" data-quiz="<id>">`
+  inside its `.attack-form`. `QuizzesTest` checks that the three fit; see the lesson template.
 - When a lesson CSS or JS file changes, add `(v=${@environment.getProperty('webgoat.build.version')})`
   to its link, so browsers do not use an old copy.
 - jQuery 2.1.4 and jQuery UI 1.10.4 in `static/js/libs/` are deliberately old for a lesson; do not

@@ -226,21 +226,21 @@ class PromptInjectionLessonTest extends LessonTest {
     mockMvc
         .perform(
             post("/PromptInjection/quiz")
-                .param("question_0_solution", "Solution 1")
-                .param("question_1_solution", "Solution 2")
-                .param("question_2_solution", "Solution 0")
-                .param("question_3_solution", "Solution 3")
-                .param("question_4_solution", "Solution 1"))
+                .param("question_0_solution", "1")
+                .param("question_1_solution", "2")
+                .param("question_2_solution", "0")
+                .param("question_3_solution", "3")
+                .param("question_4_solution", "1"))
         .andExpect(jsonPath("$.lessonCompleted", is(true)));
 
     mockMvc
         .perform(
             post("/PromptInjection/quiz")
-                .param("question_0_solution", "Solution 0")
-                .param("question_1_solution", "Solution 2")
-                .param("question_2_solution", "Solution 0")
-                .param("question_3_solution", "Solution 3")
-                .param("question_4_solution", "Solution 1"))
+                .param("question_0_solution", "0")
+                .param("question_1_solution", "2")
+                .param("question_2_solution", "0")
+                .param("question_3_solution", "3")
+                .param("question_4_solution", "1"))
         .andExpect(jsonPath("$.lessonCompleted", is(false)));
   }
 

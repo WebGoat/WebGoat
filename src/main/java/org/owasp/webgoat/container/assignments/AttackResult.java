@@ -6,6 +6,8 @@ package org.owasp.webgoat.container.assignments;
 
 import static org.apache.commons.text.StringEscapeUtils.escapeJson;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.util.List;
 import lombok.Getter;
 import org.owasp.webgoat.container.i18n.PluginMessages;
 
@@ -19,6 +21,10 @@ public class AttackResult {
   private Object[] outputArgs;
   private final String assignment;
   private final boolean attemptWasMade;
+
+  /** For a quiz: per question whether the answer was right, in the order of the questions. */
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  private List<Boolean> marks;
 
   private AttackResult(
       boolean lessonCompleted,
@@ -54,12 +60,18 @@ public class AttackResult {
     return lessonCompleted;
   }
 
+  AttackResult withMarks(List<Boolean> marks) {
+    this.marks = marks == null ? null : List.copyOf(marks);
+    return this;
+  }
+
   public AttackResult apply(PluginMessages pluginMessages) {
     return new AttackResult(
-        lessonCompleted,
-        pluginMessages.getMessage(feedback, feedback, feedbackArgs),
-        pluginMessages.getMessage(output, output, outputArgs),
-        assignment,
-        attemptWasMade);
+            lessonCompleted,
+            pluginMessages.getMessage(feedback, feedback, feedbackArgs),
+            pluginMessages.getMessage(output, output, outputArgs),
+            assignment,
+            attemptWasMade)
+        .withMarks(marks);
   }
 }

@@ -186,11 +186,11 @@ class WebAuthnLessonTest extends LessonTest {
     mockMvc
         .perform(
             post("/WebAuthn/quiz")
-                .param("question_0_solution", "Solution 2: User enumeration")
-                .param("question_1_solution", "Solution 2")
-                .param("question_2_solution", "Solution 2")
-                .param("question_3_solution", "Solution 2")
-                .param("question_4_solution", "Solution 1"))
+                .param("question_0_solution", "1")
+                .param("question_1_solution", "1")
+                .param("question_2_solution", "1")
+                .param("question_3_solution", "1")
+                .param("question_4_solution", "0"))
         .andExpect(jsonPath("$.lessonCompleted", is(true)));
   }
 

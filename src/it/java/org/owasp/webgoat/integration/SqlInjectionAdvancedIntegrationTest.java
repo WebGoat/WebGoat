@@ -47,19 +47,17 @@ public class SqlInjectionAdvancedIntegrationTest extends IntegrationTest {
     params.clear();
     params.put(
         "question_0_solution",
-        "Solution 4: A statement has got values instead of a prepared statement");
-    params.put("question_1_solution", "Solution 3: ?");
+        "3");
+    params.put("question_1_solution", "2");
     params.put(
         "question_2_solution",
-        "Solution 2: Prepared statements are compiled once by the database management system"
-            + " waiting for input and are pre-compiled this way.");
+        "1");
     params.put(
         "question_3_solution",
-        "Solution 3: Placeholders can prevent that the users input gets attached to the SQL query"
-            + " resulting in a seperation of code and data.");
+        "2");
     params.put(
         "question_4_solution",
-        "Solution 4: The database registers 'Robert' ); DROP TABLE Students;--'.");
+        "3");
     checkAssignment(webGoatUrlConfig.url("SqlInjectionAdvanced/quiz"), params, true);
 
     checkResults("SqlInjectionAdvanced");

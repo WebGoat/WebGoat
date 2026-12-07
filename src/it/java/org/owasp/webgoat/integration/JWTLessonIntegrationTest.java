@@ -299,8 +299,8 @@ public class JWTLessonIntegrationTest extends IntegrationTest {
 
   private void quiz() {
     Map<String, Object> params = new HashMap<>();
-    params.put("question_0_solution", "Solution 1");
-    params.put("question_1_solution", "Solution 2");
+    params.put("question_0_solution", "0");
+    params.put("question_1_solution", "1");
 
     checkAssignment(webGoatUrlConfig.url("JWT/quiz"), params, true);
   }

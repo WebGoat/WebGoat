@@ -10,7 +10,8 @@
  * - the response is an AttackResult; `feedback` and `output` go through
  *   `polyglot.t()` into `.attack-feedback` / `.attack-output` of the
  *   surrounding `.attack-container`;
- * - `.assignment-success i` next to the form loses `hidden` when solved.
+ * - `.assignment-success i` next to the form loses `hidden` when solved;
+ * - the `marks` of a quiz colour its questions (see `quiz.js`).
  *
  * Feedback and output are inserted with jQuery `.html()` on purpose: several
  * lessons (XSS) reflect markup in them and rely on it being rendered.
@@ -20,6 +21,7 @@ import { h, mount } from '../core/dom.js';
 import { customJs, jQuery } from '../core/globals.js';
 import { t } from '../core/i18n.js';
 import { Assignment } from '../domain/lesson.js';
+import { showMarks } from './quiz.js';
 
 /**
  * @typedef {object} AttackResult
@@ -28,6 +30,7 @@ import { Assignment } from '../domain/lesson.js';
  * @property {boolean} [attemptWasMade]
  * @property {boolean} [assignmentCompleted]
  * @property {boolean} [lessonCompleted]
+ * @property {boolean[]} [marks] per question of a quiz whether the answer was right
  */
 
 /** Names of the form attributes that are part of the lesson contract. */
@@ -126,6 +129,7 @@ async function submit(form, options) {
   const result = await response.json().catch(() => ({}));
   render(container, '.attack-feedback', result.feedback ?? '');
   render(container, '.attack-output', result.output ?? '');
+  showMarks(form, result.marks);
 
   const outcome = outcomeOf(result);
   highlightResponse(container, outcome);

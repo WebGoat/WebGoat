@@ -1,0 +1,53 @@
+=== Add a quiz
+
+A quiz checks what the user learned in the lesson. WebGoat draws the questions, sends the answers and marks each
+question as right or wrong; a lesson only provides three small pieces.
+
+*1. The questions*, in `src/main/resources/lessons/{lessonName}/js/questions_{id}.json`. The id must be unique in
+WebGoat, because all lessons share one folder for these files:
+
+[source,json]
+----
+{
+  "questions": [
+    {
+      "text": "Where are the right answers of a quiz?",
+      "solutions": ["In the questions file", "In the Java class of the quiz", "In the lesson HTML"]
+    }
+  ]
+}
+----
+
+This file is public, so it has no answers.
+
+*2. The answers*, in a class that extends `Quiz`. Per question, it gives the index of the right choice, starting at 0:
+
+[source,java]
+----
+@RestController
+public class SampleQuiz extends Quiz {
+
+  public SampleQuiz() {
+    super("lesson_template", 1, 2); // <1>
+  }
+
+  @PostMapping("/lesson-template/quiz")
+  public AttackResult answer(@RequestParam Map<String, String> answers) {
+    return check(answers).build(); // <2>
+  }
+}
+----
+<1> The id of the questions file, then the right choice of each question
+<2> Use `check(answers, "solved.key", "failed.key")` for feedback of your own
+
+*3. The page*, with an empty element with `data-quiz` inside an attack form:
+
+[source,html]
+----
+<form class="attack-form" method="POST" th:action="@{/lesson-template/quiz}">
+    <div class="quiz" data-quiz="lesson_template"></div>
+    <input class="btn btn-primary" value="Submit answers" type="SUBMIT"/>
+</form>
+----
+
+`QuizzesTest` checks that these three pieces fit together. Try it below.
