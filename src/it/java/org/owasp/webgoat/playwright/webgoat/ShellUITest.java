@@ -456,6 +456,27 @@ class ShellUITest extends PlaywrightTest {
     assertThat(shell.getHintContent()).hasText("You can use developer tools in your browser to inspect the HTML source");
   }
 
+  @Test
+  @DisplayName("hints show the addresses of this WebGoat and WebWolf and the user's name")
+  void hintsWithAddresses(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.openHash("lesson/XXE.lesson/10");
+    shell.showHintsButton().click();
+    for (int hint = 1; hint < 4; hint++) {
+      shell.nextHint().click();
+    }
+
+    assertThat(shell.getHintContent())
+        .containsText(Pattern.compile("https?://[^/\\s]+:\\d+/WebGoat/xxe/sampledtd"));
+    shell.nextHint().click();
+    assertThat(shell.getHintContent())
+        .containsText(
+            Pattern.compile(
+                "https?://[^/\\s]+:\\d+/WebWolf/files/%s/test\\.dtd"
+                    .formatted(Authentication.getSylvester().name())));
+    assertThat(shell.getHintContent()).not().containsText("[[");
+  }
+
   @Nested
   @DisplayName("Live updates")
   class LiveUpdates {
