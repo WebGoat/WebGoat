@@ -787,7 +787,9 @@ class ShellUITest extends PlaywrightTest {
     other.hover();
     assertThat(other).hasCSS("background-color", accent);
 
-    // Re-rendering the menu keeps the keyboard focus on the category.
+    // Re-rendering the menu keeps the keyboard focus on the category. Wait until the lesson has
+    // loaded first: its scripts load synchronously, and Firefox drops a key press meanwhile.
+    assertThat(shell.currentPageLink()).hasText("1");
     category.press("Enter");
     assertThat(category).hasAttribute("aria-expanded", "false");
     assertThat(category).isFocused();

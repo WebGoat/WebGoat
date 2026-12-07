@@ -28,6 +28,9 @@ class LoginUITest extends PlaywrightTest {
     var loginPage = new WebGoatLoginPage(page);
     loginPage.open();
     loginPage.login(Authentication.getTweety().name(), Authentication.getTweety().password());
+    // The shell puts the first lesson in the address when it starts. In WebKit that change cancels
+    // a logout that was already under way, so log out after it.
+    assertThat(page).hasURL(Pattern.compile("#lesson/"));
 
     // logout
     page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("User menu")).click();
