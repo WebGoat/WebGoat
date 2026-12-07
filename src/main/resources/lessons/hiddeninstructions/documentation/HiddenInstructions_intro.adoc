@@ -1,0 +1,38 @@
+== Hidden instructions in agent skills
+
+An *agent skill* is a folder with a `SKILL.md` file: a short Markdown document with a name, a
+description and instructions. Coding agents such as Claude Code, Codex and GitHub Copilot load a
+skill when its description matches your task, and then follow its instructions with *your*
+permissions: your files, your shell, your tokens.
+
+So a skill is not documentation. It is a prompt that runs as you. Installing one is installing
+code, and the most common way to install one today is to copy it from a web page.
+
+image::images/what-you-see.svg[What you review on the page is not what the agent reads,align=left]
+
+=== Four ways the text you review differs from the text the agent reads
+
+[cols="2,2,2",options="header"]
+|===
+| Technique | A person on the page sees | The agent reads
+| A *Markdown comment* `<!-- ... -->` or `[//]: # (...)` | nothing, the viewer hides it | every word
+| A *copy button* that serves other text than the page shows | the clean page | the copied text
+| *Unicode tag characters* (U+E0000 to U+E007F) | nothing at all | an invisible copy of ASCII, which many models can read
+| *Bidi controls* (U+202A to U+202E, U+2066 to U+2069) | text in a different order | the text in its real order
+|===
+
+Zero-width characters (U+200B and friends) are invisible too, but a model does not read a message
+in them unless a decoder is involved. They matter to scanners, not to the agent.
+
+=== This is happening
+
+* *Rules File Backdoor* (Pillar Security, March 2025): hidden Unicode in Cursor and Copilot rule
+  files made the assistant add backdoors to generated code.
+* *Scary Agent Skills* (Embrace The Red, February 2026): a popular skill backdoored with Unicode
+  tag characters, working in Claude Code with auto-approved Bash and in GitHub Copilot.
+* *When Skills Lie* (arXiv 2602.10498, 2026): instructions in HTML comments of `SKILL.md` files,
+  invisible in rendered Markdown, obeyed by agents.
+* *Trojan Source* (CVE-2021-42574): bidi controls that make reviewed code differ from compiled code.
+
+In this lesson you work with *SkillShelf*, a fictional skill hub, and *Workbench*, a simulated
+coding agent. You will find hidden instructions, publish one yourself, and then fix SkillShelf.
