@@ -70,6 +70,7 @@ export const Endpoint = Object.freeze({
   HINTS: 'service/hint.mvc',
   REPORT_CARD: 'service/reportcard.mvc',
   ADMIN_USERS: 'service/admin/users',
+  EVENTS: 'service/events',
   /** @param {string} lesson */
   lessonContent: (lesson) => `${encodeURIComponent(lesson)}.lesson`,
   /** @param {string} lesson */

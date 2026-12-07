@@ -16,6 +16,9 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -384,9 +387,8 @@ class ShellUITest extends PlaywrightTest {
       page.mouse().down();
       var answer = RequestOptions.create().setForm(FormData.create().set("person", "goat"));
       assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), answer)).isOK();
-      // The page asks for the progress every 5 seconds.
-      assertThat(page.locator(".attack-link.solved-true"))
-          .hasCount(1, new LocatorAssertions.HasCountOptions().setTimeout(15_000));
+      // The server tells the page that the progress changed.
+      assertThat(page.locator(".attack-link.solved-true")).hasCount(1);
       page.mouse().up();
 
       assertThat(page).hasURL(Pattern.compile("HttpBasics\\.lesson/2$"));
@@ -452,6 +454,146 @@ class ShellUITest extends PlaywrightTest {
 
     shell.previousHint().click();
     assertThat(shell.getHintContent()).hasText("You can use developer tools in your browser to inspect the HTML source");
+  }
+
+  @Nested
+  @DisplayName("Live updates")
+  class LiveUpdates {
+
+    // What the old shell asked for every few seconds.
+    private static final Pattern POLLED =
+        Pattern.compile(".*/(service/lessonmenu\\.mvc|service/lessonoverview\\.mvc/.*|mail/count)$");
+
+    private static final RequestOptions ANSWER =
+        RequestOptions.create().setForm(FormData.create().set("person", "goat"));
+
+    @Test
+    @DisplayName("the page does not ask for changes, and the server tells it about an answer from elsewhere")
+    void answerFromElsewhere(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.resetLesson(HTTP_BASICS);
+      shell.open(HTTP_BASICS);
+      var page = shell.getPage();
+      List<String> requests = new CopyOnWriteArrayList<>();
+      page.onRequest(
+          request -> {
+            if (POLLED.matcher(request.url()).matches()) requests.add(request.url());
+          });
+      waitUntilQuiet(page, requests);
+      requests.clear();
+      page.reload();
+      // The mail count is loaded when the page starts, and again when the event stream is ready.
+      page.waitForCondition(
+          () -> requests.stream().filter(url -> url.endsWith("/mail/count")).count() >= 2);
+      waitUntilQuiet(page, requests);
+      assertThat(page.locator(".attack-link.solved-true")).hasCount(0);
+
+      // Longer than the 5 seconds the old shell waited between two questions.
+      var asked = requests.size();
+      page.waitForTimeout(6_000);
+      assertThat(requests).hasSize(asked);
+
+      // Answered outside the page, as with curl or ZAP.
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), ANSWER)).isOK();
+      assertThat(page.locator(".attack-link.solved-true")).hasText("2");
+    }
+
+    /** Waits until the page has asked nothing for a while, at most about 15 seconds. */
+    private static void waitUntilQuiet(Page page, List<String> requests) {
+      for (int i = 0; i < 10; i++) {
+        var asked = requests.size();
+        page.waitForTimeout(1_500);
+        if (requests.size() == asked) return;
+      }
+    }
+
+    @Test
+    @DisplayName("a tab in the background closes its stream and catches up when it is shown again")
+    void backgroundTab(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.resetLesson(HTTP_BASICS);
+      shell.open(HTTP_BASICS);
+      var page = shell.getPage();
+      List<String> streams = new CopyOnWriteArrayList<>();
+      List<String> requests = new CopyOnWriteArrayList<>();
+      page.onRequest(
+          request -> {
+            if (request.url().endsWith("/service/events")) streams.add(request.url());
+            if (POLLED.matcher(request.url()).matches()) requests.add(request.url());
+          });
+      waitUntilQuiet(page, requests);
+      streams.clear();
+      page.reload();
+      page.waitForCondition(() -> streams.size() == 1);
+      // The lesson has loaded and the stream is ready.
+      waitUntilQuiet(page, requests);
+      assertThat(page.locator(".attack-link.solved-true")).hasCount(0);
+
+      setHidden(page, true);
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), ANSWER)).isOK();
+      // The page no longer listens, so it does not hear about the answer.
+      page.waitForTimeout(2_000);
+      assertThat(page.locator(".attack-link.solved-true")).hasCount(0);
+
+      setHidden(page, false);
+      page.waitForCondition(() -> streams.size() == 2);
+      assertThat(page.locator(".attack-link.solved-true")).hasText("2");
+    }
+
+    private static void setHidden(Page page, boolean hidden) {
+      page.evaluate(
+          """
+          hidden => {
+            Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+            document.dispatchEvent(new Event('visibilitychange'));
+          }""",
+          hidden);
+    }
+
+    @Test
+    @DisplayName("new mail and reading it update the mailbox button")
+    void mail(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.open(HTTP_BASICS);
+      var page = shell.getPage();
+      var badge = page.locator("#mailbox-count");
+
+      // Opening the mailbox marks all mail as read.
+      assertThat(page.request().get(webGoatUrl("mail"))).isOK();
+      assertThat(badge).isHidden();
+
+      var mail =
+          RequestOptions.create()
+              .setData(
+                  Map.of(
+                      "recipient", Authentication.getTweety().name(),
+                      "sender", "webgoat@webgoat.org",
+                      "title", "Live updates",
+                      "contents", "Hello"));
+      assertThat(page.request().post(webGoatUrl("mail"), mail)).isOK();
+      assertThat(badge).hasText("1");
+
+      assertThat(page.request().get(webGoatUrl("mail"))).isOK();
+      assertThat(badge).isHidden();
+    }
+
+    @Test
+    @DisplayName("without server-sent events, for example behind a proxy, the page asks every few seconds")
+    void fallBackToPolling(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.resetLesson(HTTP_BASICS);
+      var page = shell.getPage();
+      page.route(
+          "**/service/events", route -> route.fulfill(new Route.FulfillOptions().setStatus(404)));
+      shell.open(HTTP_BASICS);
+      page.reload();
+      assertThat(page.locator(".attack-link.solved-true")).hasCount(0);
+
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), ANSWER)).isOK();
+
+      assertThat(page.locator(".attack-link.solved-true"))
+          .hasText("2", new LocatorAssertions.HasTextOptions().setTimeout(15_000));
+    }
   }
 
   @Nested

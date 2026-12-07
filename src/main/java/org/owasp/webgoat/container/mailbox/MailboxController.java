@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.owasp.webgoat.container.events.ShellEvent;
+import org.owasp.webgoat.container.events.ShellEvents;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
@@ -30,6 +32,7 @@ import org.springframework.web.servlet.ModelAndView;
 public class MailboxController {
 
   private final MailboxRepository mailboxRepository;
+  private final ShellEvents shellEvents;
 
   @GetMapping("/mail")
   public ModelAndView mail(Authentication authentication, Model model) {
@@ -42,6 +45,7 @@ public class MailboxController {
       // Opening the mailbox marks everything as read, clearing the unread badge on the button.
       emails.stream().filter(email -> !email.isRead()).forEach(email -> email.setRead(true));
       mailboxRepository.saveAll(emails);
+      shellEvents.publish(username, ShellEvent.MAIL);
     }
     modelAndView.setViewName("mailbox");
     model.addAttribute("username", username);
@@ -62,11 +66,13 @@ public class MailboxController {
     // 3 deserializes via the all-args constructor, which bypasses the field's default initializer.
     email.setTime(LocalDateTime.now());
     mailboxRepository.save(email);
+    shellEvents.publish(email.getRecipient(), ShellEvent.MAIL);
   }
 
   @DeleteMapping("/mail")
   @ResponseStatus(HttpStatus.ACCEPTED)
   public void deleteAllMail() {
     mailboxRepository.deleteAll();
+    shellEvents.publishToAll(ShellEvent.MAIL);
   }
 }

@@ -4,6 +4,8 @@
  */
 package org.owasp.webgoat.container.service;
 
+import org.owasp.webgoat.container.events.ShellEvent;
+import org.owasp.webgoat.container.events.ShellEvents;
 import java.util.List;
 import java.util.function.Function;
 import lombok.AllArgsConstructor;
@@ -31,6 +33,7 @@ public class RestartLessonService {
   private final UserProgressRepository userTrackerRepository;
   private final Function<String, Flyway> flywayLessons;
   private final List<Initializable> lessonsToInitialize;
+  private final ShellEvents shellEvents;
 
   @GetMapping(path = "/service/restartlesson.mvc/{lesson}")
   @ResponseStatus(value = HttpStatus.OK)
@@ -47,5 +50,6 @@ public class RestartLessonService {
     flyway.migrate();
 
     lessonsToInitialize.forEach(i -> i.initialize(user));
+    shellEvents.publish(user.getUsername(), ShellEvent.PROGRESS);
   }
 }
