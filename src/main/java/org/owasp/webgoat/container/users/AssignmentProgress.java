@@ -22,7 +22,6 @@ public class AssignmentProgress {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  /** Stored once at startup, see {@link org.owasp.webgoat.container.lessons.AssignmentRepository}. */
   @Getter @ManyToOne private Assignment assignment;
 
   @Getter private boolean solved;
