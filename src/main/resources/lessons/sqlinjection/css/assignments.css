@@ -91,6 +91,7 @@
     min-height: 32px;
     margin-top: 12px;
     color: var(--bs-secondary-color);
+    font-size: 13px;
 }
 
 .sql-blind-answer[data-state='error'] {
@@ -107,11 +108,12 @@
     flex: none;
     gap: 4px;
     align-items: center;
-    padding: 2px 10px;
+    min-width: 112px;
+    padding: 0 8px;
     border: 1px solid;
     border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     white-space: nowrap;
 }
 
@@ -151,11 +153,4 @@
     padding: 6px 0;
     border-bottom: 1px dashed var(--bs-border-color);
     font-size: 13px;
-}
-
-.sql-blind-history .sql-blind-badge {
-    min-width: 112px;
-    padding: 0 8px;
-    font-size: 12px;
-    font-weight: 500;
 }
