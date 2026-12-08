@@ -8,6 +8,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.AriaRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -61,13 +62,24 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
   @DisplayName("the stock check answers true or false questions about the staff coupon")
   void readStaffCouponBlind() {
     lesson.goToPage(4);
-    Locator stock = lesson.getVisibleLessonPage().locator("#blind-stock-result");
-    lesson.field("article_id").fill("4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'a'");
+    var page = lesson.getVisibleLessonPage();
+    Locator stock = page.locator("#blind-stock-result");
+    page.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("#3 Hay bale")).click();
+    assertThat(stock).hasAttribute("data-state", "out");
+
+    var wrong = "4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'a'";
+    lesson.field("article_id").fill(wrong);
     lesson.button("Check stock").click();
-    assertThat(stock).hasText("This article is not in stock.");
-    lesson.field("article_id").fill("4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'w'");
+    assertThat(stock).hasAttribute("data-state", "out");
+    assertThat(stock).containsText("Not in stock");
+    assertThat(stock.locator("code")).hasText(wrong);
+
+    var right = "4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'w'";
+    lesson.field("article_id").fill(right);
     lesson.button("Check stock").click();
-    assertThat(stock).hasText("This article is in stock.");
+    assertThat(stock).hasAttribute("data-state", "in");
+    assertThat(stock.locator("code")).hasText(right);
+    assertThat(page.locator("#blind-stock-history > li")).hasCount(3);
 
     lesson.field("coupon_code").fill("wrong");
     lesson.button("Redeem").click();

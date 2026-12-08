@@ -13,14 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * The stock check of the shop in the blind SQL injection assignment. The article id is
  * concatenated into the query on purpose. The response only says whether the article is in
- * stock, and a broken query looks like an unknown article, so the learner can only ask the
- * database true or false questions.
+ * stock, and a broken query looks like an article that is not in stock, so the learner can only
+ * ask the database true or false questions.
  */
 @RestController
 public class SqlInjectionAdvancedBlindArticle {
 
-  static final String IN_STOCK = "This article is in stock.";
-  static final String NOT_FOUND = "This article is not in stock.";
+  record Stock(boolean inStock) {}
 
   private final LessonDataSource dataSource;
 
@@ -29,14 +28,14 @@ public class SqlInjectionAdvancedBlindArticle {
   }
 
   @GetMapping("/SqlInjectionAdvanced/blind/article")
-  public String inStock(@RequestParam String id) {
+  public Stock inStock(@RequestParam String id) {
     var query = "SELECT name FROM articles WHERE in_stock = true AND article_id = " + id;
     try (var connection = dataSource.getConnection();
         var statement = connection.createStatement();
         var resultSet = statement.executeQuery(query)) {
-      return resultSet.next() ? IN_STOCK : NOT_FOUND;
+      return new Stock(resultSet.next());
     } catch (SQLException e) {
-      return NOT_FOUND;
+      return new Stock(false);
     }
   }
 }

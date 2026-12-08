@@ -107,7 +107,7 @@ public class SqlInjectionAdvancedIntegrationTest extends IntegrationTest {
         .then()
         .statusCode(200)
         .extract()
-        .asString()
-        .contains("is in stock");
+        .jsonPath()
+        .getBoolean("inStock");
   }
 }
