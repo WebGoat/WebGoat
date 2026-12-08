@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.owasp.webgoat.container.lessons.Assignment;
 import org.owasp.webgoat.container.lessons.Lesson;
 
 @Entity
@@ -31,7 +32,7 @@ public class LessonProgress {
 
   @Getter private String lessonName;
 
-  @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+  @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
   private final Set<AssignmentProgress> assignments = new HashSet<>();
 
   @Getter private int numberOfAttempts = 0;
@@ -44,6 +45,23 @@ public class LessonProgress {
   public LessonProgress(Lesson lesson) {
     lessonName = lesson.getId();
     assignments.addAll(lesson.getAssignments().stream().map(AssignmentProgress::new).toList());
+  }
+
+  /**
+   * Follow the assignments the lesson has now. The progress of a lesson is stored with the
+   * assignments the lesson had when the user started it: an assignment added in a later version of
+   * WebGoat was never tracked, and one that was removed or renamed kept the lesson from being
+   * solved. The progress of the assignments that stay is kept.
+   */
+  void followAssignmentsOf(Lesson lesson) {
+    var current = lesson.getAssignments();
+    var names = current.stream().map(Assignment::getName).collect(Collectors.toSet());
+    assignments.removeIf(a -> !names.contains(a.getAssignment().getName()));
+    for (var assignment : current) {
+      if (getAssignment(assignment.getName()).isEmpty()) {
+        assignments.add(new AssignmentProgress(assignment));
+      }
+    }
   }
 
   private Optional<AssignmentProgress> getAssignment(String name) {
