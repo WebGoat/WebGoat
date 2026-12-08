@@ -4,7 +4,6 @@
  */
 package org.owasp.webgoat.container.users;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,9 +22,8 @@ public class AssignmentProgress {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Getter
-  @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  private Assignment assignment;
+  /** Stored once at startup, see {@link org.owasp.webgoat.container.lessons.AssignmentRepository}. */
+  @Getter @ManyToOne private Assignment assignment;
 
   @Getter private boolean solved;
 
