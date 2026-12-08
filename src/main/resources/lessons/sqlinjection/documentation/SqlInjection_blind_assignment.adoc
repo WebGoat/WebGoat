@@ -1,4 +1,4 @@
-=== Try it
+== Blind SQL injection: try it
 
 The goat shop below lets you check whether an article is in stock. Article `4` is in stock, article `3` is
 not. The page never shows data from the database and hides every database error, it only says "in stock" or

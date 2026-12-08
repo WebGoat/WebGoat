@@ -61,7 +61,7 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
   @Test
   @DisplayName("the stock check answers true or false questions about the staff coupon")
   void readStaffCouponBlind() {
-    lesson.goToPage(4);
+    lesson.goToPage(5);
     var page = lesson.getVisibleLessonPage();
     Locator stock = page.locator("#blind-stock-result");
     page.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("#3 Hay bale")).click();
@@ -84,16 +84,16 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
     lesson.field("coupon_code").fill("wrong");
     lesson.button("Redeem").click();
     assertThat(lesson.feedback()).containsText("not the staff discount code");
-    lesson.assertNotSolved(4);
+    lesson.assertNotSolved(5);
     lesson.field("coupon_code").fill("wolfpack7");
     lesson.button("Redeem").click();
-    lesson.assertSolved(4);
+    lesson.assertSolved(5);
   }
 
   @Test
   @DisplayName("the register form tells whether a guessed letter is right")
   void findPasswordOfTom() {
-    lesson.goToPage(5);
+    lesson.goToPage(6);
     lesson.getVisibleLessonPage().getByText("Register", exact()).click();
     var start = new StringBuilder();
     for (char letter : "this".toCharArray()) {
@@ -109,20 +109,20 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
     lesson.field("password_login").fill(start + "isasecretfortomonly");
     lesson.button("Log In").click();
 
-    lesson.assertSolved(5);
+    lesson.assertSolved(6);
   }
 
   @Test
   @DisplayName("the quiz marks wrong and correct answers")
   void solveQuiz() {
-    lesson.goToPage(6);
+    lesson.goToPage(7);
     lesson.answerQuiz(0, 2, 1, 2, 3);
     assertThat(lesson.quizQuestions("incorrect")).hasCount(1);
-    lesson.assertNotSolved(6);
+    lesson.assertNotSolved(7);
 
     lesson.answerQuiz(3, 2, 1, 2, 3);
     assertThat(lesson.quizQuestions("correct")).hasCount(5);
-    lesson.assertSolved(6);
+    lesson.assertSolved(7);
   }
 
   private Locator.GetByTextOptions exact() {
