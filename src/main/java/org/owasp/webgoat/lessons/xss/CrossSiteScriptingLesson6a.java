@@ -7,6 +7,7 @@ package org.owasp.webgoat.lessons.xss;
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
+import java.util.regex.Pattern;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AssignmentHints;
 import org.owasp.webgoat.container.assignments.AttackResult;
@@ -25,6 +26,13 @@ import org.springframework.web.bind.annotation.RestController;
       "xss-reflected-6a-hint-4"
     })
 public class CrossSiteScriptingLesson6a implements AssignmentEndpoint {
+  /**
+   * The test route, written with or without the base route in front of it, for example {@code
+   * test}, {@code #test/:param}, {@code start.mvc#test/} or the full URL.
+   */
+  private static final Pattern TEST_ROUTE =
+      Pattern.compile("^(?:.*start\\.mvc#|#)?test(?:/.*)?$", Pattern.CASE_INSENSITIVE);
+
   private final LessonSession userSessionData;
 
   public CrossSiteScriptingLesson6a(LessonSession userSessionData) {
@@ -35,8 +43,7 @@ public class CrossSiteScriptingLesson6a implements AssignmentEndpoint {
   @ResponseBody
   public AttackResult completed(@RequestParam String DOMTestRoute) {
 
-    if (DOMTestRoute.matches("start\\.mvc#test(\\/|)")) {
-      // return )
+    if (TEST_ROUTE.matcher(DOMTestRoute.strip()).matches()) {
       return success(this).feedback("xss-reflected-6a-success").build();
     } else {
       return failed(this).feedback("xss-reflected-6a-failure").build();
