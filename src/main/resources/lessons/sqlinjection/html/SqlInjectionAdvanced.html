@@ -53,6 +53,70 @@
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sqlinjection/documentation/SqlInjection_content6c.adoc}"></div>
 </div>
+
+<!-- 5 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sqlinjection/documentation/SqlInjection_blind_assignment.adoc}"></div>
+    <script th:src="@{/lesson_js/sql-blind.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="sql-blind row g-3">
+            <section class="col-xl-8">
+                <div class="sql-blind-panel">
+                    <header class="sql-blind-panel-head">
+                        <i class="bi bi-shop" aria-hidden="true"></i>
+                        <div>
+                            <h4>Goat shop</h4>
+                            <small>Is the article in stock?</small>
+                        </div>
+                    </header>
+                    <div class="sql-blind-catalogue" aria-label="Articles">
+                        <button type="button" class="btn btn-sm sql-blind-article" data-article="1"><span>#1</span> Goat milk soap</button>
+                        <button type="button" class="btn btn-sm sql-blind-article" data-article="2"><span>#2</span> Wolf plush</button>
+                        <button type="button" class="btn btn-sm sql-blind-article" data-article="3"><span>#3</span> Hay bale</button>
+                        <button type="button" class="btn btn-sm sql-blind-article" data-article="4"><span>#4</span> Goat bell</button>
+                        <button type="button" class="btn btn-sm sql-blind-article" data-article="5"><span>#5</span> Cheese board</button>
+                    </div>
+                    <form id="blind-stock-form" class="input-group">
+                        <label class="input-group-text" for="blind-article-id">Article #</label>
+                        <input id="blind-article-id" name="article_id" type="text" class="form-control"
+                               value="4" autocomplete="off" spellcheck="false"/>
+                        <button type="submit" class="btn btn-outline-secondary">
+                            <i class="bi bi-search" aria-hidden="true"></i> Check stock
+                        </button>
+                    </form>
+                    <div id="blind-stock-result" class="sql-blind-answer" role="status" data-state="idle">
+                        Pick an article or type an article number.
+                    </div>
+                    <ol id="blind-stock-history" class="sql-blind-history" aria-label="Earlier checks"></ol>
+                </div>
+            </section>
+            <section class="col-xl-4">
+                <div class="sql-blind-panel">
+                    <header class="sql-blind-panel-head">
+                        <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+                        <div>
+                            <h4>Staff checkout</h4>
+                            <small>A staff code gives 100% off.</small>
+                        </div>
+                    </header>
+                    <form class="attack-form" accept-charset="UNKNOWN"
+                          method="POST" name="form"
+                          th:action="@{/SqlInjectionAdvanced/blind}">
+                        <label class="visually-hidden" for="blind-coupon-code">Staff discount code</label>
+                        <div class="input-group">
+                            <input id="blind-coupon-code" name="coupon_code" type="text" class="form-control"
+                                   placeholder="Staff discount code" autocomplete="off" spellcheck="false"/>
+                            <button type="submit" class="btn btn-primary">Redeem</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sqlinjection/documentation/SqlInjection_challenge.adoc}"></div>
     <script th:src="@{/lesson_js/challenge.js}" language="JavaScript"></script>

@@ -8,6 +8,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.AriaRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -58,9 +59,41 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
   }
 
   @Test
+  @DisplayName("the stock check answers true or false questions about the staff coupon")
+  void readStaffCouponBlind() {
+    lesson.goToPage(5);
+    var page = lesson.getVisibleLessonPage();
+    Locator stock = page.locator("#blind-stock-result");
+    page.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("#3 Hay bale")).click();
+    assertThat(stock).hasAttribute("data-state", "out");
+
+    var wrong = "4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'a'";
+    lesson.field("article_id").fill(wrong);
+    lesson.button("Check stock").click();
+    assertThat(stock).hasAttribute("data-state", "out");
+    assertThat(stock).containsText("Not in stock");
+    assertThat(stock.locator("code")).hasText(wrong);
+
+    var right = "4 AND SUBSTRING((SELECT code FROM staff_coupons),1,1) = 'w'";
+    lesson.field("article_id").fill(right);
+    lesson.button("Check stock").click();
+    assertThat(stock).hasAttribute("data-state", "in");
+    assertThat(stock.locator("code")).hasText(right);
+    assertThat(page.locator("#blind-stock-history > li")).hasCount(3);
+
+    lesson.field("coupon_code").fill("wrong");
+    lesson.button("Redeem").click();
+    assertThat(lesson.feedback()).containsText("not the staff discount code");
+    lesson.assertNotSolved(5);
+    lesson.field("coupon_code").fill("wolfpack7");
+    lesson.button("Redeem").click();
+    lesson.assertSolved(5);
+  }
+
+  @Test
   @DisplayName("the register form tells whether a guessed letter is right")
   void findPasswordOfTom() {
-    lesson.goToPage(5);
+    lesson.goToPage(6);
     lesson.getVisibleLessonPage().getByText("Register", exact()).click();
     var start = new StringBuilder();
     for (char letter : "this".toCharArray()) {
@@ -76,20 +109,20 @@ class SqlInjectionAdvancedLessonUITest extends PlaywrightTest {
     lesson.field("password_login").fill(start + "isasecretfortomonly");
     lesson.button("Log In").click();
 
-    lesson.assertSolved(5);
+    lesson.assertSolved(6);
   }
 
   @Test
   @DisplayName("the quiz marks wrong and correct answers")
   void solveQuiz() {
-    lesson.goToPage(6);
+    lesson.goToPage(7);
     lesson.answerQuiz(0, 2, 1, 2, 3);
     assertThat(lesson.quizQuestions("incorrect")).hasCount(1);
-    lesson.assertNotSolved(6);
+    lesson.assertNotSolved(7);
 
     lesson.answerQuiz(3, 2, 1, 2, 3);
     assertThat(lesson.quizQuestions("correct")).hasCount(5);
-    lesson.assertSolved(6);
+    lesson.assertSolved(7);
   }
 
   private Locator.GetByTextOptions exact() {
