@@ -92,7 +92,7 @@ class ShellUITest extends PlaywrightTest {
     }
 
     @ParameterizedTest(name = "{0} has {1} pages")
-    @CsvSource({"IDOR, 6", "AuthBypass, 2", "VulnerableComponents, 13", "JWT, 19"})
+    @CsvSource({"IDOR, 6", "AuthBypass, 2", "VulnerableComponents, 13", "JWT, 20"})
     @DisplayName("all pages of a lesson can be opened")
     void allPagesAreAvailable(String lesson, int pages, Browser browser) {
       var shell = new ShellPage(Authentication.sylvester(browser));
