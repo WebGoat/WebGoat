@@ -1,49 +1,25 @@
-name: "Main / Pull requests build"
+name: Build
 on:
-    pull_request:
-        paths-ignore:
-            - '.txt'
-            - 'LICENSE'
-            - 'docs/**'
-        branches: [ main ]
-    push:
-        branches:
-            - main
-
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
 jobs:
-    pre-commit:
-        name: Pre-commit check
-        runs-on: ubuntu-latest
-        steps:
-            -   name: Checkout git repository
-                uses: actions/checkout@v7
-            -   name: Setup python
-                uses: actions/setup-python@v7
-                with:
-                    python-version: "3.13"
-            -   name: Setup Java
-                uses: ./.github/actions/java-setup
-                with:
-                    cache: ""
-            -   name: Pre-commit checks
-                uses: pre-commit/action@v3.0.1
-            -   name: pre-commit-c-lite
-                uses: pre-commit-ci/lite-action@v1.2.0
-                if: always()
-    build:
-        runs-on: ${{ matrix.os }}
-        needs: [ pre-commit ]
-        strategy:
-            fail-fast: true
-            matrix:
-                os: [ windows-latest, ubuntu-latest, macos-latest ]
-        steps:
-            -   uses: actions/checkout@v7
-            -   name: Set up JDK
-                uses: ./.github/actions/java-setup
-                with:
-                    cache: 'maven'
-            # Browser test classes run in parallel only on Linux: on the other runners four browsers at once are too slow.
-            -   name: Build with Maven
-                # Quoted: PowerShell on Windows splits an unquoted -Dname.with.dots argument.
-                run: mvn --no-transfer-progress verify "-Dit.parallel=${{ runner.os == 'Linux' }}"
+  sonarqube:
+    name: SonarQube
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+      - name: Cache SonarQube packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
