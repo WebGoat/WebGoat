@@ -102,6 +102,49 @@ public class WebAuthnIntegrationTest extends IntegrationTest {
     checkResults("WebAuthn");
   }
 
+  /**
+   * A reverse proxy that ends TLS sends X-Forwarded-Proto. WebGoat must then expect an https
+   * origin, otherwise WebAuthn breaks when WebGoat is not on localhost.
+   */
+  @Test
+  public void securityKeyRegistrationBehindTlsProxy() {
+    startLesson("WebAuthn", true);
+    String rpId = URI.create(webGoatUrlConfig.getBaseUrl()).getHost();
+    String origin = "https://" + rpId;
+
+    Map<String, Object> options =
+        postBehindTlsProxy("WebAuthn/securitykey/registration/options", Map.of());
+    var credential =
+        new VirtualAuthenticator()
+            .create(
+                origin,
+                rpId,
+                (String) options.get("challenge"),
+                WebAuthnSupport.fromBase64Url(
+                    (String) ((Map<?, ?>) options.get("user")).get("id")));
+
+    assertThat(
+        postBehindTlsProxy("WebAuthn/securitykey/registration/finish", credential)
+            .get("registered"),
+        is(true));
+  }
+
+  private Map<String, Object> postBehindTlsProxy(String path, Object body) {
+    return given()
+        .when()
+        .contentType(ContentType.JSON)
+        .header("X-Forwarded-Proto", "https")
+        .header("X-Forwarded-Port", "443")
+        .cookie("JSESSIONID", getWebGoatCookie())
+        .body(json(body))
+        .post(webGoatUrlConfig.url(path))
+        .then()
+        .statusCode(200)
+        .extract()
+        .jsonPath()
+        .getMap("$");
+  }
+
   private ValidatableResponse postAssignment(String path, String body) {
     return given()
         .when()
