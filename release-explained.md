@@ -61,23 +61,25 @@ to a different minor version.
 
 ### Things that will bite you
 
-|             What              |                                                                                            Why                                                                                             |
-|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| The tag name *is* the version | `WEBGOAT_MAVEN_VERSION=${WEBGOAT_TAG_VERSION:1}` strips the first character. `v2026.2` → `2026.2`. A tag without the `v` never triggers, and `vtest10` would build maven version `test10`. |
-| It does not run on a fork     | Both jobs are guarded by `if: github.repository == 'WebGoat/WebGoat'`.                                                                                                                     |
-| The `release` environment     | The job uses `environment: name: release`. Required reviewers make it wait for approval, and `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` must be available there.                             |
-| No tests are run              | The build is `mvn install -DskipTests`, so the build on `main` is the only gate.                                                                                                           |
+|                   What                   |                                                                                                                                                              Why                                                                                                                                                               |
+|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The tag name *is* the version            | `WEBGOAT_MAVEN_VERSION=${WEBGOAT_TAG_VERSION:1}` strips the first character. `v2026.2` → `2026.2`. A tag without the `v` never triggers, and `vtest10` would build maven version `test10`.                                                                                                                                     |
+| It does not run on a fork                | Both jobs are guarded by `if: github.repository == 'WebGoat/WebGoat'`.                                                                                                                                                                                                                                                         |
+| The `release` environment                | The job uses `environment: name: release`. Required reviewers make it wait for approval, and `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` must be available there.                                                                                                                                                                 |
+| No tests are run                         | The build is `mvn install -DskipTests`, so the build on `main` is the only gate.                                                                                                                                                                                                                                               |
+| Do not make the release in the GitHub UI | Push the tag and publish the draft the workflow creates. A release made by hand (which also creates the tag) is a second release without the jar, and it is the one that gets published; that happened with v2026.5. The workflow now stops when it finds such a release: delete it, rerun the workflow and publish its draft. |
 
 ## What the workflow does
 
-1. Checks out the tag, sets up Temurin 25 through [`.github/actions/java-setup`](.github/actions/java-setup).
-2. `mvn versions:set -DnewVersion=2026.2` followed by `mvn install -DskipTests`.
-3. Creates a **draft** GitHub release with `target/webgoat-2026.2.jar` attached and notes generated from
+1. Stops if a release for the tag exists that the workflow did not create (see the table above).
+2. Checks out the tag, sets up Temurin 25 through [`.github/actions/java-setup`](.github/actions/java-setup).
+3. `mvn versions:set -DnewVersion=2026.2` followed by `mvn install -DskipTests`.
+4. Creates a **draft** GitHub release with `target/webgoat-2026.2.jar` attached and notes generated from
    the pull requests merged since the previous tag.
-4. Builds and pushes multi-arch (amd64 + arm64) images to Docker Hub:
+5. Builds and pushes multi-arch (amd64 + arm64) images to Docker Hub:
    - `webgoat/webgoat:v2026.2` and `webgoat/webgoat:latest`
    - `webgoat/webgoat-desktop:v2026.2` and `webgoat/webgoat-desktop:latest`
-5. Runs the `new_version` job, which opens a pull request against `main` moving the pom to the next
+6. Runs the `new_version` job, which opens a pull request against `main` moving the pom to the next
    development version (`2026.3-SNAPSHOT`).
 
 The docker tags keep the `v` prefix, the jar and the maven version do not.

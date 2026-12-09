@@ -3,7 +3,7 @@
 DOM-Based XSS can usually be found by looking for the route configurations in the client-side code.
 Look for a route that takes inputs that are "reflected" to the page.
 
-For this example, you will want to look for some 'test' code in the route handlers (WebGoat uses backbone as its primary JavaScript library).
+For this example, you will want to look for some 'test' code in the route handlers of WebGoat's JavaScript.
 Sometimes, test code gets left in production (and often test code is simple and lacks security or quality controls!).
 
 Your objective is to find the route and exploit it. First though, what is the base route? As an example, look at the URL for this lesson ...
@@ -13,3 +13,4 @@ The *CrossSiteScripting.lesson/9* after that are parameters that are processed b
 
 So, what is the route for the test code that stayed in the app during production?
 To answer this question, you have to check the JavaScript source.
+Enter the route in the same form as the example above: the base route, followed by the name of the test route.

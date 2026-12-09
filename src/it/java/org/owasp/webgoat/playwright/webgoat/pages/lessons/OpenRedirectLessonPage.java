@@ -75,14 +75,14 @@ public class OpenRedirectLessonPage extends LessonPage {
 
   public void solveQuiz() {
     Page page = getPage();
-    page.waitForSelector("#q_container input[name='question_0_solution']");
-    page.locator("#question_0_0_input").check();
-    page.locator("#question_1_2_input").check();
-    page.locator("#question_2_0_input").check();
-    page.locator("#question_3_0_input").check();
+    page.waitForSelector("[data-quiz] input[name='question_0_solution']");
+    page.locator(".quiz_question[data-question='0'] input[value='0']").check();
+    page.locator(".quiz_question[data-question='1'] input[value='2']").check();
+    page.locator(".quiz_question[data-question='2'] input[value='0']").check();
+    page.locator(".quiz_question[data-question='3'] input[value='0']").check();
 
     page.locator("#quiz-form input[type='SUBMIT']").click();
-    page.waitForSelector("#q_container .quiz_question.correct:nth-of-type(4)");
+    page.waitForSelector("[data-quiz] .quiz_question.correct:nth-of-type(4)");
   }
 
   private void submitTask(String actionSuffix) {
@@ -96,7 +96,7 @@ public class OpenRedirectLessonPage extends LessonPage {
   }
 
   public Locator quizContainer() {
-    return getPage().locator("#q_container");
+    return getPage().locator("[data-quiz]");
   }
 
   public Locator solvedAssignments() {

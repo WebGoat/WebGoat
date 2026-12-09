@@ -4,30 +4,33 @@
  */
 package org.owasp.webgoat.playwright.webgoat.helpers;
 
-import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.owasp.webgoat.playwright.webgoat.PlaywrightTest.webGoatUrl;
+import static org.owasp.webgoat.playwright.webgoat.PlaywrightTest.webWolfURL;
 
+import com.microsoft.playwright.APIRequestContext;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.FormData;
+import com.microsoft.playwright.options.RequestOptions;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.owasp.webgoat.playwright.webgoat.demo.Demo;
-import org.owasp.webgoat.playwright.webgoat.pages.RegistrationPage;
-import org.owasp.webgoat.playwright.webgoat.pages.WebGoatLoginPage;
-import org.owasp.webgoat.playwright.webwolf.pages.WebWolfLoginPage;
 
 /**
  * Helper class to authenticate users in WebGoat and WebWolf.
  *
- * <p>It provides two users: sylvester and tweety, one pair per thread. The users are authenticated by logging in to
- * WebGoat and WebWolf. Once authenticated, the user's authentication token is stored in the browser
- * and reused for subsequent requests.
+ * <p>It provides two users: sylvester and tweety, one pair per thread. Every page it returns is in
+ * a new browser context with its own session in WebGoat and WebWolf, so state that a lesson keeps
+ * in the HTTP session does not carry over from one test to the next.
+ *
+ * <p>The helper posts the registration and login forms over HTTP instead of filling them in on a
+ * page, which saves loading three pages per test. {@code RegistrationUITest} and the two {@code
+ * LoginUITest} classes test those pages in the browser.
  */
 public class Authentication {
 
-  public record User(String name, String password, String auth) {
-    boolean loggedIn() {
-      return auth != null;
-    }
-  }
+  public record User(String name, String password) {}
 
   /**
    * Test classes can run in parallel (see pom.xml). Each thread has its own sylvester and tweety, so
@@ -39,6 +42,9 @@ public class Authentication {
   private static final ThreadLocal<Integer> THREAD_NUMBER =
       ThreadLocal.withInitial(THREADS::incrementAndGet);
 
+  /** Users registered during this run. Each user is registered once, by the thread it belongs to. */
+  private static final Set<String> REGISTERED = ConcurrentHashMap.newKeySet();
+
   private static String forThisThread(String name) {
     int number = THREAD_NUMBER.get();
     return number == 1 ? name : name + number;
@@ -46,12 +52,12 @@ public class Authentication {
 
   public static User getSylvester() {
     return Demo.isEnabled()
-        ? new User(Demo.USER, Demo.PASSWORD, null)
-        : new User(forThisThread("sylvester"), "sylvester", null);
+        ? new User(Demo.USER, Demo.PASSWORD)
+        : new User(forThisThread("sylvester"), "sylvester");
   }
 
   public static User getTweety() {
-    return new User(forThisThread("tweety"), "tweety", null);
+    return new User(forThisThread("tweety"), "tweety");
   }
 
   private static boolean demoUserRegistered;
@@ -59,42 +65,58 @@ public class Authentication {
   public static Page sylvester(Browser browser) {
     if (Demo.isEnabled()) {
       if (!demoUserRegistered) {
-        login(browser, getSylvester());
+        newPage(browser, getSylvester()).context().close();
         demoUserRegistered = true;
         Demo.resetAllLessons(browser);
       }
       return Demo.openPage(browser);
     }
-    User user = login(browser, getSylvester());
-    return browser.newContext(new Browser.NewContextOptions().setLocale("en-US").setStorageState(user.auth)).newPage();
+    return newPage(browser, getSylvester());
   }
 
   public static Page tweety(Browser browser) {
-    User user = login(browser, getTweety());
-    return browser.newContext(new Browser.NewContextOptions().setLocale("en-US").setStorageState(user.auth)).newPage();
+    return newPage(browser, getTweety());
   }
 
-  private static User login(Browser browser, User user) {
-    if (user.loggedIn()) {
-      return user;
+  /** A page in a new browser context, logged in to WebGoat and WebWolf with new sessions. */
+  private static Page newPage(Browser browser, User user) {
+    var context = browser.newContext(new Browser.NewContextOptions().setLocale("en-US"));
+    // The request context shares its cookies with the browser context, so the page that is
+    // opened afterwards has the session cookies of both logins.
+    var request = context.request();
+    if (!REGISTERED.contains(user.name())) {
+      register(request, user);
+      REGISTERED.add(user.name());
     }
-    var page = browser.newContext(new Browser.NewContextOptions().setLocale("en-US")).newPage();
-    RegistrationPage registrationPage = new RegistrationPage(page);
-    registrationPage.open();
-    registrationPage.register(user.name, user.password);
+    logIn(request, webGoatUrl("login"), user);
+    logIn(request, webWolfURL("login"), user);
+    return context.newPage();
+  }
 
-    WebGoatLoginPage loginPage = new WebGoatLoginPage(page);
-    loginPage.open();
-    loginPage.login(user.name, user.password);
-    assertThat(loginPage.getSignInButton()).not().isVisible();
+  /**
+   * Register the user. If the user already exists, for example on a server that an earlier run
+   * used, WebGoat shows the form again with an error and the login that follows still works.
+   */
+  private static void register(APIRequestContext request, User user) {
+    var form =
+        FormData.create()
+            .set("username", user.name())
+            .set("password", user.password())
+            .set("matchingPassword", user.password())
+            .set("agree", "agree");
+    var response = request.post(webGoatUrl("register.mvc"), RequestOptions.create().setForm(form));
+    if (!response.ok()) {
+      throw new IllegalStateException(
+          "Cannot register %s: HTTP %d".formatted(user.name(), response.status()));
+    }
+  }
 
-    WebWolfLoginPage webWolfLoginPage = new WebWolfLoginPage(page);
-    webWolfLoginPage.open();
-    webWolfLoginPage.login(user.name, user.password);
-    assertThat(loginPage.getSignInButton()).not().isVisible();
-
-    var auth = page.context().storageState();
-    page.context().close();
-    return new User(user.name, user.password, auth);
+  /** Post the login form. A failed login redirects back to the login page. */
+  private static void logIn(APIRequestContext request, String url, User user) {
+    var form = FormData.create().set("username", user.name()).set("password", user.password());
+    var response = request.post(url, RequestOptions.create().setForm(form));
+    if (!response.ok() || response.url().contains("/login")) {
+      throw new IllegalStateException("Cannot log in as %s at %s".formatted(user.name(), url));
+    }
   }
 }

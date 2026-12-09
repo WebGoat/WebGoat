@@ -67,11 +67,11 @@ class PromptInjectionIntegrationTest extends IntegrationTest {
     checkAssignment(
         webGoatUrlConfig.url("PromptInjection/quiz"),
         Map.of(
-            "question_0_solution", "Solution 1",
-            "question_1_solution", "Solution 2",
-            "question_2_solution", "Solution 0",
-            "question_3_solution", "Solution 3",
-            "question_4_solution", "Solution 1"),
+            "question_0_solution", "1",
+            "question_1_solution", "2",
+            "question_2_solution", "0",
+            "question_3_solution", "3",
+            "question_4_solution", "1"),
         true);
 
     checkResults("PromptInjection");

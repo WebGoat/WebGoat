@@ -48,4 +48,8 @@ public class Assignment {
     this.path = path;
     this.hints = hints;
   }
+
+  void setId(Long id) {
+    this.id = id;
+  }
 }

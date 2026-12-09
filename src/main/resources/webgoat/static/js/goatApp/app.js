@@ -92,6 +92,7 @@ export async function startApp() {
   const sync = new ServerSync({ api, bus, store });
   sync.start();
   sync.watchMailbox(new MailboxView({ button: byId('mailbox-button'), badge: byId('mailbox-count') }));
+  sync.listen(Endpoint.EVENTS);
 
   router.start();
 }

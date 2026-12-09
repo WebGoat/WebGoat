@@ -142,7 +142,7 @@ public class HttpBasicsLessonUITest extends PlaywrightTest {
     void invalidQuiz() {
         lessonPage.navigateTo(6);
         lessonPage.solveQuiz(false);
-        lessonPage.getPage().waitForSelector("#q_container .quiz_question.incorrect:nth-of-type(7)");
+        lessonPage.getPage().waitForSelector("[data-quiz] .quiz_question.incorrect:nth-of-type(7)");
         assertThat(lessonPage.getAssignmentOutput())
                 .containsText("Sorry the solution is not correct, please try again.");
     }
@@ -153,7 +153,7 @@ public class HttpBasicsLessonUITest extends PlaywrightTest {
     void solveQuiz() {
         lessonPage.navigateTo(6);
         lessonPage.solveQuiz(true);
-        lessonPage.getPage().waitForSelector("#q_container .quiz_question.correct:nth-of-type(7)");
+        lessonPage.getPage().waitForSelector("[data-quiz] .quiz_question.correct:nth-of-type(7)");
         assertThat(lessonPage.getAssignmentOutput())
                 .containsText("Congratulations. You have successfully completed the assignment.");
     }

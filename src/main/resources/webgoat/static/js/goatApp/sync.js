@@ -3,8 +3,9 @@
  * Keeps server data in the store up to date: the lesson menu, the progress
  * on the current lesson, the hints and the mailbox count.
  *
- * For now this polls, like the Backbone shell did; the intervals live here
- * so they can later be replaced by server-sent events in one place.
+ * The server says when something changed through server-sent events (see
+ * events.js). Only when the browser cannot keep that stream open does this
+ * ask every few seconds, like the old shell did.
  */
 
 import { AppEvent } from './core/bus.js';
@@ -13,6 +14,7 @@ import { t } from './core/i18n.js';
 import { Hint } from './domain/hint.js';
 import { MenuCategory, menuSignature } from './domain/menu.js';
 import { Progress } from './domain/progress.js';
+import { ServerEvents } from './events.js';
 
 /** @typedef {import('./core/api.js').Api} Api */
 /** @typedef {import('./core/api.js').MenuItemDto} MenuItemDto */
@@ -22,6 +24,7 @@ import { Progress } from './domain/progress.js';
 /** @typedef {import('./core/store.js').Store<import('./state.js').AppState>} AppStore */
 /** @typedef {import('./views/mailbox.js').MailboxView} MailboxView */
 
+/** Only used when server-sent events are not available. */
 export const PollInterval = Object.freeze({
   MENU_MS: 5000,
   PROGRESS_MS: 5000,
@@ -31,6 +34,9 @@ export const PollInterval = Object.freeze({
 export class ServerSync {
   #api;
   #store;
+  /** @type {() => Promise<void>} */
+  #refreshMailbox = async () => {};
+  #polling = false;
 
   /** @param {{ api: Api, bus: EventBus, store: AppStore }} deps */
   constructor({ api, bus, store }) {
@@ -49,8 +55,31 @@ export class ServerSync {
   start() {
     void this.refreshMenu();
     void this.loadHints();
+  }
+
+  /**
+   * Loads the menu, the progress and the mailbox count again whenever the
+   * server says they changed.
+   *
+   * @param {string} url
+   */
+  listen(url) {
+    new ServerEvents(url, {
+      onProgress: () => {
+        void this.refreshMenu();
+        void this.refreshProgress();
+      },
+      onMail: () => void this.#refreshMailbox(),
+      onUnavailable: () => this.#startPolling(),
+    }).start();
+  }
+
+  #startPolling() {
+    if (this.#polling) return;
+    this.#polling = true;
     setInterval(() => void this.refreshMenu(), PollInterval.MENU_MS);
     setInterval(() => void this.refreshProgress(), PollInterval.PROGRESS_MS);
+    setInterval(() => void this.#refreshMailbox(), PollInterval.MAILBOX_MS);
   }
 
   async refreshMenu() {
@@ -86,8 +115,8 @@ export class ServerSync {
       const data = response?.ok ? await response.json() : null;
       mailbox.showCount(data?.count ?? 0);
     };
+    this.#refreshMailbox = refresh;
     void refresh();
-    setInterval(refresh, PollInterval.MAILBOX_MS);
     // Refresh straight away when the user returns to the tab, e.g. after reading mail.
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) void refresh();

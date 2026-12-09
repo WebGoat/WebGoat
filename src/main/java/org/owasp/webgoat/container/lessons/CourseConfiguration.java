@@ -16,6 +16,7 @@ import org.owasp.webgoat.container.session.Course;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -84,7 +85,8 @@ public class CourseConfiguration {
   }
 
   @Bean
-  public Course course() {
+  @DependsOn("flyWayContainer") // the assignments are stored in its schema
+  public Course course(AssignmentRepository assignmentRepository) {
     assignments.forEach(this::attachToLesson);
 
     // Check if all assignments are attached to a lesson
@@ -95,6 +97,7 @@ public class CourseConfiguration {
         "Not all assignments are attached to a lesson, please check the configuration. The"
             + " following assignments are not attached to any lesson: "
             + findDiff());
+    lessons.stream().flatMap(l -> l.getAssignments().stream()).forEach(assignmentRepository::store);
     return new Course(lessons);
   }
 

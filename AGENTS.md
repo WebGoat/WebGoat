@@ -13,7 +13,7 @@
 - REST Assured 6.2.0 and Playwright 1.64.0 for integration/UI tests.
 - Bootstrap 5.3.5, Bootstrap Icons 1.13.1, jQuery 4.0.0 and jQuery UI 1.14.1 (webjars) provide the browser UI.
 - The shell is plain ES modules in `static/js/goatApp/`; there is no Node or front-end build step.
-- Google Java Format runs through Spotless 3.10.3.
+- Google Java Format runs through Spotless 3.11.0.
 - Maven Checkstyle Plugin 3.6.0 and Maven PMD Plugin 3.15.0 enforce rules.
 - Default endpoints: WebGoat `/WebGoat` on 8080; WebWolf `/WebWolf` on 9090.
 
@@ -47,6 +47,8 @@
 - `src/main/resources/lessons/` - Lesson HTML, AsciiDoc, CSS, JavaScript, data.
 - `src/main/resources/webgoat/` - WebGoat shell templates and static assets.
 - `src/main/resources/webgoat/static/js/goatApp/` - Shell ES modules: router, store, views, server sync.
+- `src/main/java/org/owasp/webgoat/container/events/` - Server-sent events that tell the shell when
+  progress or mail changed; publish one when you add a place that changes them.
 - `src/main/resources/webwolf/` - WebWolf templates and static assets.
 - `src/main/resources/db/container/` - Container Flyway migrations.
 - `src/test/java/` - Unit and Spring component tests.
@@ -74,6 +76,9 @@
 - Use Bootstrap 5 classes and Bootstrap Icons in lesson HTML; there is no Bootstrap 3 layer.
 - `.attack-form`, `.attack-container`, `.attack-feedback`, `.attack-output`, `.lesson-page-wrapper`
   and the `hidden` class are the contract between lessons and the shell.
+- A quiz extends `Quiz` (container) with the right answers; the questions are in
+  `lessons/<lesson>/js/questions_<id>.json` and the page has `<div class="quiz" data-quiz="<id>">`
+  inside its `.attack-form`. `QuizzesTest` checks that the three fit; see the lesson template.
 - When a lesson CSS or JS file changes, add `(v=${@environment.getProperty('webgoat.build.version')})`
   to its link, so browsers do not use an old copy.
 - jQuery 2.1.4 and jQuery UI 1.10.4 in `static/js/libs/` are deliberately old for a lesson; do not

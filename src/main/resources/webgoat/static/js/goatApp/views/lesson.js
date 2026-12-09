@@ -14,6 +14,7 @@ import { Progress } from '../domain/progress.js';
 import { RouteKind } from '../router.js';
 import { HIDDEN_HINTS, currentPage } from '../state.js';
 import { bindAssignmentForms, hideFeedback } from './forms.js';
+import { renderQuizzes } from './quiz.js';
 
 /** @typedef {import('../core/api.js').Api} Api */
 /** @typedef {import('../core/api.js').LessonInfoDto} LessonInfoDto */
@@ -72,6 +73,7 @@ export class LessonView {
 
     jQuery()(this.#content).html(html);
     hideFeedback(this.#content);
+    void renderQuizzes(this.#content, this.#api);
     bindAssignmentForms(this.#content, {
       onSolved: (assignment) =>
         this.#bus.emit(AppEvent.ASSIGNMENT_SOLVED, { lessonName: name, assignmentPath: assignment.path }),
