@@ -110,7 +110,6 @@
     <webdriver.version>6.4.0</webdriver.version>
     <webgoat.context>/WebGoat</webgoat.context>
     <webgoat.port>8080</webgoat.port>
-    <webgoat.sslenabled>false</webgoat.sslenabled>
     <!-- Spring Boot 4 resolves version-less webjars URLs via webjars-locator-lite -->
     <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
     <webwolf.context>/WebWolf</webwolf.context>
@@ -559,7 +558,6 @@
         <artifactId>maven-failsafe-plugin</artifactId>
         <configuration>
           <environmentVariables>
-            <WEBGOAT_SSLENABLED>${webgoat.sslenabled}</WEBGOAT_SSLENABLED>
             <WEBGOAT_HOST>127.0.0.1</WEBGOAT_HOST>
             <WEBGOAT_PORT>${webgoat.port}</WEBGOAT_PORT>
             <WEBGOAT_CONTEXT>${webgoat.context}</WEBGOAT_CONTEXT>
@@ -825,7 +823,6 @@
                   <name>webgoat</name>
                   <workingDir>${project.build.directory}</workingDir>
                   <environment>
-                    <WEBGOAT_SSLENABLED>${webgoat.sslenabled}</WEBGOAT_SSLENABLED>
                     <WEBGOAT_HOST>127.0.0.1</WEBGOAT_HOST>
                     <WEBGOAT_PORT>${webgoat.port}</WEBGOAT_PORT>
                     <WEBGOAT_CONTEXT>${webgoat.context}</WEBGOAT_CONTEXT>
