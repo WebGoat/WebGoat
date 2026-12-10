@@ -11,12 +11,43 @@ Example protocols are:
 
 == Asymmetric encryption
 
-Asymmetric encryption is based on mathematical principles that consist of a key pair. The two keys are usually called a private key and a public key. The private key needs to be protected very well and is only known to one party. All others can freely use the public key. Something encrypted with the private key can be decrypted by all that have the public key, and something encrypted with the public key can only be decrypted with the private key.
+Asymmetric cryptography is based on mathematical principles that consist of a key pair. The two keys are usually called a private key and a public key. The private key needs to be protected very well and is only known to one party. All others can freely use the public key.
 
-Example protocols are:
+What you can do with a key pair depends on the algorithm:
+
+* *Encryption*: something encrypted with the public key can only be decrypted with the private key. Only RSA is commonly used this way, and even then mostly to transport a symmetric key.
+* *Key agreement*: two parties each combine their own private key with the other party's public key and end up with the same shared secret, without ever sending it. That secret then becomes a symmetric key.
+* *Signatures*: the private key creates a signature over data, and everyone with the public key can verify it. Note that signing is not "encrypting with the private key". That description only happens to fit textbook RSA and is wrong for the other algorithms below.
+
+=== RSA
+
+RSA is based on the difficulty of factoring the product of two large primes. One RSA key pair can be used for encryption and for signatures (on different keys, preferably). Keys of 2048 bits are the minimum today, 3072 bits or more is recommended.
+
+=== Elliptic curve cryptography (ECC)
+
+ECC is based on the difficulty of the discrete logarithm problem on an elliptic curve. It gives the same security as RSA with much smaller keys, which makes it faster and a better fit for TLS handshakes, mobile devices and smart cards.
+
+* *Key agreement*: ECDH, for example on curve P-256, P-384 or Curve25519 (called X25519 when used for key agreement).
+* *Signatures*: ECDSA (on P-256 or P-384) and EdDSA (Ed25519). You see these in certificates (`ecdsa-with-SHA256`), JWTs (`ES256`, `EdDSA`) and SSH keys (`ssh-ed25519`).
+
+[cols="1,1,1",options="header"]
+|===
+|Security level |RSA key size |ECC key size
+|128 bits |3072 bits |256 bits (P-256, Curve25519)
+|192 bits |7680 bits |384 bits (P-384)
+|256 bits |15360 bits |521 bits (P-521)
+|===
+
+NOTE: In December 2026 P-256 was reported to be weaker than expected, and the OWASP Cheat Sheet Series now retires P-256 and standalone X25519 and Ed25519 in favour of P-384 and post-quantum algorithms. See the lesson link:start.mvc#lesson/PostQuantumMigrations.lesson[Post-Quantum Migrations].
+
+ECC does not encrypt data directly. Protocols such as TLS 1.3 use ECDH to agree on a symmetric key and ECDSA or EdDSA to sign.
+
+Example algorithms are:
 
 * RSA
-* DSA
+* DSA (old, no longer allowed for new signatures)
+* ECDH / X25519
+* ECDSA / Ed25519
 
 == HTTPS uses both symmetric and asymmetric keys
 
@@ -24,7 +55,7 @@ Here is a short description of what happens if you open your browser and go to a
 
 * Your browser connects to the server and gets the webserver certificate
 * Your browser checks if it trusts the certificate issuer by checking if the issuer certificate is in its trust store. This trust store is managed by operating system and browser updates. And on some corporate networks it is managed by the company. From the certificate the browser obtains the public key.
-* The browser now generates random bytes to be used to generate a symmetric key and encrypts this with the public key of the server. So only the server can decrypt it.
+* The browser and the server now agree on a symmetric key. In TLS 1.3 this is always a key agreement such as ECDH (X25519), and the server signs the handshake with the private key that belongs to its certificate, to prove it is the real server. Older TLS versions could also let the browser encrypt random bytes with the RSA public key of the server, so only the server can decrypt them.
 * At the end of this process both the browser and the webserver will use the exchanged symmetric key (in the asymmetric key exchange process) to encrypt and decrypt messages that are sent back and forth between the browser and the webserver.
 
 Symmetric keys are used because it can be used more easily with large sets of data and requires less processing power in doing so. However, the information on these pages is just for a basic understanding of cryptography. Look on the internet for more detailed information about these topics.

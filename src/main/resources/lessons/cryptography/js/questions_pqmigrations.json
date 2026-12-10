@@ -1,0 +1,85 @@
+{
+  "questions": [
+    {
+      "text": "Which of these survives a large quantum computer?",
+      "solutions": [
+        "RSA-4096",
+        "ECDSA on P-521",
+        "AES-256",
+        "Ed25519"
+      ]
+    },
+    {
+      "text": "Why is key exchange more urgent to migrate than most signatures?",
+      "solutions": [
+        "Signatures use larger keys, so they are safer",
+        "Traffic recorded today can be decrypted later, while a signature can only be forged once the quantum computer exists",
+        "Key exchange is only used in TLS",
+        "Quantum computers cannot break signatures"
+      ]
+    },
+    {
+      "text": "What does the hybrid TLS group X25519MLKEM768 protect against?",
+      "solutions": [
+        "Only against quantum computers",
+        "Only against a flaw in X25519",
+        "Against downgrade attacks to TLS 1.2",
+        "Against either one of the two algorithms being broken"
+      ]
+    },
+    {
+      "text": "Data must stay secret for 10 years, your migration takes 6 years, and you expect a quantum computer in 12 years. According to Mosca, are you late?",
+      "solutions": [
+        "Yes, because 10 + 6 is more than 12",
+        "No, because 6 is less than 12",
+        "No, because 10 is less than 12",
+        "Only if the data is encrypted with AES-128"
+      ]
+    },
+    {
+      "text": "What is the first step of a post-quantum migration?",
+      "solutions": [
+        "Replace all RSA keys with ML-DSA keys",
+        "Buy a quantum-safe firewall",
+        "Make an inventory of where you use cryptography",
+        "Double all key sizes"
+      ]
+    },
+    {
+      "text": "Your web API certificate must move to a new algorithm, and your mobile app pins its key. What blocks you?",
+      "solutions": [
+        "Nothing, pinning only checks the host name",
+        "Users must first install an app update that accepts the new key, so you plan it as a change with a lead time",
+        "The browser must support ML-DSA first",
+        "You must revoke the old certificate before you can issue a new one"
+      ]
+    },
+    {
+      "text": "Which base size does the NSA advisory name for classical roots of trust during the transition, and is it quantum-safe?",
+      "solutions": [
+        "RSA-2048, and yes",
+        "P-256, and yes",
+        "P-384 or RSA-3072, and yes",
+        "P-384 or RSA-3072, and no"
+      ]
+    },
+    {
+      "text": "Why does the NSA put firmware signatures and hardware roots of trust first?",
+      "solutions": [
+        "They are hard or impossible to update after a device ships",
+        "Firmware is always encrypted with RSA",
+        "Hash-based signatures are faster",
+        "Firmware updates are not covered by CNSA 2.0"
+      ]
+    },
+    {
+      "text": "Your TLS uses X25519MLKEM768. Is that enough for a customer that must meet CNSA 2.0?",
+      "solutions": [
+        "Yes, every hybrid group is CNSA 2.0 compliant",
+        "Yes, because ML-KEM-768 is a NIST standard",
+        "No, CNSA 2.0 requires ML-KEM-1024 and does not allow X25519",
+        "No, CNSA 2.0 forbids hybrid key exchange altogether"
+      ]
+    }
+  ]
+}

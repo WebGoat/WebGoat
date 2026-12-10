@@ -1,7 +1,7 @@
 = Post Quantum
 
-== Post quantum cryptography
+== Post-quantum cryptography
 
-Quantum computers are here and getting more power in available qubits each year. Quantum computers are and will be capable of decrypting information that was encrypted with algorithms that were thought to be safe. For some years now, a lot of encrypted communication using quantum vulnerable cryptography is being recorded. This information will be decrypted when the quantum computers are powerful enough. Even though the information may be old, it still could contain valuable information that can be misused. Besides the fact that some private information will be known to parties it was not intended for.
+A large enough quantum computer will break RSA and ECC, the asymmetric algorithms you saw on the previous pages. Encrypted traffic recorded today can be decrypted once that computer exists, so the move to new, quantum-safe algorithms has already started.
 
-Mathematics has answers for the post quantum era. New cryptography is already available and should be used NOW in order to minimize threats. You can read more on this on Wikipedia: https://en.wikipedia.org/wiki/Post-quantum_cryptography[Post quatum on Wikipedia,window=_blank]
+Continue with the lesson link:start.mvc#lesson/PostQuantumMigrations.lesson[Post-Quantum Migrations] in this category. It explains what breaks, how to find the cryptography in your own systems, and how to sign with ML-DSA.

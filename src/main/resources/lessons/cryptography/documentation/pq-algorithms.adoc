@@ -1,0 +1,65 @@
+= The new algorithms
+
+== The NIST standards
+
+In August 2024 NIST published three standards. They are based on maths for which no efficient quantum algorithm is known: lattices and hash functions.
+
+[cols="2,2,3",options="header"]
+|===
+|Standard |Purpose |Replaces
+|FIPS 203 *ML-KEM* (was Kyber) |key encapsulation (key exchange) |ECDH, X25519, RSA key transport
+|FIPS 204 *ML-DSA* (was Dilithium) |signatures |RSA, ECDSA, Ed25519 signatures
+|FIPS 205 *SLH-DSA* (was SPHINCS+) |hash-based signatures, slow but conservative |a fallback for ML-DSA
+|===
+
+LMS and XMSS (NIST SP 800-208) are stateful hash-based signatures for firmware and code signing. NIST selected HQC in March 2025 as a backup key encapsulation mechanism, based on different maths than ML-KEM. ML-KEM-768 and ML-DSA-65 are the common defaults.
+
+A KEM is not the same as Diffie-Hellman: one side *encapsulates* a random secret with the other side's public key, and only the holder of the private key can *decapsulate* it.
+
+== The cost: size
+
+Post-quantum keys and signatures are much larger:
+
+[cols="2,1,1",options="header"]
+|===
+|Algorithm |Public key |Signature or ciphertext
+|RSA-2048 |256 bytes |256 bytes
+|ECDSA P-256 |64 bytes |64 bytes
+|X25519 |32 bytes |32 bytes
+|ML-KEM-768 |1184 bytes |1088 bytes
+|ML-DSA-65 |1952 bytes |3309 bytes
+|===
+
+This matters wherever a signature or key travels a lot or must fit somewhere small: JWTs in an HTTP header, cookies, certificate chains in every TLS handshake, QR codes, constrained IoT devices.
+
+== Hybrid key exchange
+
+During the transition you combine a classical and a post-quantum algorithm, so the result is safe as long as *either* one holds. If ML-KEM turns out to have a flaw, ECDH still protects you today. If a quantum computer arrives, ML-KEM protects you.
+
+* TLS 1.3: the group `X25519MLKEM768`, enabled by default in the major browsers and in OpenSSL 3.5. `SecP384r1MLKEM1024` is the stronger variant.
+* SSH: `mlkem768x25519-sha256`, the default key exchange since OpenSSH 10.0.
+
+Hybrid key exchange is the first thing to deploy, because it stops "harvest now, decrypt later". It does not make the certificate or the handshake signature quantum-safe: authentication is a separate migration.
+
+== The interim step: ECC P-384
+
+Post-quantum certificates are not yet supported everywhere. Until they are, the NSA advisory of December 2026 tells owners to use *RSA-3072 or P-384* as the base size for roots of trust, and names the CNSA 1.0 algorithms (P-384, RSA with at least a 3072-bit modulus) as the interim option for systems that cannot move yet. Its inventory step flags ECDH and ECDSA on any curve other than P-384 or P-521. That gives more margin against classical attacks, and ECC is the bridge most PKIs can use today. Remember it is a step, not the end: Shor breaks P-384 too.
+
+== Post-quantum is not just TLS
+
+Cryptography lives in many more places than HTTPS. Organisations that already moved show where to look:
+
+* their own PKI, with ML-DSA root and intermediate certificates;
+* websites with ML-DSA certificates;
+* revocation: CRLs and OCSP responses signed with ML-DSA;
+* SSH with hybrid key exchange;
+* S/MIME mail with ML-DSA signing and ML-KEM encryption certificates.
+
+== Quantum-safe for whom?
+
+"Quantum-safe" depends on whose rules you must follow.
+
+* *NIST* considers ML-KEM-768 enough for most uses, so `X25519MLKEM768` is fine.
+* The NSA's *CNSA 2.0* profile for National Security Systems is stricter: ML-KEM-1024, ML-DSA-87, AES-256, SHA-384 or SHA-512, and LMS/XMSS for firmware. It is required for new acquisitions from 1 January 2027, and equipment that does not comply must be phased out by 31 December 2030.
+
+So the TLS setting that browsers enable by default does *not* meet CNSA 2.0. If you sell to a defence customer, check their profile, not just the word "quantum-safe" on the box.

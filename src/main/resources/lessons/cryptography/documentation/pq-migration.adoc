@@ -1,0 +1,81 @@
+= Migration steps
+
+[quote]
+A post-quantum migration is a change process, never an incident process.
+
+Cryptography sits in so many places that you cannot fix it in a few days, the way you patch a vulnerable library. Plan it as a programme of changes, with owners and release dates.
+
+== Summary: how to migrate
+
+[cols="1,3,3",options="header"]
+|===
+|Step |What you do |Done when
+|1. Inventory |List every use of cryptography in a CBOM: algorithm, key size, owner, how long it must stay secret or trusted. |You can answer "where do we use RSA or ECC?" for every system.
+|2. Prioritise |Rank by Mosca and harvest now, decrypt later: long-lived secrets, roots of trust and long lead times first. |Every item has a wave: now, next or later.
+|3. Hybrid key exchange |Turn on `X25519MLKEM768` (TLS 1.3) and `mlkem768x25519-sha256` (SSH), with only P-384 as classical fallback. |No recorded traffic of sensitive systems uses a classical-only key exchange.
+|4. Certificates |Replace P-256 CA and server keys before 15 March 2027 (Chrome), renew to P-384 now, build a PKI that issues ML-DSA certificates next. |New roots and certificates can be issued with ML-DSA.
+|5. Hidden dependants |Find pinned keys, devices and partners that depend on your keys, and ship their updates first. |Switching an algorithm breaks no app, device or partner.
+|6. Crypto agility |Remove hard-coded algorithms, make room for larger keys and signatures, upgrade verifiers before signers. |The next algorithm change is a configuration change.
+|7. Vendors |Ask about PQC support, hybrid, firmware signing, CNSA 2.0 and upgradability. |Every product in the CBOM has a PQC roadmap or a replacement plan.
+|===
+
+The sections below explain each step.
+
+== 1. Inventory
+
+Make a cryptographic bill of materials (CBOM): every protocol, library, certificate, key and stored ciphertext, with its algorithm, key size, owner and how long the data or the key must stay trusted. Look at TLS and SSH, but also at PKI, code and firmware signing, VPN/IPsec, tokens (JWT, SAML), backups, databases and the libraries your code uses. Scanners help, but configuration and code review find what they miss.
+
+== 2. Prioritise
+
+Use Mosca and "harvest now, decrypt later":
+
+* first: key exchange for data that must stay secret for years, and long-lived roots of trust (CA roots, firmware and code signing);
+* then: things with a long lead time because something else depends on them;
+* later: short-lived signatures, such as session tokens that expire in minutes.
+
+== 3. Hybrid key exchange first
+
+Turn on `X25519MLKEM768` in TLS 1.3 and `mlkem768x25519-sha256` in SSH. It is often a configuration change or a library upgrade, and it stops harvesting. Offer the hybrid group first and allow only P-384 (`secp384r1`) as classical fallback; drop standalone X25519 and P-256. With OpenSSL 3.5 or newer that is `Groups = X25519MLKEM768/secp384r1`. Measure which groups clients negotiate, and do not leave classical-only defaults in place.
+
+Hybrid key exchange protects the session keys, not the identity of the server: the certificate signature is still classical. That is the next step.
+
+== 4. Certificates: P-384 now, post-quantum PKI next
+
+Move certificates and roots that you renew now to P-384 (or RSA-3072 at least), and build a PKI that can issue ML-DSA certificates: CA software, HSMs, CRL and OCSP signing, and clients that can validate them.
+
+Check the whole chain, not only the leaf. Chrome plans to distrust chains that contain a P-256 CA key on 15 March 2027, even when the leaf uses another algorithm, so P-256 CA keys have a hard deadline.
+
+== 5. Find the hidden dependants
+
+The hardest part is often not your server but what depends on it. A typical case: your mobile app pins the RSA public key of `api.example.nl`. The day you switch that API to a new certificate algorithm, every installed copy of the app stops working, until users install an update that pins the new key. So:
+
+* ship the app update that also accepts the new key (or pins the CA, or a backup key) months *before* the switch;
+* wait until enough users have it;
+* then switch the server.
+
+The same goes for IoT devices with built-in roots, partners with your certificates in their trust store, and firmware that verifies updates with a classical key.
+
+== 6. Build crypto agility
+
+Remove hard-coded algorithms, make room for larger keys and signatures, and make sure the next change (there will be one) is a configuration change.
+
+For signatures, the order matters:
+
+* *upgrade verifiers before signers*: every party that checks a signature must accept the new algorithm before anyone starts signing with it. For JWTs, publish each key with its own `kid` and `alg`, allow-list algorithms per issuer, then switch issuance. ML-DSA is standardised for JOSE and COSE in RFC 9964;
+* *require both signatures* in a dual-signature or composite scheme. A verifier that accepts either one still accepts a classical-only forgery;
+* do not invent your own combination, such as an extra signature field in a token: use the scheme the protocol defines.
+
+== 7. Ask your vendors
+
+* Which post-quantum algorithms do you support today, and from which version?
+* Do you support hybrid key exchange, and which groups?
+* Can your devices verify firmware signed with LMS, XMSS or ML-DSA?
+* Do you meet CNSA 2.0, if your customers need it?
+* Can algorithms be changed without replacing the hardware?
+
+== Further reading
+
+* https://publications.tno.nl/publication/34643386/fXcPVHsX/TNO-2024-pqc-en.pdf[The PQC Migration Handbook (AIVD, CWI, TNO), window=_blank]
+* https://cheatsheetseries.owasp.org/cheatsheets/Post_Quantum_Cryptography_Cheat_Sheet.html[OWASP Post Quantum Cryptography Cheat Sheet, window=_blank]
+* https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf[NIST IR 8547: Transition to Post-Quantum Cryptography Standards, window=_blank]
+* https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/[NSA: Advises Immediate Transition to Post-Quantum Cryptography, window=_blank]
