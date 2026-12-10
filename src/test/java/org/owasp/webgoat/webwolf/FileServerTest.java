@@ -22,6 +22,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -129,6 +131,50 @@ class FileServerTest {
         .andExpect(model().attributeDoesNotExist("uploadSuccess", "uploadFailed"));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"../x", "../../x", "/tmp/x", "..\\x", "..\\..\\x", "C:\\x", "a/b/x"})
+  @DisplayName("Directories in the file name are dropped, the file lands in the user's directory")
+  void shouldStoreUploadWithDirectoriesInNameInUserDirectory(String filename) throws Exception {
+    var otherUsersFile = fileServerLocation.resolve("x");
+    Files.writeString(otherUsersFile, "other");
+
+    mockMvc
+        .perform(multipart("/fileupload").file(upload(filename)).principal(AUTHENTICATION))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("files?uploadSuccess=File+uploaded+successful"));
+
+    Assertions.assertThat(userDirectory().resolve("x")).content().isEqualTo("test");
+    Assertions.assertThat(otherUsersFile).content().isEqualTo("other");
+    Assertions.assertThat(uploadedFiles())
+        .containsExactlyInAnyOrder(otherUsersFile, userDirectory().resolve("x"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {".", "..", "../..", "x/..", "x\\..", "/", "\\", "x/"})
+  @DisplayName("A file name without a file in it is rejected and nothing is written")
+  void shouldRejectUploadWithoutFileName(String filename) throws Exception {
+    mockMvc
+        .perform(multipart("/fileupload").file(upload(filename)).principal(AUTHENTICATION))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("files?uploadSuccess=Invalid+file+name"));
+
+    Assertions.assertThat(uploadedFiles()).isEmpty();
+  }
+
+  @Test
+  @DisplayName("An upload of another user cannot be replaced")
+  void shouldNotReplaceUploadOfOtherUser() throws Exception {
+    var bobsFile = fileServerLocation.resolve("bob").resolve("notes.txt");
+    Files.createDirectories(bobsFile.getParent());
+    Files.writeString(bobsFile, "bob");
+
+    mockMvc.perform(
+        multipart("/fileupload").file(upload("../bob/notes.txt")).principal(AUTHENTICATION));
+
+    Assertions.assertThat(bobsFile).content().isEqualTo("bob");
+    Assertions.assertThat(userDirectory().resolve("notes.txt")).content().isEqualTo("test");
+  }
+
   private Path userDirectory() {
     return fileServerLocation.resolve(USERNAME);
   }
@@ -144,7 +190,11 @@ class FileServerTest {
   }
 
   private MockMultipartFile testFile() {
+    return upload("test.txt");
+  }
+
+  private MockMultipartFile upload(String filename) {
     return new MockMultipartFile(
-        "file", "test.txt", "text/plain", "test".getBytes(StandardCharsets.UTF_8));
+        "file", filename, "text/plain", "test".getBytes(StandardCharsets.UTF_8));
   }
 }
