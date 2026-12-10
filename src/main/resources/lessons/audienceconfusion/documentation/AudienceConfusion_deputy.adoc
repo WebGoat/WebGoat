@@ -1,0 +1,17 @@
+== Notes is the deputy
+
+Opening your own bank account with your own token does not look dangerous yet. The real problem is
+who else holds your tokens.
+
+Every service you send a token to *receives* it: a notes app, an MCP server, a partner integration,
+a logging pipeline. If any API behind the same IdP skips the audience check, each of those
+services can replay your token there and act as you. The service that was trusted with a token for
+one purpose becomes a *confused deputy* for another.
+
+image::images/one-idp-many-apis.svg[A Notes token replayed to the Bank,align=center]
+
+Scopes do not save you here. IdPs often hand out generic scopes such as `openid profile`, and an
+API that only checks for "a valid token from our IdP" never looks at them anyway.
+
+The audience is the claim that says "this token is for me". A resource server that does not check
+it trusts every service its users ever talked to.
