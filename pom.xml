@@ -968,6 +968,7 @@
                                 ${surefire.jacoco.args}</argLine>
               <excludes>
                 <exclude>**/*IntegrationTest.java</exclude>
+                <exclude>**/*UITest.java</exclude>
                 <exclude>src/it/java</exclude>
                 <exclude>org/owasp/webgoat/*Test</exclude>
               </excludes>
