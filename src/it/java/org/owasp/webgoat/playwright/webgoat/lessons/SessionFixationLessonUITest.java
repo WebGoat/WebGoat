@@ -84,6 +84,10 @@ class SessionFixationLessonUITest extends PlaywrightTest {
   void cookiePrefix() {
     lesson.goToPage(5);
     assertThat(lesson.getVisibleLessonPage()).containsText("__Host-SESSION");
+    assertThat(lesson.getVisibleLessonPage().getByText("RFC 6265bis, section 4.1.3.2"))
+        .hasAttribute(
+            "href",
+            "https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#name-the-__host-prefix");
   }
 
   @Test

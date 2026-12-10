@@ -7,7 +7,8 @@ session ID in the first place, and help when a login somewhere still keeps the o
   `server.servlet.session.tracking-modes=cookie` so the container never puts `;jsessionid` in a URL.
 * Use the `+__Host-+` prefix, for example `+__Host-SESSION+`. The browser only accepts such a cookie
   with `Secure`, `Path=/` and without `Domain`, so a subdomain cannot set it for you. It still
-  doesn't separate ports.
+  doesn't separate ports. See
+  link:++https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#name-the-__host-prefix++["RFC 6265bis, section 4.1.3.2",window=_blank].
 * Don't run code you don't trust on the same host or on subdomains, and keep user content on its
   own domain.
 * Expire anonymous sessions quickly, and reject session IDs the server didn't issue.
