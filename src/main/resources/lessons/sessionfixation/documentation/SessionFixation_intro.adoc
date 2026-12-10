@@ -13,6 +13,15 @@ who sends that ID is you. There are two ways for an attacker to get it:
 With fixation the attacker never has to read anything from the victim. Long random IDs and `HttpOnly`
 cookies don't help, because the attacker already knows the ID.
 
+Two other lessons look similar but are different attacks:
+
+* In _Spoofing an Authentication Cookie_ the attacker forges the value of a cookie, because it is
+  only the encoded user name. With fixation the cookie value is a real, random session ID that the
+  application issued itself.
+* The login assignment of _Cross-Site Request Forgery_ works the other way around. There the
+  attacker logs the victim in to the _attacker's_ account and later sees what the victim did in it.
+  With fixation the attacker ends up in the _victim's_ account.
+
 === Why applications have a session before the login
 
 Most applications create a session for every visitor, not only for logged in users. A shop keeps the
