@@ -43,6 +43,7 @@ class PostQuantumMigrationsTest extends LessonTest {
         .andExpect(content().string(containsString("Harvest now, decrypt later")))
         .andExpect(content().string(containsString("verdict_11")))
         .andExpect(content().string(containsString("X25519MLKEM768")))
+        .andExpect(content().string(containsString("Agility is not")))
         .andExpect(content().string(containsString("alpine/openssl:3.5.10")))
         .andExpect(content().string(containsString("change process, never an incident")));
   }
@@ -124,16 +125,56 @@ class PostQuantumMigrationsTest extends LessonTest {
   }
 
   @Test
+  void editorSignsWithTheKeyOfTheSession() throws Exception {
+    var session = new MockHttpSession();
+    var code =
+        """
+        var signer = Signature.getInstance("ML-DSA");
+        signer.initSign(privateKey);
+        signer.update(challenge.getBytes(StandardCharsets.UTF_8));
+        System.out.println(Base64.getEncoder().encodeToString(signer.sign()));
+        print(publicKey.getEncoded().length);
+        """;
+    String body =
+        mockMvc
+            .perform(post("/crypto/pq/run").session(session).param("code", code))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.error").doesNotExist())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    String signature = JsonPath.read(body, "$.output[0]");
+    String size = JsonPath.read(body, "$.output[1]");
+
+    mockMvc
+        .perform(
+            post("/crypto/pq/verify")
+                .session(session)
+                .param("signature", signature)
+                .param("publicKeySize", size))
+        .andExpect(jsonPath("$.lessonCompleted").value(true));
+
+    mockMvc
+        .perform(
+            post("/crypto/pq/run")
+                .session(session)
+                .param("code", "Runtime.getRuntime().exec(\"id\");"))
+        .andExpect(jsonPath("$.error").value(containsString("cannot find symbol")))
+        .andExpect(jsonPath("$.line").value(1));
+  }
+
+  @Test
   void quizNeedsAllAnswersRight() throws Exception {
+    var answers = new PostQuantumQuiz().answers();
     var request = post("/crypto/pq/quiz");
-    for (int i = 0; i < PostQuantumQuiz.SOLUTIONS.length; i++) {
-      request.param("question_" + i + "_solution", PostQuantumQuiz.SOLUTIONS[i] + ": answer");
+    for (int i = 0; i < answers.size(); i++) {
+      request.param("question_" + i + "_solution", String.valueOf(answers.get(i)));
     }
     mockMvc.perform(request).andExpect(jsonPath("$.lessonCompleted").value(true));
 
     mockMvc
-        .perform(post("/crypto/pq/quiz").param("question_0_solution", "Solution 0: RSA-4096"))
-        .andExpect(jsonPath("$.lessonCompleted").value(false));
-    mockMvc.perform(get("/crypto/pq/quiz")).andExpect(jsonPath("$[0]").value(false));
+        .perform(post("/crypto/pq/quiz").param("question_0_solution", "0"))
+        .andExpect(jsonPath("$.lessonCompleted").value(false))
+        .andExpect(jsonPath("$.marks[0]").value(false));
   }
 }

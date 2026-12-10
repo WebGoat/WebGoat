@@ -7,6 +7,8 @@ package org.owasp.webgoat.playwright.webgoat.lessons;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.AriaRole;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.Signature;
@@ -90,7 +92,11 @@ class PostQuantumMigrationsLessonUITest extends PlaywrightTest {
   @Test
   @DisplayName("the challenge signed with the ML-DSA private key solves the assignment")
   void signWithMlDsa() throws Exception {
-    lesson.goToPage(4);
+    lesson.goToPage(5);
+    lesson
+        .getVisibleLessonPage()
+        .getByRole(AriaRole.TAB, new Locator.GetByRoleOptions().setName("OpenSSL"))
+        .click();
     var keyPanel = lesson.getVisibleLessonPage().locator("#pq-privatekey");
     assertThat(keyPanel).containsText("END PRIVATE KEY");
     var challengePanel = lesson.getVisibleLessonPage().locator("#pq-challenge");
@@ -113,19 +119,53 @@ class PostQuantumMigrationsLessonUITest extends PlaywrightTest {
     lesson.field("publicKeySize").fill("256");
     submit();
     assertThat(lesson.feedback()).containsText("size of the public key");
-    lesson.assertNotSolved(4);
+    lesson.assertNotSolved(5);
 
     lesson.field("publicKeySize").fill("1952");
     submit();
-    lesson.assertSolved(4);
+    lesson.assertSolved(5);
+  }
+
+  @Test
+  @DisplayName("the code editor signs with ML-DSA, and its output solves the assignment")
+  void signInTheEditor() {
+    lesson.goToPage(5);
+    var output = lesson.getVisibleLessonPage().locator(".pq-code-output");
+    var run = lesson.button("Run");
+
+    // The RSA example of Cryptographic Basics does not fit the ML-DSA key.
+    run.click();
+    assertThat(output).containsText("line 4: java.security.InvalidKeyException");
+    assertThat(output.locator(".pq-code-explanation"))
+        .hasText("The key of your session is an ML-DSA-65 key, and a SHA256withRSA signature cannot use it.");
+    assertThat(lesson.getVisibleLessonPage().locator(".ace_gutter-cell.ace_error")).hasCount(1);
+
+    lesson.typeCode(
+        "pq-editor",
+        """
+        var signer = Signature.getInstance("ML-DSA");
+        signer.initSign(privateKey);
+        signer.update(challenge.getBytes(StandardCharsets.UTF_8));
+        System.out.println(publicKey.getEncoded().length);
+        System.out.println(Base64.getEncoder().encodeToString(signer.sign()));
+        """);
+    run.click();
+    assertThat(output.locator(".pq-code-line")).hasCount(2);
+    assertThat(output.locator(".pq-code-line").first()).hasText("1974");
+
+    lesson.button("Use as signature").click();
+    assertThat(lesson.field("signature")).hasValue(Pattern.compile("^[A-Za-z0-9+/=]{4000,}$"));
+    lesson.field("publicKeySize").fill("1974");
+    submit();
+    lesson.assertSolved(5);
   }
 
   @Test
   @DisplayName("the quiz is solved with all answers right")
   void quiz() {
-    lesson.goToPage(6);
+    lesson.goToPage(7);
     lesson.answerQuiz(2, 1, 3, 0, 2, 1, 3, 0, 2);
-    lesson.assertSolved(6);
+    lesson.assertSolved(7);
   }
 
   private void submit() {

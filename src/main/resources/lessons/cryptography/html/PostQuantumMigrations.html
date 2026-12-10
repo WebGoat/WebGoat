@@ -11,11 +11,20 @@ function loadPostQuantumKey() {
 		.then(response => response.json())
 		.then(data => {
 			document.getElementById('pq-privatekey').textContent = data.privateKey;
-			document.getElementById('pq-challenge').textContent = data.challenge;
+			document.querySelectorAll('.pq-challenge').forEach((panel) => panel.textContent = data.challenge);
 		});
 }
 $(document).ready(loadPostQuantumKey);
 </script>
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/pq-editor.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<style>
+/* Each row has a title line and the evidence box's margin above its evidence: centre the answer
+   fields on the evidence box. */
+#lesson-content-wrapper .pq-inventory tbody td:nth-child(3),
+#lesson-content-wrapper .pq-inventory tbody td:nth-child(4) {
+	padding-top: calc(3px + 1lh + 0.75rem);
+}
+</style>
 </header>
 <body>
 	<!-- 1. the quantum threat -->
@@ -30,7 +39,7 @@ $(document).ready(loadPostQuantumKey);
 			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/pq/inventory}">
 				<div class="table-responsive">
-				<table class="table table-sm align-middle">
+				<table class="table table-sm align-middle pq-inventory">
 					<thead>
 						<tr>
 							<th scope="col">#</th>
@@ -232,17 +241,71 @@ debug1: kex: host key algorithm: ssh-ed25519</pre></td>
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-algorithms.adoc}"></div>
 	</div>
 
-	<!-- 4. assignment B: sign with ML-DSA -->
+	<!-- 4. crypto agility -->
+	<div class="lesson-page-wrapper">
+		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-agility.adoc}"></div>
+	</div>
+
+	<!-- 5. assignment B: sign with ML-DSA -->
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-signing.adoc}"></div>
-		<div class="lesson-panel">
-			<div class="lesson-panel-header">Challenge to sign</div>
-			<pre id="pq-challenge" class="lesson-panel-output lesson-panel-wrap">Loading challenge...</pre>
+		<ul class="nav nav-tabs pq-tabs" role="tablist">
+			<li class="nav-item" role="presentation">
+				<button class="nav-link active" id="pq-tab-java" data-bs-toggle="tab" data-bs-target="#pq-pane-java" type="button" role="tab" aria-controls="pq-pane-java" aria-selected="true"><i class="bi bi-cup-hot" aria-hidden="true"></i> Java in WebGoat</button>
+			</li>
+			<li class="nav-item" role="presentation">
+				<button class="nav-link" id="pq-tab-openssl" data-bs-toggle="tab" data-bs-target="#pq-pane-openssl" type="button" role="tab" aria-controls="pq-pane-openssl" aria-selected="false"><i class="bi bi-terminal" aria-hidden="true"></i> OpenSSL</button>
+			</li>
+		</ul>
+		<div class="tab-content pq-tab-content">
+			<div class="tab-pane fade show active" id="pq-pane-java" role="tabpanel" aria-labelledby="pq-tab-java" tabindex="0">
+				<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-signing-java.adoc}"></div>
+				<div class="lesson-panel">
+					<div class="lesson-panel-header">Challenge to sign</div>
+					<pre class="lesson-panel-output lesson-panel-wrap pq-challenge">Loading challenge...</pre>
+				</div>
+				<div class="pq-code">
+					<div class="pq-code-bar">
+						<span class="pq-code-tab"><i class="bi bi-filetype-java" aria-hidden="true"></i>SignChallenge.java</span>
+						<span class="pq-code-shortcut d-none d-sm-inline"><kbd class="pq-code-modifier">Ctrl</kbd> <kbd>Enter</kbd></span>
+						<button type="button" class="btn btn-sm btn-ghost pq-code-reset" title="Start again from the RSA example"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset</button>
+						<button type="button" class="btn btn-sm btn-primary pq-code-run"><i class="bi bi-play-fill" aria-hidden="true"></i> Run</button>
+					</div>
+					<div id="pq-editor" class="pq-code-editor">
+// Sign the challenge, like the RSA assignment in Cryptographic Basics.
+// privateKey, publicKey and challenge are ready to use.
+var signer = Signature.getInstance("SHA256withRSA");
+signer.initSign(privateKey);
+signer.update(challenge.getBytes(StandardCharsets.UTF_8));
+byte[] signature = signer.sign();
+
+System.out.println(Base64.getEncoder().encodeToString(signature));
+</div>
+					<input type="hidden" name="pq-editor"/>
+					<div class="pq-code-console">
+						<div class="pq-code-console-bar">
+							<span>Output</span>
+							<button type="button" class="btn btn-sm btn-ghost pq-code-use" disabled="disabled" title="Put the last printed line in the signature field below"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i> Use as signature</button>
+						</div>
+						<div class="pq-code-output" role="log" aria-live="polite"><div class="pq-code-line pq-code-muted">Press Run to run the code.</div></div>
+					</div>
+				</div>
+				<p class="pq-code-note"><i class="bi bi-shield-check" aria-hidden="true"></i> WebGoat does not compile or run this code: it carries out the JCA calls it knows itself.</p>
+			</div>
+			<div class="tab-pane fade" id="pq-pane-openssl" role="tabpanel" aria-labelledby="pq-tab-openssl" tabindex="0">
+				<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-signing-openssl.adoc}"></div>
+				<div class="lesson-panel">
+					<div class="lesson-panel-header">Challenge to sign</div>
+					<pre id="pq-challenge" class="lesson-panel-output lesson-panel-wrap pq-challenge">Loading challenge...</pre>
+				</div>
+				<div class="lesson-panel">
+					<div class="lesson-panel-header">Private ML-DSA-65 key</div>
+					<pre id="pq-privatekey" class="lesson-panel-output lesson-panel-wrap">Loading private key...</pre>
+				</div>
+			</div>
 		</div>
-		<div class="lesson-panel">
-			<div class="lesson-panel-header">Private ML-DSA-65 key</div>
-			<pre id="pq-privatekey" class="lesson-panel-output lesson-panel-wrap">Loading private key...</pre>
-		</div>
+		<script th:src="@{/js/libs/ace.js}" type="text/javascript" charset="utf-8"></script>
+		<script th:src="@{/lesson_js/pq-editor.js(v=${@environment.getProperty('webgoat.build.version')})}" type="text/javascript" charset="utf-8"></script>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<form class="attack-form lesson-form" method="POST" th:action="@{/crypto/pq/verify}">
@@ -257,22 +320,19 @@ debug1: kex: host key algorithm: ssh-ed25519</pre></td>
 		</div>
 	</div>
 
-	<!-- 5. migration steps -->
+	<!-- 6. migration steps -->
 	<div class="lesson-page-wrapper">
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-migration.adoc}"></div>
 	</div>
 
-	<!-- 6. quiz -->
+	<!-- 7. quiz -->
 	<div class="lesson-page-wrapper">
-		<span id="quiz_id" data-quiz_id="pqmigrations"></span>
-		<link rel="stylesheet" type="text/css" th:href="@{/css/quiz.css(v=${@environment.getProperty('webgoat.build.version')})}" />
-		<script th:src="@{/js/quiz.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
 		<div class="adoc-content" th:replace="~{doc:lessons/cryptography/documentation/pq-quiz.adoc}"></div>
 		<div class="attack-container">
 			<div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
 			<div class="container-fluid">
 				<form id="quiz-form" class="attack-form" method="POST" th:action="@{/crypto/pq/quiz}" role="form">
-					<div id="q_container"></div>
+					<div class="quiz" data-quiz="pqmigrations"></div>
 					<input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT" />
 				</form>
 			</div>

@@ -75,7 +75,7 @@ For signatures, the order matters:
 
 == Further reading
 
-* https://publications.tno.nl/publication/34643387/XTdELY16/TNO-2024-pqc-ne.pdf[Het PQC-migratie handboek (AIVD, CWI, TNO), window=_blank]
+* https://publications.tno.nl/publication/34643386/fXcPVHsX/TNO-2024-pqc-en.pdf[The PQC Migration Handbook (AIVD, CWI, TNO), window=_blank]
 * https://cheatsheetseries.owasp.org/cheatsheets/Post_Quantum_Cryptography_Cheat_Sheet.html[OWASP Post Quantum Cryptography Cheat Sheet, window=_blank]
 * https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf[NIST IR 8547: Transition to Post-Quantum Cryptography Standards, window=_blank]
 * https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/[NSA: Advises Immediate Transition to Post-Quantum Cryptography, window=_blank]

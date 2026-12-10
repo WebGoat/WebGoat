@@ -63,12 +63,3 @@ Cryptography lives in many more places than HTTPS. Organisations that already mo
 * The NSA's *CNSA 2.0* profile for National Security Systems is stricter: ML-KEM-1024, ML-DSA-87, AES-256, SHA-384 or SHA-512, and LMS/XMSS for firmware. It is required for new acquisitions from 1 January 2027, and equipment that does not comply must be phased out by 31 December 2030.
 
 So the TLS setting that browsers enable by default does *not* meet CNSA 2.0. If you sell to a defence customer, check their profile, not just the word "quantum-safe" on the box.
-
-== Crypto agility
-
-Migration is mostly an inventory and engineering problem. The real work is in all the places where an algorithm is hard-coded. WebGoat itself is an example: the signing assignment in Cryptographic Basics uses `Signature.getInstance("SHA256withRSA")` as a literal in `CryptoUtil`. Crypto agility means:
-
-* algorithms and key sizes come from configuration, not from code;
-* data formats carry an algorithm identifier (like `alg` in a JWT), so old and new can coexist;
-* fields, database columns and protocol messages have room for larger keys and signatures;
-* you can rotate keys and certificates without a release.

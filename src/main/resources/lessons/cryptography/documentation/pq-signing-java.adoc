@@ -1,0 +1,3 @@
+Since Java 24 the JDK signs with ML-DSA itself. The editor starts with the RSA code of Cryptographic Basics, and `privateKey`, `publicKey` and `challenge` are ready to use. Change the code and press *Run*.
+
+Pure ML-DSA signs the message itself, so do not hash the challenge first with `MessageDigest`.

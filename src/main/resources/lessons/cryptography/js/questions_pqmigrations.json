@@ -1,8 +1,13 @@
-[
-  [
+{
+  "questions": [
     {
       "text": "Which of these survives a large quantum computer?",
-      "solutions": ["RSA-4096", "ECDSA on P-521", "AES-256", "Ed25519"]
+      "solutions": [
+        "RSA-4096",
+        "ECDSA on P-521",
+        "AES-256",
+        "Ed25519"
+      ]
     },
     {
       "text": "Why is key exchange more urgent to migrate than most signatures?",
@@ -77,4 +82,4 @@
       ]
     }
   ]
-]
+}

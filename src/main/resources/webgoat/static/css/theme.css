@@ -646,6 +646,18 @@ body {
   color: var(--wg-warn-text);
 }
 
+/* The icon and the first line of the hint sit in the middle of the 32px row of the hint buttons. */
+#lesson-hint > .bi,
+#lesson-hint-content {
+  padding-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+#lesson-hint > .bi {
+  font-size: 16px;
+}
+
 #lesson-hint-content {
   flex: 1;
 }
