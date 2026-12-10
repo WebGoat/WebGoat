@@ -80,11 +80,18 @@ class SessionFixationLessonUITest extends PlaywrightTest {
   }
 
   @Test
+  @DisplayName("the mitigation page shows the cookie prefix with its underscores")
+  void cookiePrefix() {
+    lesson.goToPage(5);
+    assertThat(lesson.getVisibleLessonPage()).containsText("__Host-SESSION");
+  }
+
+  @Test
   @DisplayName("the quiz is solved with the right answers")
   void quiz() {
-    lesson.goToPage(5);
+    lesson.goToPage(6);
     lesson.answerQuiz(1, 1, 0, 0);
-    lesson.assertSolved(5);
+    lesson.assertSolved(6);
   }
 
   private void openAccount(String sessionId) {

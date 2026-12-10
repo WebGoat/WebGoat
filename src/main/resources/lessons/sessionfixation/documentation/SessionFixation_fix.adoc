@@ -23,17 +23,3 @@ default, and `newSession()` starts an empty session. Don't turn it off with `non
 your own token or session store, issue a new token at login and delete the old one.
 
 Do the same at every change of privilege: after a step-up login, a role change or a password change.
-
-=== Make planting harder
-
-* Only accept session IDs from cookies. For Java, set
-  `server.servlet.session.tracking-modes=cookie` so the container never puts `;jsessionid` in a URL.
-* Use the `__Host-` prefix, for example `__Host-SESSION`. The browser only accepts such a cookie
-  with `Secure`, `Path=/` and without `Domain`, so a subdomain cannot set it for you. It still
-  doesn't separate ports.
-* Don't run code you don't trust on the same host or on subdomains, and keep user content on its
-  own domain.
-* Expire anonymous sessions quickly, and reject session IDs the server didn't issue.
-
-`HttpOnly` and long random IDs are good practice, but they don't stop fixation: the attacker made
-the ID and never needs to read it.
