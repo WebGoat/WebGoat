@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/sessionfixation.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_intro.adoc}"></div>
+</div>
+
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_attack.adoc}"></div>
+</div>
+
+<!-- Assignment: fixate Jane's session -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_assignment.adoc}"></div>
+    <img th:src="@{/images/wolf-enabled.png}" class="webwolf-enabled"/>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card sessionfixation-attacker">
+                    <div class="card-header"><i class="bi bi-incognito" aria-hidden="true"></i> Attacker console</div>
+                    <div class="card-body">
+                        <p>
+                            <button id="sessionfixation-visit" type="button" class="btn btn-secondary">1. Visit the Goat Shop</button>
+                        </p>
+                        <pre id="sessionfixation-exchange" class="sessionfixation-http"></pre>
+                        <form class="attack-form" method="POST" name="form" accept-charset="UNKNOWN"
+                              th:action="@{/SessionFixation/attacker/account}">
+                            <label for="sessionfixation-session" class="form-label">SHOPSESSION</label>
+                            <div class="input-group">
+                                <input id="sessionfixation-session" name="session" class="form-control" autocomplete="off"/>
+                                <button type="submit" class="btn btn-primary">Open account page</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card sessionfixation-shop">
+                    <div class="card-header"><i class="bi bi-shop" aria-hidden="true"></i> Goat Shop &middot; Jane's browser</div>
+                    <div class="card-body">
+                        <p class="sessionfixation-products">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-product="Goat cheese">Add goat cheese</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-product="Hay bale">Add hay bale</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-product="Bell collar">Add bell collar</button>
+                        </p>
+                        <form id="sessionfixation-login" class="row g-2">
+                            <div class="col-sm-5">
+                                <input name="customer" class="form-control" placeholder="user name" aria-label="shop user name" autocomplete="off"/>
+                            </div>
+                            <div class="col-sm-4">
+                                <input name="password" type="password" class="form-control" placeholder="password" aria-label="shop password" autocomplete="off"/>
+                            </div>
+                            <div class="col-sm-3">
+                                <button type="submit" class="btn btn-primary w-100">Log in</button>
+                            </div>
+                        </form>
+                        <p class="mt-2 small text-body-secondary">Jane's login: <code>jane</code> / <code>GoatLover42</code></p>
+                        <p>
+                            <button id="sessionfixation-account" type="button" class="btn btn-outline-primary btn-sm">My account</button>
+                            <button id="sessionfixation-logout" type="button" class="btn btn-outline-secondary btn-sm">Log out</button>
+                        </p>
+                        <div id="sessionfixation-shop-status" class="sessionfixation-status" role="status"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="sessionfixation-webwolf" class="alert alert-info mt-3">
+            This page runs on <code class="sessionfixation-host"></code>. Open your WebWolf page with the same host name:
+            <code class="sessionfixation-webwolf-url"></code>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_fix.adoc}"></div>
+</div>
+
+<!-- Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" accept-charset="UNKNOWN"
+                  method="POST" name="form"
+                  th:action="@{/SessionFixation/quiz}"
+                  role="form">
+                <div class="quiz" data-quiz="sessionfixation"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<script th:src="@{/lesson_js/sessionfixation.js(v=${@environment.getProperty('webgoat.build.version')})}" language="JavaScript"></script>
+</html>

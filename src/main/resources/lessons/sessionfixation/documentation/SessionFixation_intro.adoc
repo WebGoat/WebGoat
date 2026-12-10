@@ -1,0 +1,24 @@
+== Session fixation
+
+After you log in, a web application knows who you are from a session ID, usually in a cookie. Anyone
+who sends that ID is you. There are two ways for an attacker to get it:
+
+* *Session hijacking*: the attacker gets the ID _after_ the login. They steal it (XSS, a log file,
+  network traffic) or guess it because the IDs are predictable. The lesson _Hijack a Session_ shows
+  the second case.
+* *Session fixation*: the attacker chooses the ID _before_ the login. They get a session ID from the
+  application, plant it in the victim's browser and wait. The victim logs in, and when the
+  application keeps the same session ID, the attacker's copy of the ID is now logged in as the victim.
+
+With fixation the attacker never has to read anything from the victim. Long random IDs and `HttpOnly`
+cookies don't help, because the attacker already knows the ID.
+
+=== Why applications have a session before the login
+
+Most applications create a session for every visitor, not only for logged in users. A shop keeps the
+cart in it, other applications keep the language, a CSRF token or the page to return to after the
+login. The bug is in the login itself: it adds the user to the session the browser already has,
+instead of starting a new session.
+
+Frameworks such as Spring Security change the session ID at login by default. The bug comes back
+with a hand written login, a custom session or token store, or when the default is turned off.

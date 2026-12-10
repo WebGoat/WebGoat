@@ -1,0 +1,18 @@
+== Take over Jane's Goat Shop account
+
+The Goat Shop keeps your cart in a session from the first visit, in the cookie `SHOPSESSION`. It
+only accepts session IDs it handed out itself, but at login it keeps the session the browser already
+has.
+
+You play both sides. The *attacker console* on the left is the attacker's own computer: what it
+receives never reaches your browser. The *Goat Shop* on the right is Jane's browser, which is your
+browser.
+
+. In the attacker console, visit the shop and note the session ID it hands out.
+. Upload an HTML page to the webWolfLink:files[files page of WebWolf] that sets `SHOPSESSION` to
+  that ID.
+. As Jane, open that page in your browser, then come back here and log in to the shop.
+. In the attacker console, open the account page with the session ID.
+
+WebWolf runs on another port of the same host. Open your page with the same host name as this page:
+for cookies, `localhost` and `127.0.0.1` are different hosts.

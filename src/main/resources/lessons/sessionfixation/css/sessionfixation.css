@@ -1,0 +1,26 @@
+.sessionfixation-http {
+  font-family: monospace;
+  font-size: 12px;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+pre.sessionfixation-http:empty,
+.sessionfixation-status:empty {
+  display: none;
+}
+
+.sessionfixation-status {
+  border-top: 1px solid var(--bs-border-color);
+  padding-top: 6px;
+  font-size: 0.9em;
+}
+
+.sessionfixation-account {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}

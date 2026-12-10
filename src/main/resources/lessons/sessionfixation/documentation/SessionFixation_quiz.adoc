@@ -1,0 +1,3 @@
+== Quiz
+
+Check what you learned about session fixation.

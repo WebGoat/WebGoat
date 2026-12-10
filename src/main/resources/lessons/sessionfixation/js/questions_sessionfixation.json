@@ -1,0 +1,36 @@
+{
+  "questions": [
+    {
+      "text": "What makes a login vulnerable to session fixation?",
+      "solutions": [
+        "The session ID is too short",
+        "The session ID from before the login is still used after the login",
+        "The session cookie does not have the HttpOnly flag"
+      ]
+    },
+    {
+      "text": "The session cookie of a shop has the HttpOnly and Secure flags. Does that stop session fixation?",
+      "solutions": [
+        "Yes, a script cannot touch an HttpOnly cookie",
+        "No, HttpOnly stops scripts from reading the cookie, but the attacker already knows the ID",
+        "Yes, a Secure cookie cannot be set from another port"
+      ]
+    },
+    {
+      "text": "Which change removes the cause of session fixation?",
+      "solutions": [
+        "Give the session a new ID at login and drop the old ID",
+        "Make the session IDs twice as long",
+        "Check the Referer header of the login request"
+      ]
+    },
+    {
+      "text": "Why can a page on http://localhost:9090 set a cookie that http://localhost:8080 receives?",
+      "solutions": [
+        "Cookies are scoped to a host and a path, not to a port",
+        "Both applications run in the same Java process",
+        "Browsers send every cookie to every site"
+      ]
+    }
+  ]
+}

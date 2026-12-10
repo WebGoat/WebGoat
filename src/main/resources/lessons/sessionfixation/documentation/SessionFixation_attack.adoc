@@ -1,0 +1,37 @@
+== How the attack works
+
+. The attacker visits the application and gets an anonymous session: `SHOPSESSION=4f1c...`.
+. The attacker gets that ID into the victim's browser.
+. The victim logs in. The application marks session `4f1c...` as logged in and keeps the ID.
+. The attacker sends `Cookie: SHOPSESSION=4f1c...` and is logged in as the victim.
+
+Step 2 is where the attacker needs a way in. A site cannot set cookies for any other site, but the
+rules for cookies are looser than the same origin policy that protects JavaScript and the DOM.
+
+=== Cookies don't isolate ports
+
+An origin is scheme, host _and port_. A cookie only has a host (or domain) and a path, so a page on
+`http://localhost:9090` can set a cookie that `http://localhost:8080` receives. Any service on another
+port of the same host, such as a development server or an admin tool, can plant cookies for the
+application.
+
+=== Cookie tossing from a subdomain
+
+A page on `blog.example.com` can set a cookie with `Domain=example.com`, and the browser sends it to
+`shop.example.com` too. Every subdomain where an attacker can run JavaScript or set headers is a way
+in: a user content host, a forgotten marketing site, a subdomain takeover of a deleted cloud
+resource. This is why many companies serve user content from a separate domain, like `github.io` for
+GitHub Pages.
+
+=== Other ways to plant the ID
+
+* XSS anywhere on the same site, or header injection that adds a `Set-Cookie` header.
+* A network attacker who changes a plain HTTP response.
+* Session IDs in the URL, such as `;jsessionid=...` from Java URL rewriting or `?PHPSESSID=...`. Old
+  applications and embedded devices still accept them, and then a link is enough.
+
+=== Which cookie wins
+
+When the browser has two cookies with the same name, it sends both. The cookie with the longer path
+comes first, and most servers use the first one. A script cannot overwrite an `HttpOnly` cookie
+with the same name, domain and path, but it can still add one with a longer path.
