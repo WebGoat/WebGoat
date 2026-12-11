@@ -128,6 +128,7 @@ public class LabelAndHintIntegrationTest extends IntegrationTest {
             "HijackSession",
             "WebAuthn",
             "PromptInjection",
+            "FileIdentity",
             "AudienceConfusion",
             "SqlInjection",
             "SqlInjectionMitigations",

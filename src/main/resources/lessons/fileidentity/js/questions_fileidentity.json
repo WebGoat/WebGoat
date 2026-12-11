@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "The editor refused agent-config.json but saved ./agent-config.json to the same file. What was wrong with the check?",
+      "solutions": [
+        "It should have compared the names case-insensitively",
+        "It compared the string the user typed, while the write used the file that string resolves to",
+        "It should have blocked every path that contains a dot",
+        "It ran after the write instead of before it"
+      ]
+    },
+    {
+      "text": "Which Java call tells you whether two existing paths point to the same file?",
+      "solutions": [
+        "Path.normalize()",
+        "String.equalsIgnoreCase()",
+        "Path.startsWith(String)",
+        "Files.isSameFile(Path, Path)"
+      ]
+    },
+    {
+      "text": "Stage 1 allowed reads of every path starting with Extensions/. What is the correct containment check?",
+      "solutions": [
+        "Resolve the existing file with toRealPath() and require that the result startsWith() the real Extensions directory",
+        "Reject every path that contains ..",
+        "Check that the string starts with Extensions/ and ends with .txt",
+        "Lowercase the path before the prefix check"
+      ]
+    },
+    {
+      "text": "In stage 3 the tool ran without approval. Which design stops that, whatever the assistant writes?",
+      "solutions": [
+        "Ask the model to never change settings files",
+        "Hide the settings file behind a random installation ID",
+        "Keep approval grants in server-owned state that the assistant's file tools cannot write",
+        "Validate that settings.json is well-formed JSON"
+      ]
+    }
+  ]
+}
