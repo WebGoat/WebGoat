@@ -1,5 +1,5 @@
-[
-  [
+{
+  "questions": [
     {
       "text": "You trusted a repository last month. Today you check out a contributor's branch that changes .mcp.json. What did your earlier trust decision cover?",
       "solutions": [
@@ -46,4 +46,4 @@
       ]
     }
   ]
-]
+}

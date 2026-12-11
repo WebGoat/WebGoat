@@ -82,11 +82,11 @@ class McpConfigTrustIntegrationTest extends IntegrationTest {
     checkAssignment(
         webGoatUrlConfig.url("McpConfigTrust/quiz"),
         Map.of(
-            "question_0_solution", "Solution 2",
-            "question_1_solution", "Solution 1",
-            "question_2_solution", "Solution 3",
-            "question_3_solution", "Solution 0",
-            "question_4_solution", "Solution 2"),
+            "question_0_solution", "2",
+            "question_1_solution", "1",
+            "question_2_solution", "3",
+            "question_3_solution", "0",
+            "question_4_solution", "2"),
         true);
 
     checkResults("McpConfigTrust");

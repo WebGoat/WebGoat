@@ -4,63 +4,23 @@
  */
 package org.owasp.webgoat.lessons.mcpconfigtrust;
 
-import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;
-import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
-
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import org.owasp.webgoat.container.CurrentUsername;
-import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AttackResult;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.owasp.webgoat.container.assignments.Quiz;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Quiz on configuration as code and trust decisions that do not follow a branch. */
 @RestController
-public class McpConfigTrustQuiz implements AssignmentEndpoint {
+public class McpConfigTrustQuiz extends Quiz {
 
-  private static final String[] SOLUTIONS = {
-    "Solution 2", "Solution 1", "Solution 3", "Solution 0", "Solution 2"
-  };
-  private final Map<String, boolean[]> guesses = new ConcurrentHashMap<>();
-
-  @PostMapping("/McpConfigTrust/quiz")
-  @ResponseBody
-  public AttackResult completed(
-      @CurrentUsername String username,
-      @RequestParam String[] question_0_solution,
-      @RequestParam String[] question_1_solution,
-      @RequestParam String[] question_2_solution,
-      @RequestParam String[] question_3_solution,
-      @RequestParam String[] question_4_solution) {
-    String[] given = {
-      question_0_solution[0],
-      question_1_solution[0],
-      question_2_solution[0],
-      question_3_solution[0],
-      question_4_solution[0]
-    };
-    boolean[] results = new boolean[SOLUTIONS.length];
-    int correct = 0;
-    for (int i = 0; i < SOLUTIONS.length; i++) {
-      results[i] = given[i].contains(SOLUTIONS[i]);
-      if (results[i]) {
-        correct++;
-      }
-    }
-    guesses.put(username, results);
-    if (correct == SOLUTIONS.length) {
-      return success(this).feedback("mcpconfigtrust.quiz.success").build();
-    }
-    return failed(this).feedback("mcpconfigtrust.quiz.failure").build();
+  public McpConfigTrustQuiz() {
+    super("mcpconfigtrust", 2, 1, 3, 0, 2);
   }
 
-  @GetMapping("/McpConfigTrust/quiz")
-  @ResponseBody
-  public boolean[] results(@CurrentUsername String username) {
-    return guesses.getOrDefault(username, new boolean[SOLUTIONS.length]);
+  @PostMapping("/McpConfigTrust/quiz")
+  public AttackResult answer(@RequestParam Map<String, String> answers) {
+    return check(answers, "mcpconfigtrust.quiz.success", "mcpconfigtrust.quiz.failure").build();
   }
 }
