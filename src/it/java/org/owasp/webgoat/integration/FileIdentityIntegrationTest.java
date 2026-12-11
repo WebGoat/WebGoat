@@ -5,6 +5,7 @@
 package org.owasp.webgoat.integration;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.CoreMatchers.anyOf;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 
@@ -79,7 +80,10 @@ class FileIdentityIntegrationTest extends IntegrationTest {
     startLesson("FileIdentity", true);
     json("FileIdentity/intro/edit", Map.of("filename", "../".repeat(20) + "etc/hostname", "content", "x"))
         .body("lessonCompleted", is(false))
-        .body("feedback", containsString("leaves the lesson directory"));
+        // /etc/hostname exists on Linux only; elsewhere the path is a missing file.
+        .body(
+            "feedback",
+            anyOf(containsString("leaves the lesson directory"), containsString("no such file")));
     json("FileIdentity/host/read", Map.of("filename", "Extensions/" + "../".repeat(20) + "etc/passwd"))
         .body("lessonCompleted", is(false));
   }
