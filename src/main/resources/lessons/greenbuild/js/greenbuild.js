@@ -27,7 +27,8 @@
                 var h = $('<div class="gb-hunk">').attr('data-hunk', hunk.id);
                 var label = $('<label class="gb-hunk-head">');
                 label.append($('<input type="checkbox" class="gb-hunk-flag">').val(hunk.id));
-                label.append($('<span>').text(' ' + hunk.header));
+                label.append($('<span class="gb-flag-text">').text(' Removes the guarantee '));
+                label.append($('<span class="gb-hunk-range">').text(hunk.header));
                 h.append(label);
                 var pre = $('<pre class="gb-diff">');
                 hunk.lines.forEach(function (line) {

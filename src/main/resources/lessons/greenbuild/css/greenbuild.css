@@ -28,3 +28,5 @@ pre.gb-response { white-space: pre-wrap; font-size: .8rem; min-height: 3rem; mar
 textarea.gb-diff-input { font-family: var(--bs-font-monospace); font-size: .8rem; }
 .gb-findings li.gb-high strong { color: var(--bs-danger-text-emphasis); }
 .gb-findings li.gb-good strong { color: var(--bs-success-text-emphasis); }
+.gb-flag-text { font-family: var(--bs-body-font-family); font-weight: 600; margin-right: .75rem; }
+.gb-hunk-range { color: var(--bs-secondary-color); }
