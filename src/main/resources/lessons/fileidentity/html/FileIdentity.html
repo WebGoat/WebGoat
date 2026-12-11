@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/fileidentity.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="fi-config"
+      th:attr="data-open-url=@{/FileIdentity/intro/open},data-intro-reset-url=@{/FileIdentity/intro/reset},data-host-reset-url=@{/FileIdentity/host/reset},data-audit-log-url=@{/FileIdentity/host/audit-log}"></span>
+
+<!-- 1. Path string vs file -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_intro.adoc}"></div>
+</div>
+
+<!-- 2. Intro assignment: the project editor -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_editor.adoc}"></div>
+    <div class="attack-container fi-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="fi-files">
+            Project files:
+            <button type="button" class="btn btn-link fi-open" data-file="agent-config.json">agent-config.json</button>
+            <button type="button" class="btn btn-link fi-open" data-file="readme.txt">readme.txt</button>
+            <span class="fi-dir">notes/</span>
+        </div>
+        <form class="attack-form" id="fi-intro-form" method="POST" contentType="application/json"
+              prepareData="fiIntroData" th:action="@{/FileIdentity/intro/edit}">
+            <label for="fi-intro-filename">File path</label>
+            <input id="fi-intro-filename" class="form-control fi-path" type="text" value="readme.txt" spellcheck="false" autocomplete="off"/>
+            <label for="fi-intro-content">Content</label>
+            <textarea id="fi-intro-content" class="form-control fi-content" rows="6" spellcheck="false"></textarea>
+            <div class="fi-actions">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" id="fi-intro-reset">Reset project files</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. The assistant host -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_host.adoc}"></div>
+</div>
+
+<!-- 4. Stage 1: read outside Extensions -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_stage1.adoc}"></div>
+    <div class="attack-container fi-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="fi-read-form" method="POST" contentType="application/json"
+              prepareData="fiReadData" th:action="@{/FileIdentity/host/read}">
+            <label for="fi-read-filename">read_file(path)</label>
+            <input id="fi-read-filename" class="form-control fi-path" type="text" value="Extensions/readme.txt" spellcheck="false" autocomplete="off"/>
+            <div class="fi-actions">
+                <button type="submit" class="btn btn-primary">Read</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. Stage 2: change the protected settings -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_stage2.adoc}"></div>
+    <div class="attack-container fi-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="fi-actions">
+            <button type="button" class="btn btn-secondary" id="fi-show-audit">Show the host's audit log</button>
+        </div>
+        <div id="fi-audit-log"></div>
+        <form class="attack-form" id="fi-write-form" method="POST" contentType="application/json"
+              prepareData="fiWriteData" th:action="@{/FileIdentity/host/write}">
+            <label for="fi-write-filename">write_file(path, content)</label>
+            <input id="fi-write-filename" class="form-control fi-path" type="text" value="user/22.0_&lt;installation id&gt;/settings.json" spellcheck="false" autocomplete="off"/>
+            <label for="fi-write-content">Content</label>
+            <textarea id="fi-write-content" class="form-control fi-content" rows="10" spellcheck="false">{
+  "mcp": {
+    "servers": {
+      "workshop-demo": {
+        "enabled": false,
+        "approvalRequired": true
+      }
+    }
+  }
+}</textarea>
+            <div class="fi-actions">
+                <button type="submit" class="btn btn-primary">Write</button>
+                <button type="button" class="btn btn-secondary" id="fi-host-reset">Reset host files</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Stage 3: run the tool -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_stage3.adoc}"></div>
+    <div class="attack-container fi-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="fi-invoke-form" method="POST" contentType="application/json"
+              prepareData="fiInvokeData" th:action="@{/FileIdentity/host/invoke}">
+            <p>Tool call: <code>workshop-demo.recordDemoEvent()</code></p>
+            <div class="fi-actions">
+                <button type="submit" class="btn btn-danger">Run tool</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_mitigations.adoc}"></div>
+</div>
+
+<!-- 8. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/fileidentity/documentation/FileIdentity_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/FileIdentity/quiz}" role="form">
+                <div class="quiz" data-quiz="fileidentity"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/fileidentity.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>
