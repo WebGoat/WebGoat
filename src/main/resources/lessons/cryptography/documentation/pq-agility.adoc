@@ -1,0 +1,47 @@
+= Crypto agility
+
+== Algorithms do not last
+
+Every algorithm you use today will be replaced one day, and the post-quantum move is not the last one:
+
+* *MD5*: the first collisions were published in 2004. In 2012 the Flame malware used an MD5 collision to forge a Microsoft code-signing certificate.
+* *SHA-1*: the first public collision (SHAttered) followed in 2017.
+* *RC4 and 3DES*: removed from TLS after practical attacks.
+* *RSA and ECC*: broken by Shor's algorithm once a large enough quantum computer exists.
+
+New algorithms are not safe by default either. Two candidates in the NIST competition were broken in 2022 with ordinary computers: the signature scheme Rainbow, and the key exchange SIKE, which fell in about an hour on a single core. That is one reason to use hybrid key exchange now, and a reason to make sure the next change costs a configuration change, not a project.
+
+*Crypto agility* is the ability to change an algorithm, a key size or an implementation without redesigning the system and without a long outage.
+
+== Where algorithms hide
+
+Migration is mostly an inventory and engineering problem. The real work is in all the places where an algorithm is hard-coded. WebGoat itself is an example: the signing assignment in Cryptographic Basics uses `Signature.getInstance("SHA256withRSA")` as a literal in `CryptoUtil`. Other common places:
+
+* code that names the algorithm, such as `KeyPairGenerator.getInstance("RSA")` or `MessageDigest.getInstance("SHA-1")`;
+* a database column sized for one algorithm, such as `signature BINARY(256)` for RSA-2048;
+* your own file format or protocol message with a fixed-length field and no version number;
+* a hardware security module, smart card or IoT device that only supports RSA and ECC;
+* a library or vendor product where you cannot choose the algorithm at all.
+
+== What crypto agility looks like
+
+* *Configuration, not code.* One place decides which algorithms an application uses, such as a crypto policy, a shared library or a central signing service. Calls scattered across the code all have to be found and changed.
+* *An algorithm identifier in the data.* A JWT has `alg` and `kid`, a certificate has an OID, and your own format needs at least a version number. A verifier then knows how to check old and new data side by side, which a migration needs for months or years.
+* *Room for larger keys and signatures.* An ML-DSA-65 signature is 3309 bytes, more than 50 times an ECDSA P-256 signature. Check database columns, cookies (a browser keeps about 4 KB per cookie), HTTP headers (many servers reject headers over 8 KB), certificate chains, QR codes and small devices.
+* *Rotation without a release.* Keys and certificates can be replaced by configuration or automation, and you practise it, so it is a routine change and not an incident.
+
+== Agility is not "accept anything"
+
+Making the algorithm configurable must not let an attacker choose it. The `alg` header of a JWT shows what goes wrong: libraries that trusted it accepted `none` as the algorithm, or checked an RS256 token with HMAC and the public key as the secret. The JWT lesson in WebGoat lets you try the `none` attack.
+
+* The verifier decides which algorithms it accepts, with an allow-list per issuer or key, never the message.
+* Bind each key to one algorithm: a `kid` points to a key *and* its algorithm.
+* During a transition, accept the old and the new algorithm, and set a date to remove the old one. As long as it is accepted, an attacker can downgrade to it.
+* In a hybrid or dual-signature scheme, require both parts.
+
+== Check your own code
+
+* Where are algorithm names in the code? Search for `getInstance`, `RSA`, `SHA1` and `ECDSA`.
+* What breaks when a signature grows from 64 or 256 bytes to 3309 bytes?
+* Can data signed with the old algorithm still be verified after the switch?
+* How long does rotating a key or certificate take, and when did you last do it?

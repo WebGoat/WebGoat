@@ -1,5 +1,5 @@
-[
-  [
+{
+  "questions": [
     {
       "text": "Why can the model itself not be the security boundary against indirect prompt injection?",
       "solutions": [
@@ -46,4 +46,4 @@
       ]
     }
   ]
-]
+}

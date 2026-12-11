@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="120" viewBox="0 0 620 120" role="img" aria-label="Open Redirect Flow Diagram">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="120" viewBox="0 0 680 120" role="img" aria-label="Open Redirect Flow Diagram">
   <style>
     .box { fill:#f5f5f5; stroke:#444; stroke-width:1.2; rx:6; ry:6; }
     .arrow { stroke:#222; stroke-width:2; marker-end:url(#arrowhead); fill:none; }

@@ -1,0 +1,36 @@
+== One IdP, many APIs
+
+Most organisations run one identity provider (IdP) and many APIs behind it. You sign in once, the
+IdP gives you an access token, and you present that token to the API you want to use. Every API
+trusts the same IdP, so every API can check the token's signature with the same public key.
+
+That is efficient, and it has a consequence that is easy to miss: *a valid signature does not say
+which API the token is for.* A token for the notes app and a token for the bank are signed with
+the same key, by the same issuer, and expire the same way. Only one claim tells them apart.
+
+image::images/one-idp-many-apis.svg[One IdP signs tokens for every API, so only aud tells them apart,align=center]
+
+=== Three claims, three questions
+
+[cols="1,2,2",options="header"]
+|===
+| Claim | Answers the question | Checked by Spring Boot with only `issuer-uri`?
+| `iss` (issuer) | Who signed this token? | Yes
+| `exp` (expiry) | Is it still valid? | Yes
+| `aud` (audience) | *Which service is this token meant for?* | *No*
+|===
+
+A resource server that checks the signature, `iss` and `exp` but not `aud` accepts every token the
+IdP ever issued, for any service. That is *token audience confusion*, and it is easy to get: many
+JWT libraries and frameworks only check the audience when you tell them which audience to expect.
+
+=== The lab
+
+In this lesson, WebGoat runs a small IdP (`https://idp.webgoat.local`) and two APIs:
+
+* *Notes* (`aud = https://notes.webgoat.local`), a low-value notes app. It checks the audience.
+* *Bank* (`aud = https://bank.webgoat.local`), which moves money. It checks the signature, issuer
+  and expiry, and forgets the audience.
+
+You will never forge, edit or re-sign a token. Every token in this lesson is genuine.
+If you want to look inside one, paste it into the decoder of the JWT lesson.

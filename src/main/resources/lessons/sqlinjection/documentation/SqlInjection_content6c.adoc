@@ -13,7 +13,8 @@ the query is working. Or in the case of a UNION based SQL injection the applicat
 directly on the web page. So in the case where nothing is displayed you will need to start asking the database questions
 based on a true or false statement. That is why a blind SQL injection is much more difficult to exploit.
 
-There are several different types of blind SQL injections: content-based and time-based SQL injections.
+There are several different types of blind SQL injections: content-based (also called boolean-based) and
+time-based SQL injections.
 
 
 === Example

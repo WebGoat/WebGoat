@@ -37,14 +37,14 @@ public class GeneralLessonIntegrationTest extends IntegrationTest {
 
         params.clear();
 
-        params.put("question_0_solution", "Solution 2: Hyper text transfer protocol");
-        params.put("question_1_solution", "Solution 3: To identify the status of a client's request");
-        params.put("question_2_solution", "Solution 1: GET");
-        params.put("question_3_solution", "Solution 2: False");
+        params.put("question_0_solution", "1");
+        params.put("question_1_solution", "2");
+        params.put("question_2_solution", "0");
+        params.put("question_3_solution", "1");
         params.put("question_4_solution",
-                "Solution 3: To store state on a client's browser across multiple HTTP requests");
-        params.put("question_5_solution", "Solution 4: Certificate authorities");
-        params.put("question_6_solution", "Solution 4: All of the above");
+                "2");
+        params.put("question_5_solution", "3");
+        params.put("question_6_solution", "3");
         checkAssignment(webGoatUrlConfig.url("HttpBasics/quiz"), params, true);
 
         var result = RestAssured.given()
@@ -98,17 +98,16 @@ public class GeneralLessonIntegrationTest extends IntegrationTest {
         params.clear();
         params.put(
                 "question_0_solution",
-                "Solution 3: By stealing a database where names and emails are stored and uploading it to a"
-                        + " website.");
+                "2");
         params.put(
                 "question_1_solution",
-                "Solution 1: By changing the names and emails of one or more users stored in a database.");
+                "0");
         params.put(
                 "question_2_solution",
-                "Solution 4: By launching a denial of service attack on the servers.");
+                "3");
         params.put(
                 "question_3_solution",
-                "Solution 2: The systems security is compromised even if only one goal is harmed.");
+                "1");
         checkAssignment(webGoatUrlConfig.url("cia/quiz"), params, true);
         checkResults("CIA");
     }
@@ -241,6 +240,10 @@ public class GeneralLessonIntegrationTest extends IntegrationTest {
         params.put("param1", "secr37Value");
         params.put("param2", "Main");
         checkAssignment(webGoatUrlConfig.url("lesson-template/sample-attack"), params, true);
+        checkAssignment(
+                webGoatUrlConfig.url("lesson-template/quiz"),
+                Map.of("question_0_solution", "1", "question_1_solution", "2"),
+                true);
         checkResults("LessonTemplate");
     }
 }

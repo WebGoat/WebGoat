@@ -1,0 +1,20 @@
+== The Bank is a confused deputy
+
+Opening your own bank account with your own token does not look dangerous yet. The real problem is
+who else holds your tokens.
+
+Every service you send a token to *receives* it: a notes app, an MCP server, a partner integration,
+a logging pipeline. Any of them can replay your token to another API behind the same IdP.
+
+An API that skips the audience check is a *confused deputy*. It holds real authority, here moving
+money, and it uses that authority for whoever shows up with a signed token, even a token that was
+issued for a different service. The Bank is not hacked: it is tricked into acting on a request it
+should have refused.
+
+image::images/one-idp-many-apis.svg[A Notes token replayed to the Bank,align=center]
+
+Scopes do not save you here. IdPs often hand out generic scopes such as `openid profile`, and an
+API that only checks for "a valid token from our IdP" never looks at them anyway.
+
+The audience is the claim that says "this token is for me". A resource server that does not check
+it trusts every service its users ever talked to.

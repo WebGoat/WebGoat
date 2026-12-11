@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "The Bank checked the signature, issuer and expiry of Tom's Notes token. Why did it still accept a token it should have refused?",
+      "solutions": [
+        "The token's signature was forged",
+        "The token had expired, and the Bank ignored the expiry",
+        "The Bank never checked the aud claim, so it accepted a token issued for another service",
+        "Notes and the Bank use different identity providers"
+      ]
+    },
+    {
+      "text": "Which Spring Boot resource server property makes the Bank reject tokens that were issued for other services?",
+      "solutions": [
+        "spring.security.oauth2.resourceserver.jwt.issuer-uri",
+        "spring.security.oauth2.resourceserver.jwt.audiences",
+        "spring.security.oauth2.resourceserver.jwt.jwk-set-uri",
+        "spring.security.oauth2.resourceserver.jwt.jws-algorithms"
+      ]
+    },
+    {
+      "text": "After adding audiences: bank, every request to the Bank gets a 401, including valid Bank tokens. What is the most likely cause?",
+      "solutions": [
+        "The identity provider is down",
+        "Spring Security cannot validate audiences together with an issuer",
+        "All tokens expired when the configuration changed",
+        "The configured value must match the token's aud claim exactly, here https://bank.webgoat.local"
+      ]
+    },
+    {
+      "text": "Notes needs to call the Bank on Tom's behalf. What is the safest way?",
+      "solutions": [
+        "Exchange Tom's token at the identity provider for a new token whose audience is the Bank",
+        "Forward Tom's token unchanged in the Authorization header",
+        "Ask Tom for his bank password and store it in Notes",
+        "Configure the Bank to accept both the Notes and the Bank audience"
+      ]
+    }
+  ]
+}

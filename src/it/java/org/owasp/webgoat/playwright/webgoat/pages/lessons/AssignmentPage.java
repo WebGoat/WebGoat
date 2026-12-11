@@ -134,12 +134,13 @@ public class AssignmentPage extends ShellPage {
     assertThat(feedback()).containsText("Congratulations");
   }
 
-  /** Answer the questions of a quiz with the numbers of the solutions. */
+  /** Answer the questions of a quiz with the index of the chosen answers, from 0. */
   public void answerQuiz(int... solutions) {
     assertThat(getVisibleLessonPage().locator(".quiz_question")).hasCount(solutions.length);
     for (int i = 0; i < solutions.length; i++) {
       getVisibleLessonPage()
-          .locator("#question_%d_%d_input".formatted(i, solutions[i]))
+          .locator(
+              ".quiz_question[data-question='%d'] input[value='%d']".formatted(i, solutions[i]))
           .check();
     }
     button("Submit answers").click();

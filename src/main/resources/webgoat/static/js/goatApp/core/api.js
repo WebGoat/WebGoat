@@ -70,6 +70,7 @@ export const Endpoint = Object.freeze({
   HINTS: 'service/hint.mvc',
   REPORT_CARD: 'service/reportcard.mvc',
   ADMIN_USERS: 'service/admin/users',
+  EVENTS: 'service/events',
   /** @param {string} lesson */
   lessonContent: (lesson) => `${encodeURIComponent(lesson)}.lesson`,
   /** @param {string} lesson */
@@ -78,6 +79,8 @@ export const Endpoint = Object.freeze({
   lessonOverview: (lesson) => `service/lessonoverview.mvc/${encodeURIComponent(lesson)}`,
   /** @param {string} lesson */
   restartLesson: (lesson) => `service/restartlesson.mvc/${encodeURIComponent(lesson)}`,
+  /** @param {string} id the quiz of a lesson, see `views/quiz.js` */
+  quizQuestions: (id) => `lesson_js/questions_${encodeURIComponent(id)}.json`,
   /** @param {string} username */
   adminUser: (username) => `service/admin/users/${encodeURIComponent(username)}`,
   /** @param {string} username */

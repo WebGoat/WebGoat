@@ -4,6 +4,8 @@
  */
 package org.owasp.webgoat.container.assignments;
 
+import java.util.List;
+
 public class AttackResultBuilder {
 
   private boolean assignmentCompleted;
@@ -13,6 +15,7 @@ public class AttackResultBuilder {
   private Object[] outputArgs;
   private AssignmentEndpoint assignment;
   private boolean attemptWasMade = false;
+  private List<Boolean> marks;
 
   public AttackResultBuilder assignmentCompleted(boolean lessonCompleted) {
     this.assignmentCompleted = lessonCompleted;
@@ -39,6 +42,12 @@ public class AttackResultBuilder {
     return this;
   }
 
+  /** Per question of a quiz whether the answer was right; the shell marks the questions. */
+  public AttackResultBuilder marks(List<Boolean> marks) {
+    this.marks = marks;
+    return this;
+  }
+
   public AttackResultBuilder attemptWasMade() {
     this.attemptWasMade = true;
     return this;
@@ -52,7 +61,8 @@ public class AttackResultBuilder {
         output,
         outputArgs,
         assignment.getClass().getSimpleName(),
-        attemptWasMade);
+            attemptWasMade)
+        .withMarks(marks);
   }
 
   public AttackResultBuilder assignment(AssignmentEndpoint assignment) {

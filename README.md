@@ -99,6 +99,34 @@ WebWolf's port separately.
 For the available settings, see the [WebGoat properties](src/main/resources/application-webgoat.properties)
 and [WebWolf properties](src/main/resources/application-webwolf.properties).
 
+### 3.2 Running behind HTTPS
+
+WebGoat and WebWolf serve plain HTTP. On localhost that is all you need. When people open WebGoat
+from another machine, for example a classroom server, put a reverse proxy that handles TLS in front
+of it. The WebAuthn lesson needs this: browsers only allow WebAuthn on `https://` or
+`http://localhost`.
+
+An example with [Caddy](https://caddyserver.com/), which gets a certificate itself:
+
+```
+webgoat.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+
+webwolf.example.com {
+    reverse_proxy 127.0.0.1:9090
+}
+```
+
+Start WebGoat with the public WebWolf address, so lessons link to it:
+
+```shell
+WEBWOLF_URL=https://webwolf.example.com/WebWolf java -jar webgoat-2023.8.jar
+```
+
+WebGoat reads the `X-Forwarded-Proto` header the proxy sends, but only from a proxy on a local or
+private network address. Keep the `Host` header as the browser sent it; Caddy does this by default.
+
 ## 4. Run from the sources
 
 ### Prerequisites:

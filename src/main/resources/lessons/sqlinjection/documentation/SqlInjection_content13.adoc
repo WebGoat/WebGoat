@@ -41,6 +41,10 @@ So we can substitute any kind of boolean operation in the `when(....)` part. The
 it is a valid query whether you use a prepared statement or not. An order by clause can by definition contain an
 expression.
 
+The application never shows the result of that expression, you only see in which order the rows come back. Each
+request answers one true or false question, so this is a blind SQL injection. Read more about it in
+link:start.mvc#lesson/SqlInjectionAdvanced.lesson/3[Blind SQL injection].
+
 === Mitigation
 
 If you need to provide a sorting column in your web application you should implement a whitelist to validate the value

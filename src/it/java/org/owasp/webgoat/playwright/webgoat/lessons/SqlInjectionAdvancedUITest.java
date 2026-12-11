@@ -36,7 +36,7 @@ public class SqlInjectionAdvancedUITest extends PlaywrightTest {
   @Test
   @DisplayName("Login as Tom with incorrect password")
   void loginAsTomWithIncorrectPassword() {
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     var page = lessonPage.getPage();
     page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Login")).click();
     page.locator("[name='username_login']").fill("tom");
@@ -50,20 +50,20 @@ public class SqlInjectionAdvancedUITest extends PlaywrightTest {
   @Test
   @DisplayName("Login as Tom with correct password")
   void loginAsTomWithCorrectPassword() {
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     var page = lessonPage.getPage();
     page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Login")).click();
     page.locator("[name='username_login']").fill("tom");
     page.locator("[name='password_login']").fill("thisisasecretfortomonly");
     page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Log In")).click();
 
-    Assertions.assertThat(lessonPage.isAssignmentSolved(5)).isTrue();
+    Assertions.assertThat(lessonPage.isAssignmentSolved(6)).isTrue();
   }
 
   @Test
   @DisplayName("Register as Tom should show error that Tom already exists")
   void registerAsTomShouldDisplayError() {
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     var page = lessonPage.getPage();
     page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Register")).click();
     page.locator("[name='username_reg']").fill("tom");
@@ -79,7 +79,7 @@ public class SqlInjectionAdvancedUITest extends PlaywrightTest {
   @DisplayName(
       "Using SQL Injection to register as Tom to guess the password and the guess is correct")
   void startGuessingCorrect() {
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     var page = lessonPage.getPage();
     page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Register")).click();
     page.locator("[name='username_reg']").fill("tom' AND substring(password,1,1)='t");
@@ -96,7 +96,7 @@ public class SqlInjectionAdvancedUITest extends PlaywrightTest {
   @DisplayName(
       "Using SQL Injection to register as Tom to guess the password and the guess is incorrect")
   void startGuessingIncorrect() {
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     var page = lessonPage.getPage();
     page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Register")).click();
     page.locator("[name='username_reg']").fill("tom' AND substring(password,1,1)='a");
@@ -113,7 +113,7 @@ public class SqlInjectionAdvancedUITest extends PlaywrightTest {
   @Test
   @DisplayName("Should display correct hints")
   void shouldDisplayCorrectHints() {
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     var page = lessonPage.getPage();
     page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show hints")).click();
     assertThat(lessonPage.getAssignmentOutput()).containsText("Look at the different");

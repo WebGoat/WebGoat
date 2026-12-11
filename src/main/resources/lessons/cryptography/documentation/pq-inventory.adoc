@@ -1,0 +1,10 @@
+= Assignment: crypto inventory
+
+You are the security engineer of *Zorgportaal*, a fictional hospital portal. A colleague collected this inventory of where the system uses cryptography. Patient records must stay confidential for 30 years.
+
+For every row:
+
+. Decide what a cryptographically relevant quantum computer does to it: *quantum-safe*, *weakened* or *broken*.
+. Check *Migrate first* only for the rows that belong in the first migration wave. Something can be broken and still not be urgent.
+
+Read the evidence, not only the algorithm name. The feedback tells you how many answers are right, not which ones.

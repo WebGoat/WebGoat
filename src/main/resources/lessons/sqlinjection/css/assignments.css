@@ -10,3 +10,147 @@
 .attack-container p > input[id^="field"] {
     margin-right: 0;
 }
+
+/* Blind SQL injection: goat shop and staff checkout */
+.sql-blind-panel {
+    height: 100%;
+    padding: 16px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    background: var(--wg-surface);
+}
+
+.sql-blind-panel-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.sql-blind-panel-head > .bi {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--wg-chip);
+    color: var(--wg-accent-text);
+    font-size: 18px;
+}
+
+.sql-blind-panel-head h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.sql-blind-panel-head small {
+    color: var(--bs-secondary-color);
+}
+
+.sql-blind-catalogue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.attack-container .sql-blind-article {
+    --bs-btn-padding-x: 10px;
+    --bs-btn-padding-y: 2px;
+    --bs-btn-font-size: 13px;
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-bg: var(--wg-chip);
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-border-radius: 999px;
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-bg: var(--wg-hover);
+    --bs-btn-hover-border-color: var(--wg-control-border);
+    --bs-btn-active-color: var(--bs-body-color);
+    --bs-btn-active-bg: var(--wg-hover);
+    --bs-btn-active-border-color: var(--wg-control-border);
+    margin: 0;
+}
+
+.attack-container .sql-blind-panel .input-group {
+    max-width: none;
+}
+
+.sql-blind-article > span {
+    color: var(--bs-secondary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.sql-blind-answer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 12px;
+    color: var(--bs-secondary-color);
+    font-size: 13px;
+}
+
+.sql-blind-answer[data-state='error'] {
+    color: var(--wg-bad);
+}
+
+.sql-blind-answer code,
+.sql-blind-history code {
+    overflow-wrap: anywhere;
+}
+
+.sql-blind-badge {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    min-width: 112px;
+    padding: 0 8px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.sql-blind-badge[data-state='in'] {
+    border-color: var(--wg-ok-border);
+    background: var(--wg-ok-bg);
+    color: var(--wg-ok);
+}
+
+.sql-blind-badge[data-state='out'] {
+    border-color: color-mix(in srgb, var(--wg-bad) 40%, transparent);
+    background: var(--wg-bad-bg);
+    color: var(--wg-bad);
+}
+
+.sql-blind-history {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.sql-blind-history:empty,
+.sql-blind-history:has(> li:only-child) {
+    display: none;
+}
+
+/* The newest check is shown above the list already. */
+.sql-blind-history > li:first-child {
+    display: none;
+}
+
+.sql-blind-history > li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--bs-border-color);
+    font-size: 13px;
+}

@@ -1,0 +1,10 @@
+You need *OpenSSL 3.5 or newer*, the first release with ML-DSA and ML-KEM; check with `openssl version`. With an older OpenSSL, use Docker:
+
+[source,sh]
+----
+docker run --rm -v "$PWD":/work -w /work alpine/openssl:3.5.10 version
+----
+
+Every `openssl ...` command then becomes `docker run --rm -v "$PWD":/work -w /work alpine/openssl:3.5.10 ...`, with `-i` when it reads from a pipe.
+
+The `openssl dgst -sha256 -sign` command of the RSA assignment does not work for ML-DSA, because pure ML-DSA signs the message itself, not a hash. Use `openssl pkeyutl -sign -rawin`.

@@ -1,0 +1,193 @@
+/* The code editor of the ML-DSA signing assignment. The code area is dark in both themes. */
+.pq-code {
+  margin: 1rem 0;
+  border: 1px solid var(--wg-code-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--wg-code-bg);
+  color: var(--wg-code-text);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.pq-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+  background: color-mix(in srgb, var(--wg-code-bg) 82%, #ffffff);
+  border-bottom: 1px solid var(--wg-code-border);
+}
+
+.pq-code-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.pq-code-tab {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  color: #c3cad6;
+}
+
+.pq-code-tab .bi {
+  color: #ff9b8c;
+}
+
+.pq-code-shortcut {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: #7d8799;
+}
+
+.pq-code-shortcut kbd {
+  background: rgba(255, 255, 255, 0.08);
+  color: #c3cad6;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.7rem;
+}
+
+.pq-code .btn-ghost {
+  color: #c3cad6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+}
+
+.pq-code .btn-ghost:hover,
+.pq-code .btn-ghost:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pq-code-editor {
+  width: 100%;
+}
+
+.pq-code-console {
+  border-top: 1px solid var(--wg-code-border);
+  background: color-mix(in srgb, var(--wg-code-bg) 80%, #000000);
+}
+
+.pq-code-console-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7d8799;
+}
+
+.pq-code-console-bar .btn {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.pq-code-console-bar .pq-code-use {
+  margin-left: auto;
+}
+
+.pq-code-output {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.75rem;
+  max-height: 14rem;
+  overflow: auto;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #e6e9ef;
+  background: transparent;
+  border: 0;
+}
+
+.pq-code-line + .pq-code-line {
+  margin-top: 0.25rem;
+}
+
+.pq-code-error {
+  color: #ff8a80;
+}
+
+.pq-code-explanation {
+  color: #f2c46d;
+  font-family: var(--bs-body-font-family);
+}
+
+.pq-code-explanation::before {
+  content: '\2192  ';
+}
+
+.pq-code-muted {
+  color: #7d8799;
+}
+
+.pq-code-running .pq-code-run .bi {
+  animation: pq-code-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes pq-code-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-code-running .pq-code-run .bi {
+    animation: none;
+  }
+}
+
+/* The tabs with the two ways to sign. */
+.pq-tabs {
+  margin-top: 1.25rem;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.pq-tabs .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--wg-soft);
+  font-weight: 500;
+}
+
+.pq-tabs .nav-link:hover {
+  color: var(--bs-body-color);
+  border-bottom-color: var(--bs-border-color);
+}
+
+.pq-tabs .nav-link.active {
+  background: none;
+  color: var(--wg-accent-text);
+  border-bottom-color: var(--wg-accent);
+}
+
+.pq-tab-content {
+  padding-top: 1rem;
+}
+
+.pq-code-note {
+  margin-top: -0.25rem;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
