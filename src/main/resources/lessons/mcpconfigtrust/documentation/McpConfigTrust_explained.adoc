@@ -1,0 +1,33 @@
+== Why the question was not asked
+
+Workbench did ask about `totals-cache`: a new name means a new question. It did not ask about
+`lint-helper`, because it stores your approval as a *name*. The pull request kept the name and
+changed what the name runs: a different npm package, from a scope that looks almost the same.
+
+The approval answered "may `lint-helper` from `main` run?". After the checkout, the same name points
+to code that nobody reviewed, but the lookup still says yes.
+
+=== This is how real assistants behave
+
+WebGoat tested this with Claude Code 2.1.337 in December 2026, using harmless `url` servers and a local
+request logger:
+
+* The folder trust dialog names `.mcp.json`, and every *new* server name gets its own question.
+* The answer is stored by server name in `.claude/settings.local.json` (`enabledMcpjsonServers`).
+* A branch that changes the `url` of an approved server, keeping its name, is connected at session
+  start without any question.
+* Choosing "Use this and all future MCP servers in this project" turns on `enableAllProjectMcpServers`:
+  any server a later branch adds starts without a question.
+* `enabledMcpjsonServers` or `enableAllProjectMcpServers` in a *committed* `.claude/settings.json`
+  were not honoured: the assistant still asked. A repository cannot approve itself there.
+
+Behaviour changes between releases, and other assistants and editors make different choices. The
+pattern to look for is the same everywhere: *what is the approval tied to?*
+
+=== Where it hurts most
+
+* *Reviewing pull requests.* Checking out a contributor's branch is part of the job.
+* *Review bots and CI.* Headless runs (`claude -p`, the Agent SDK, bots that review PRs) load project
+  MCP servers without asking at all. There is nobody to click.
+* *Forks and long-lived clones.* You trusted the repository years ago; its configuration has changed
+  many times since.

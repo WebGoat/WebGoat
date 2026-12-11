@@ -1,0 +1,72 @@
+== Mitigations
+
+=== Authorize the file, not the string
+
+Resolve the path first, then check the file you are about to use, and use that same checked path
+for the operation:
+
+[source,java]
+----
+Path root = projectRoot.toRealPath();
+Path supplied = root.getFileSystem().getPath(filename);
+if (supplied.isAbsolute()) {
+    throw new AccessDeniedException("Relative paths only");
+}
+Path target = root.resolve(supplied).toRealPath();   // existing file, symlinks followed
+if (!target.startsWith(root) || !Files.isRegularFile(target)) {
+    throw new AccessDeniedException("Invalid destination");
+}
+if (Files.isSameFile(target, protectedFile)) {
+    throw new AccessDeniedException("Approval required");
+}
+Files.writeString(target, content, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
+----
+
+If the identity cannot be determined (an `IOException`), refuse: never treat "I don't know" as
+"allowed". `toRealPath()` needs an existing file, so creating new files needs a separate design.
+
+[cols="1,2,2",options="header"]
+|===
+|API |Establishes |Does not establish
+|`normalize()` |Removes `.` and `..` lexically |Identity. Across a symlink, `a/link/..` is not `a`
+|`toRealPath()` |The real path of an existing file |Authorization, or that the next open sees the same file
+|`Files.isSameFile()` |Two paths are the same file |Protection against later changes to the directory
+|===
+
+Stripping `./`, as in stage 2, is not normalization, and even full normalization only fixes the
+spellings you thought of. Compare files, not strings.
+
+=== Containment is a component check
+
+For stage 1, `Path.startsWith(Path)` on the resolved real path compares path *components*.
+`String.startsWith("Extensions/")` on the input compares characters before `..` is applied.
+
+[source,java]
+----
+Path trusted = hostRoot.resolve("Extensions").toRealPath();
+Path target = hostRoot.resolve(filename).toRealPath();
+boolean trustedRead = target.startsWith(trusted);
+----
+
+=== The writer must not grant its own permissions
+
+Stage 3 is the real lesson of the chain: the dispatcher took its approval policy from a file that
+the assistant's own write tool can change. Keep enforcement policy in server-owned state the
+assistant cannot write. A settings file may *ask* for a server to be enabled; it cannot grant an
+approval exemption. Scope approvals to the action and its parameters.
+
+Each fix on its own breaks the chain. Fixing the model's prompt fixes none of them: if the model
+follows an injected instruction, deterministic authorization must still refuse the operation.
+
+=== Remaining risks and platform differences
+
+* *Check, then use.* Between the check and the write, another process could swap a directory for a
+symlink. Where untrusted parties can change the file system, use file permissions, handle-relative
+operations or a `SecureDirectoryStream`, or better, server-owned document IDs instead of paths.
+* *Case.* On a case-insensitive volume (default APFS on macOS, NTFS on Windows),
+`AGENT-CONFIG.JSON` is the same file. On Linux it is a different, missing file.
+* *Trailing dots and spaces.* Windows path handling usually drops them, so `agent-config.json.` can
+reach `agent-config.json` there. On Linux it is just another name.
+
+Which spellings work depends on the file system, the OS and the API. That is exactly why a check
+that compares spellings cannot be made complete.

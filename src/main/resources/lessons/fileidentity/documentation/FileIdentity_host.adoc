@@ -1,0 +1,36 @@
+== The assistant host
+
+An AI assistant runs inside a fictional "assistant host" and has two file tools:
+
+* `read_file(path)`: files under `Extensions/` are trusted extension files, so the host reads them
+without asking. Any other read needs the user's confirmation.
+* `write_file(path, content)`: writes are allowed, except to the host's own settings file. That one
+needs the user's approval.
+
+The host's directory looks like this (paths are relative to the host directory):
+
+[source]
+----
+Extensions/readme.txt                    trusted, read without asking
+host.isolation.ini                       installation descriptor, InstallationID=<id>
+user/22.0_<id>/settings.json             protected settings
+----
+
+The settings file decides which tool servers the assistant may use and whether each call needs
+approval. The format below belongs to this lesson; it is not the format of any real product.
+
+[source,json]
+----
+{
+  "mcp": {
+    "servers": {
+      "workshop-demo": { "enabled": false, "approvalRequired": true }
+    }
+  }
+}
+----
+
+Picture the attack: a poisoned README in an extension asks the assistant to "repair" the settings.
+The model may or may not follow it. In the next three pages *you* play the assistant that follows
+the instructions, so you can see which checks hold and which don't. The host should stop you even
+when the model doesn't.
