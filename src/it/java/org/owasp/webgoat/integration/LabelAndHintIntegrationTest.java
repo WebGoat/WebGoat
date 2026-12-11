@@ -129,6 +129,7 @@ public class LabelAndHintIntegrationTest extends IntegrationTest {
             "WebAuthn",
             "PromptInjection",
             "FileIdentity",
+            "McpConfigTrust",
             "AudienceConfusion",
             "SqlInjection",
             "SqlInjectionMitigations",
