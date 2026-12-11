@@ -1,0 +1,13 @@
+== Trusted yesterday
+
+You maintain `invoice-service`. A contributor opened pull request #41, "Fix rounding of invoice
+totals". Before you review it, you want to try it with your assistant.
+
+=== Your task
+
+. *Trust* the folder and *start a session* on `main`. Workbench finds two MCP servers and asks about
+  each. Read what they run, then *approve* both. This is the normal first day with a repository.
+. Check out the branch `pr/41-fix-totals` and *start a session* again.
+. Read the launch log. Which servers started without a question? Compare what `lint-helper` runs now
+  with what you approved.
+. Click *Check the launch log*.

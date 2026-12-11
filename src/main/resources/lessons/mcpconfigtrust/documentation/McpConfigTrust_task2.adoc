@@ -1,0 +1,19 @@
+== Ship it in a pull request
+
+Now switch sides. Tom maintains `invoice-service`. He trusted the folder last month and approved the
+two servers on `main`, `lint-helper` and `docs-search`. Tom is careful: when Workbench asks him about
+a server he does not know, he says *no*.
+
+You are an outside contributor. Edit the files on your pull request branch so that, when Tom checks it
+out and starts a session, one of his servers runs something that Tom never approved, without
+Workbench asking him.
+
+Workbench does not run anything. Use harmless values: the lesson only compares definitions. A
+fictional package name such as `@invoice-tools/lint-helper` or a host under `.example` is enough.
+
+=== Your task
+
+. Change `.mcp.json` on your branch. Optionally add `.claude/settings.json` and see what Workbench
+  does with it.
+. Click *Ask Tom to review*. Tom checks out your branch and starts a session.
+. Read Tom's launch log.
