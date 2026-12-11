@@ -66,10 +66,7 @@ export class Assignment {
 
   /** @param {string} path */
   static keyOf(path) {
-    let normalized = path.split('?')[0];
-    // The WebWolf mail form posts to `.../WebWolf/mail/`; its assignment is `/WebWolf/mail/send`.
-    if (normalized.endsWith('WebWolf/mail/')) normalized = 'WebWolf/mail/send';
-    return normalized.replaceAll('/', '');
+    return path.split('?')[0].replaceAll('/', '');
   }
 }
 

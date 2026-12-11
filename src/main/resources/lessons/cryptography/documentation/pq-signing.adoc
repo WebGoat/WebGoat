@@ -1,0 +1,9 @@
+= Assignment: sign with ML-DSA
+
+In Cryptographic Basics you signed with an RSA-2048 key. Now do the same with *ML-DSA-65* (FIPS 204), and see what changes. The server generated an ML-DSA-65 key pair and a challenge for your session.
+
+. Sign the challenge with the private key: exactly the characters of the challenge, without a newline.
+. Base64 encode the signature.
+. Find the size of the public key in bytes, and compare it with the RSA key of the Basics assignment.
+
+Do it here in WebGoat with Java, or on your own computer with OpenSSL.

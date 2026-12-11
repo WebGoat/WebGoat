@@ -1,0 +1,11 @@
+== Blind SQL injection: try it
+
+The goat shop below lets you check whether an article is in stock. Article `4` is in stock, article `3` is
+not. The page never shows data from the database and hides every database error, it only says "in stock" or
+"not in stock". That is one true or false answer per request.
+
+The shop also keeps a single staff discount code in the column `code` of the table `staff_coupons`.
+Use the stock check to read that code one character at a time and redeem it.
+
+Tip: first find out how long the code is, and compare characters instead of guessing them, so every request
+halves the characters that are left. A tool such as the Intruder of ZAP or Burp can send the requests for you.

@@ -18,16 +18,21 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
+import org.owasp.webgoat.container.events.ShellEvent;
+import org.owasp.webgoat.container.events.ShellEvents;
 
 @RestControllerAdvice
 public class LessonTrackerInterceptor implements ResponseBodyAdvice<Object> {
 
   private final Course course;
   private final UserProgressRepository userProgressRepository;
+  private final ShellEvents shellEvents;
 
-  public LessonTrackerInterceptor(Course course, UserProgressRepository userProgressRepository) {
+  public LessonTrackerInterceptor(
+      Course course, UserProgressRepository userProgressRepository, ShellEvents shellEvents) {
     this.course = course;
     this.userProgressRepository = userProgressRepository;
+    this.shellEvents = shellEvents;
   }
 
   @Override
@@ -68,6 +73,8 @@ public class LessonTrackerInterceptor implements ResponseBodyAdvice<Object> {
       userProgress.assignmentFailed(lesson);
     }
     userProgressRepository.save(userProgress);
+    // Also when the answer came from another tab or a tool such as curl or ZAP.
+    shellEvents.publish(username, ShellEvent.PROGRESS);
   }
 
   private String realUsername(WebGoatUser user) {

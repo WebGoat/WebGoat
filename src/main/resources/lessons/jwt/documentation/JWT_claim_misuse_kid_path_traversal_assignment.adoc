@@ -1,0 +1,19 @@
+== Try it out... (JWT with KID, path traversal version)
+
+Not every server keeps its keys in a database. Some keep each key in a file and use the `kid`
+as the file name, like this:
+
+[source,java]
+----
+Path keys = Path.of("/opt/webgoat/keys");
+String key = Files.readString(keys.resolve(kid)).trim();
+----
+
+Nothing checks that the resolved path stays inside the keys directory. With `../` in the `kid`,
+the server reads another file on its disk and uses the content of that file as the HMAC key.
+If you know the content of that file, you know the key, and you can sign any token you like.
+
+Jerry is back. His token can only delete his own account, and this time the server reads the
+keys from files. Can you help him delete Tom's account?
+
+NOTE: This server is a simulation. The lesson never reads files from the machine that runs WebGoat.

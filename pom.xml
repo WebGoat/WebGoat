@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.2.0</version>
   </parent>
 
   <groupId>org.owasp.webgoat</groupId>
@@ -65,7 +65,7 @@
     <asciidoctorj.version>3.0.1</asciidoctorj.version>
     <bootstrap-icons.version>1.13.1</bootstrap-icons.version>
     <bootstrap.version>5.3.5</bootstrap.version>
-    <bouncycastle.version>1.85</bouncycastle.version>
+    <bouncycastle.version>1.86</bouncycastle.version>
     <cglib.version>3.3.0</cglib.version>
     <!-- do not update necessary for lesson -->
     <checkstyle.version>3.6.0</checkstyle.version>
@@ -74,7 +74,7 @@
     <commons-io.version>2.22.0</commons-io.version>
     <commons-lang3.version>3.14.0</commons-lang3.version>
     <commons-text.version>1.15.0</commons-text.version>
-    <guava.version>33.7.2-jre</guava.version>
+    <guava.version>33.8.0-jre</guava.version>
     <!-- A new log file per run, so the start of this run's server is in it (the Log Spoofing test reads it). -->
     <it.log.file>${project.build.directory}/webgoat-it-${maven.build.timestamp}.log</it.log.file>
     <!-- Browser test classes run in parallel, each thread with its own users; -Dit.parallel=false runs them one by one. -->
@@ -85,7 +85,7 @@
     <jaxb.version>2.3.1</jaxb.version>
     <jjwt.version>0.9.1</jjwt.version>
     <jose4j.version>0.9.6</jose4j.version>
-    <jquery-ui.version>1.14.1</jquery-ui.version>
+    <jquery-ui.version>1.14.2</jquery-ui.version>
     <jquery.version>4.0.0</jquery.version>
     <jsoup.version>1.23.2</jsoup.version>
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -102,15 +102,14 @@
     <!-- Use UTF-8 Encoding -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <!-- rest-assured is no longer managed by the Spring Boot 4 BOM; 6.x is built for the
-         Groovy 5 that Spring Boot 4 ships (5.x targets Groovy 4 and fails at runtime). -->
-    <rest-assured.version>6.2.0</rest-assured.version>
-    <spotless-maven-plugin.version>3.10.3</spotless-maven-plugin.version>
+    <!-- rest-assured is no longer managed by the Spring Boot 4 BOM; 6.x and later are built for
+         the Groovy 5 that Spring Boot 4 ships (5.x targets Groovy 4 and fails at runtime). -->
+    <rest-assured.version>7.0.0</rest-assured.version>
+    <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
     <waittimeForServerStart>60</waittimeForServerStart>
     <webdriver.version>6.4.0</webdriver.version>
     <webgoat.context>/WebGoat</webgoat.context>
     <webgoat.port>8080</webgoat.port>
-    <webgoat.sslenabled>false</webgoat.sslenabled>
     <!-- Spring Boot 4 resolves version-less webjars URLs via webjars-locator-lite -->
     <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
     <webwolf.context>/WebWolf</webwolf.context>
@@ -173,7 +172,7 @@
       <dependency>
         <groupId>com.auth0</groupId>
         <artifactId>jwks-rsa</artifactId>
-        <version>0.24.1</version>
+        <version>0.24.2</version>
       </dependency>
       <!-- https://mvnrepository.com/artifact/com.auth0/java-jwt -->
       <dependency>
@@ -244,7 +243,7 @@
       <dependency>
         <groupId>org.jruby</groupId>
         <artifactId>jruby</artifactId>
-        <version>10.1.2.0</version>
+        <version>10.1.3.0</version>
       </dependency>
       <dependency>
         <groupId>com.microsoft.playwright</groupId>
@@ -466,6 +465,21 @@
       <version>${rest-assured.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- rest-assured 7 made JsonPath optional; the integration tests use it directly. -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>json-path-gpath</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- The default JDK HTTP client in rest-assured 7 cannot send a Host header, which the
+         password reset lesson test needs. With this module rest-assured uses Apache HttpClient 5. -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>http-client-apache5</artifactId>
+      <version>${rest-assured.version}</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>com.microsoft.playwright</groupId>
       <artifactId>playwright</artifactId>
@@ -544,7 +558,6 @@
         <artifactId>maven-failsafe-plugin</artifactId>
         <configuration>
           <environmentVariables>
-            <WEBGOAT_SSLENABLED>${webgoat.sslenabled}</WEBGOAT_SSLENABLED>
             <WEBGOAT_HOST>127.0.0.1</WEBGOAT_HOST>
             <WEBGOAT_PORT>${webgoat.port}</WEBGOAT_PORT>
             <WEBGOAT_CONTEXT>${webgoat.context}</WEBGOAT_CONTEXT>
@@ -683,7 +696,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.6.3</version>
+        <version>3.7.0</version>
         <executions>
           <execution>
             <id>restrict-log4j-versions</id>
@@ -810,7 +823,6 @@
                   <name>webgoat</name>
                   <workingDir>${project.build.directory}</workingDir>
                   <environment>
-                    <WEBGOAT_SSLENABLED>${webgoat.sslenabled}</WEBGOAT_SSLENABLED>
                     <WEBGOAT_HOST>127.0.0.1</WEBGOAT_HOST>
                     <WEBGOAT_PORT>${webgoat.port}</WEBGOAT_PORT>
                     <WEBGOAT_CONTEXT>${webgoat.context}</WEBGOAT_CONTEXT>

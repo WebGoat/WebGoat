@@ -633,8 +633,33 @@ b.conum * {
   background: var(--wg-surface);
 }
 
+/* A quiz: the shell adds .quiz to its attack container and marks each answered question. */
+.attack-container.quiz {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.attack-container.quiz > .container-fluid {
+  padding: 0;
+}
+
 .attack-container.quiz .lesson-question:not(.correct, .incorrect) {
   background: var(--wg-inset);
+}
+
+.quiz_question {
+  transition: background-color 300ms ease-in-out, border-color 300ms ease-in-out;
+}
+
+.quiz_question.correct {
+  border-color: var(--wg-ok);
+  background: var(--wg-ok-bg);
+}
+
+.quiz_question.incorrect {
+  border-color: var(--wg-bad);
+  background: var(--wg-bad-bg);
 }
 
 /* The login form of a fictional site. */

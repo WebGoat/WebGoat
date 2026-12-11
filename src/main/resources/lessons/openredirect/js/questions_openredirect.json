@@ -1,5 +1,5 @@
-[
-  [
+{
+  "questions": [
     {
       "text": "What is the primary security risk enabled by an open redirect?",
       "solutions": [
@@ -20,7 +20,12 @@
     },
     {
       "text": "Double encoding (%2540 → %40) is typically used in open redirect bypasses to conceal which character after the first decode?",
-      "solutions": ["@", ":", "/", "?"]
+      "solutions": [
+        "@",
+        ":",
+        "/",
+        "?"
+      ]
     },
     {
       "text": "Which mitigation best defends against open redirect attacks?",
@@ -32,4 +37,4 @@
       ]
     }
   ]
-]
+}

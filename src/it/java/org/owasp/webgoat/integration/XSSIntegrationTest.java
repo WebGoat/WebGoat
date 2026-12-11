@@ -59,24 +59,19 @@ public class XSSIntegrationTest extends IntegrationTest {
     params.clear();
     params.put(
         "question_0_solution",
-        "Solution 4: No because the browser trusts the website if it is acknowledged trusted, then"
-            + " the browser does not know that the script is malicious.");
+        "3");
     params.put(
         "question_1_solution",
-        "Solution 3: The data is included in dynamic content that is sent to a web user without"
-            + " being validated for malicious content.");
+        "2");
     params.put(
         "question_2_solution",
-        "Solution 1: The script is permanently stored on the server and the victim gets the"
-            + " malicious script when requesting information from the server.");
+        "0");
     params.put(
         "question_3_solution",
-        "Solution 2: They reflect the injected script off the web server. That occurs when input"
-            + " sent to the web server is part of the request.");
+        "1");
     params.put(
         "question_4_solution",
-        "Solution 4: No there are many other ways. Like HTML, Flash or any other type of code that"
-            + " the browser executes.");
+        "3");
       checkAssignment(webGoatUrlConfig.url("CrossSiteScripting/quiz"), params, true);
 
     params.clear();
