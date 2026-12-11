@@ -1,0 +1,24 @@
+== Fix the Bank
+
+The Bank is a Spring Boot resource server. Its configuration only names the issuer:
+
+[source,yaml]
+----
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://idp.webgoat.local
+----
+
+With only `issuer-uri`, Spring checks the signature, the issuer and the expiry. It checks the
+audience only when you configure one with the `audiences` property. Fix the configuration below.
+WebGoat builds a decoder from it, exactly as Spring Boot would, and runs four test tokens through it.
+
+Be careful: the audience must match the token's `aud` value *exactly*. A server with the wrong
+audience value answers `401` to every request, including the legitimate ones. That is a common way
+for an audience fix to be rolled back in a hurry.
+
+NOTE: WebGoat only reads `issuer-uri` and `audiences` from your fragment, and never applies it to
+its own configuration. The Bank in the earlier assignments stays vulnerable.
