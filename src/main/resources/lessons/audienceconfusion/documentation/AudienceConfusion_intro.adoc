@@ -21,9 +21,8 @@ image::images/one-idp-many-apis.svg[One IdP signs tokens for every API, so only 
 |===
 
 A resource server that checks the signature, `iss` and `exp` but not `aud` accepts every token the
-IdP ever issued, for any service. That is *token audience confusion*. It is not a theoretical bug:
-in 2026 the MCP TypeScript SDK fixed exactly this in its server-side bearer authentication, and
-the fix only worked once servers also configured the audience they expect.
+IdP ever issued, for any service. That is *token audience confusion*, and it is easy to get: many
+JWT libraries and frameworks only check the audience when you tell them which audience to expect.
 
 === The lab
 
