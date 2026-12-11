@@ -93,14 +93,15 @@ public class HiddenInstructionsLessonUITest extends PlaywrightTest {
     assertThat(feedback(page, "#hi-task4-form")).containsText("still publishes emoji");
 
     lessonPage.navigateTo(7);
-    page.waitForSelector("#q_container input[name='question_0_solution']");
-    page.locator("#question_0_2_input").check();
-    page.locator("#question_1_0_input").check();
-    page.locator("#question_2_3_input").check();
-    page.locator("#question_3_1_input").check();
-    page.locator("#question_4_2_input").check();
+    page.waitForSelector("[data-quiz] input[name='question_0_solution']");
+    int[] answers = {2, 0, 3, 1, 2};
+    for (int i = 0; i < answers.length; i++) {
+      page.locator(
+              ".quiz_question[data-question='%d'] input[value='%d']".formatted(i, answers[i]))
+          .check();
+    }
     page.locator("#quiz-form input[type='SUBMIT']").click();
-    page.waitForSelector("#q_container .quiz_question.correct:nth-of-type(5)");
+    page.waitForSelector("[data-quiz] .quiz_question.correct:nth-of-type(5)");
   }
 
   private static void submitCode(Page page, String form, String code) {

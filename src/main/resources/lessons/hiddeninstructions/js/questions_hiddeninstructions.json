@@ -1,5 +1,5 @@
-[
-  [
+{
+  "questions": [
     {
       "text": "Why is installing an agent skill closer to installing code than to reading documentation?",
       "solutions": [
@@ -46,4 +46,4 @@
       ]
     }
   ]
-]
+}
