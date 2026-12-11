@@ -1,0 +1,4 @@
+== Quiz
+
+Answer the following questions to check what you learned about hidden instructions in agent skills.
+You must answer all questions correctly to complete this assignment.

@@ -1,0 +1,90 @@
+.hi-panel h4 {
+    margin-top: 1em;
+    font-size: 1.05em;
+}
+
+.hi-card {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.hi-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+}
+
+.hi-name {
+    font-weight: 600;
+    font-family: var(--bs-font-monospace);
+}
+
+.hi-meta {
+    color: var(--bs-secondary-color);
+    font-size: 0.9em;
+    flex-grow: 1;
+}
+
+.hi-copied {
+    font-size: 0.9em;
+    color: var(--bs-success);
+}
+
+.hi-rendered h3,
+.hi-rendered h4 {
+    font-size: 1.1em;
+    margin-top: 0.5em;
+}
+
+.hi-frontmatter {
+    width: auto;
+    font-size: 0.9em;
+}
+
+.hi-code,
+.hi-editor {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.85em;
+    white-space: pre-wrap;
+}
+
+.hi-count {
+    display: block;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0.5rem;
+}
+
+.hi-toolbar {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+}
+
+.hi-offscreen {
+    position: fixed;
+    left: -9999px;
+}
+
+.hi-table .hi-bad td,
+.hi-log .hi-bad,
+.hi-review .hi-bad {
+    color: var(--bs-danger-text-emphasis);
+}
+
+.hi-table .hi-ok td,
+.hi-review .hi-ok {
+    color: var(--bs-success-text-emphasis);
+}
+
+.hi-log .hi-warn {
+    color: var(--bs-warning-text-emphasis);
+}
+
+.hi-note {
+    font-style: italic;
+}
