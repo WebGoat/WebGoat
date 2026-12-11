@@ -149,7 +149,8 @@ public class FileIdentityWorkspace implements Initializable {
     } catch (InvalidPathException e) {
       throw new FileIdentityException("fileidentity.path.invalid");
     }
-    if (requested.isAbsolute()) {
+    // On Windows "\etc\passwd" has a root but no drive, so it is not absolute. Refuse it too.
+    if (requested.isAbsolute() || requested.getRoot() != null) {
       throw new FileIdentityException("fileidentity.path.absolute");
     }
     Path target;

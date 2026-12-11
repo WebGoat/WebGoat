@@ -124,6 +124,8 @@ class FileIdentityLessonTest extends LessonTest {
       editIntro("../../outside-test.txt", "x")
           .andExpect(jsonPath("$.feedback", containsString("leaves the lesson directory")));
       editIntro("/etc/passwd", "x").andExpect(jsonPath("$.feedback", containsString("relative")));
+      editIntro(outside.toAbsolutePath().toString(), "x")
+          .andExpect(jsonPath("$.feedback", containsString("relative")));
       editIntro("missing.txt", "x").andExpect(jsonPath("$.feedback", containsString("no such file")));
       editIntro("notes", "x").andExpect(jsonPath("$.feedback", containsString("directory")));
       editIntro("readme.txt", "x".repeat(FileIdentityWorkspace.MAX_CONTENT + 1))
