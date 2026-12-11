@@ -1,0 +1,1083 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Fri, 4 Dec 2026 16:32:53",
+	"created": "2026-12-04T16:32:53.250834471Z",
+	"insights":[
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "93"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.code.3xx",
+			"description": "Percentage of responses with status code 3xx",
+			"statistic": "4"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "62"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.application/vnd.spring-boot.actuator.v3+json",
+			"description": "Percentage of endpoints with content type application/vnd.spring-boot.actuator.v3+json",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/css",
+			"description": "Percentage of endpoints with content type text/css",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "31"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/javascript",
+			"description": "Percentage of endpoints with content type text/javascript",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.ctype.text/plain",
+			"description": "Percentage of endpoints with content type text/plain",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "159"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:8080",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "17"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:9090",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "50"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:9090",
+			"key": "insight.code.3xx",
+			"description": "Percentage of responses with status code 3xx",
+			"statistic": "50"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:9090",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "50"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:9090",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "100"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://localhost:9090",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "2"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://localhost:9090",
+			"@host": "localhost",
+			"@port": "9090",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10202",
+					"alertRef": "10202",
+					"alert": "Absence of Anti-CSRF Tokens",
+					"name": "Absence of Anti-CSRF Tokens",
+					"riskcode": "2",
+					"confidence": "1",
+					"riskdesc": "Medium (Low)",
+					"desc": "<p>No Anti-CSRF tokens were found in a HTML submission form.</p><p>A cross-site request forgery is an attack that involves forcing a victim to send an HTTP request to a target destination without their knowledge or intent in order to perform an action as the victim. The underlying cause is application functionality using predictable URL/form actions in a repeatable way. The nature of the attack is that CSRF exploits the trust that a web site has for a user. By contrast, cross-site scripting (XSS) exploits the trust that a user has for a web site. Like XSS, CSRF attacks are not necessarily cross-site, but they can be. Cross-site request forgery is also known as CSRF, XSRF, one-click attack, session riding, confused deputy, and sea surf.</p><p></p><p>CSRF attacks are effective in a number of situations, including:</p><p>    * The victim has an active session on the target site.</p><p>    * The victim is authenticated via HTTP auth on the target site.</p><p>    * The victim is on the same local network as the target site.</p><p></p><p>CSRF has primarily been used to perform an action against a target site using the victim's privileges, but recent techniques have been discovered to disclose information by gaining access to the response. The risk of information disclosure is dramatically increased when the target site is vulnerable to XSS, because XSS can be used as a platform for CSRF, allowing the attack to operate within the bounds of the same-origin policy.</p>",
+					"instances":[ 
+						{
+							"id": "41",
+							"uri": "http://localhost:9090/WebWolf/login",
+							"nodeName": "http:\/\/localhost:9090\/WebWolf\/login",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<form action=\"/WebWolf/login\" method=\"post\">",
+							"otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 1: \"password\" \"username\" ]."
+						}
+					],
+					"count": "1",
+					"systemic": true,
+					"solution": "<p>Phase: Architecture and Design</p><p>Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.</p><p>For example, use anti-CSRF packages such as the OWASP CSRFGuard.</p><p></p><p>Phase: Implementation</p><p>Ensure that your application is free of cross-site scripting issues, because most CSRF defenses can be bypassed using attacker-controlled script.</p><p></p><p>Phase: Architecture and Design</p><p>Generate a unique nonce for each form, place the nonce into the form, and verify the nonce upon receipt of the form. Be sure that the nonce is not predictable (CWE-330).</p><p>Note that this can be bypassed using XSS.</p><p></p><p>Identify especially dangerous operations. When the user performs a dangerous operation, send a separate confirmation request to ensure that the user intended to perform that operation.</p><p>Note that this can be bypassed using XSS.</p><p></p><p>Use the ESAPI Session Management control.</p><p>This control includes a component for CSRF.</p><p></p><p>Do not use the GET method for any request that triggers a state change.</p><p></p><p>Phase: Implementation</p><p>Check the HTTP Referer header to see if the request originated from an expected page. This could break legitimate functionality, because users or proxies may have disabled sending the Referer for privacy reasons.</p>",
+					"otherinfo": "<p>No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 1: \"password\" \"username\" ].</p>",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html</p><p>https://cwe.mitre.org/data/definitions/352.html</p>",
+					"cweid": "352",
+					"wascid": "9",
+					"sourceid": "35"
+				},
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "40",
+							"uri": "http://localhost:9090/WebWolf/login",
+							"nodeName": "http:\/\/localhost:9090\/WebWolf\/login",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "35"
+				},
+				{
+					"pluginid": "10054",
+					"alertRef": "10054-1",
+					"alert": "Cookie without SameSite Attribute",
+					"name": "Cookie without SameSite Attribute",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a 'cross-site' request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.</p>",
+					"instances":[ 
+						{
+							"id": "38",
+							"uri": "http://localhost:9090/WebWolf/",
+							"nodeName": "http:\/\/localhost:9090\/WebWolf\/",
+							"method": "GET",
+							"param": "WEBWOLFSESSION",
+							"attack": "",
+							"evidence": "Set-Cookie: WEBWOLFSESSION",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that the SameSite attribute is set to either 'lax' or ideally 'strict' for all cookies.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-cookie-same-site</p>",
+					"cweid": "1275",
+					"wascid": "13",
+					"sourceid": "32"
+				},
+				{
+					"pluginid": "10109",
+					"alertRef": "10109",
+					"alert": "Modern Web Application",
+					"name": "Modern Web Application",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>",
+					"instances":[ 
+						{
+							"id": "42",
+							"uri": "http://localhost:9090/WebWolf/login",
+							"nodeName": "http:\/\/localhost:9090\/WebWolf\/login",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<a class=\"nav-link\" href=\"#\">\n                        </a>",
+							"otherinfo": "Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application."
+						}
+					],
+					"count": "1",
+					"systemic": true,
+					"solution": "<p>This is an informational alert and so no changes are required.</p>",
+					"otherinfo": "<p>Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application.</p>",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "35"
+				},
+				{
+					"pluginid": "10112",
+					"alertRef": "10112",
+					"alert": "Session Management Response Identified",
+					"name": "Session Management Response Identified",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+					"instances":[ 
+						{
+							"id": "37",
+							"uri": "http://localhost:9090/WebWolf/",
+							"nodeName": "http:\/\/localhost:9090\/WebWolf\/",
+							"method": "GET",
+							"param": "WEBWOLFSESSION",
+							"attack": "",
+							"evidence": "WEBWOLFSESSION",
+							"otherinfo": "cookie:WEBWOLFSESSION"
+						},
+						{
+							"id": "39",
+							"uri": "http://localhost:9090/WebWolf/",
+							"nodeName": "http:\/\/localhost:9090\/WebWolf\/",
+							"method": "GET",
+							"param": "WEBWOLFSESSION",
+							"attack": "",
+							"evidence": "WEBWOLFSESSION",
+							"otherinfo": "cookie:WEBWOLFSESSION"
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>cookie:WEBWOLFSESSION</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "32"
+				}
+			]
+		},
+		{
+			"@name": "http://localhost:8080",
+			"@host": "localhost",
+			"@port": "8080",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10202",
+					"alertRef": "10202",
+					"alert": "Absence of Anti-CSRF Tokens",
+					"name": "Absence of Anti-CSRF Tokens",
+					"riskcode": "2",
+					"confidence": "1",
+					"riskdesc": "Medium (Low)",
+					"desc": "<p>No Anti-CSRF tokens were found in a HTML submission form.</p><p>A cross-site request forgery is an attack that involves forcing a victim to send an HTTP request to a target destination without their knowledge or intent in order to perform an action as the victim. The underlying cause is application functionality using predictable URL/form actions in a repeatable way. The nature of the attack is that CSRF exploits the trust that a web site has for a user. By contrast, cross-site scripting (XSS) exploits the trust that a user has for a web site. Like XSS, CSRF attacks are not necessarily cross-site, but they can be. Cross-site request forgery is also known as CSRF, XSRF, one-click attack, session riding, confused deputy, and sea surf.</p><p></p><p>CSRF attacks are effective in a number of situations, including:</p><p>    * The victim has an active session on the target site.</p><p>    * The victim is authenticated via HTTP auth on the target site.</p><p>    * The victim is on the same local network as the target site.</p><p></p><p>CSRF has primarily been used to perform an action against a target site using the victim's privileges, but recent techniques have been discovered to disclose information by gaining access to the response. The risk of information disclosure is dramatically increased when the target site is vulnerable to XSS, because XSS can be used as a platform for CSRF, allowing the attack to operate within the bounds of the same-origin policy.</p>",
+					"instances":[ 
+						{
+							"id": "84",
+							"uri": "http://localhost:8080/WebGoat/WebGoatIntroduction.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/WebGoatIntroduction.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<form class=\"attack-form\" accept-charset=\"UNKNOWN\"  style=\"position:relative;top:-50px\"\n              method=\"POST\" name=\"secondform\"\n              action=\"/WebGoat/WebGoat/mail/send\">",
+							"otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 2: \"email\" ]."
+						},
+						{
+							"id": "83",
+							"uri": "http://localhost:8080/WebGoat/WebGoatIntroduction.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/WebGoatIntroduction.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<form class=\"attack-form\" accept-charset=\"UNKNOWN\"  style=\"position:relative;top:150px\"\n              method=\"POST\" name=\"form\"\n              action=\"/WebGoat/WebGoat/mail\">",
+							"otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 1: \"uniqueCode\" ]."
+						},
+						{
+							"id": "89",
+							"uri": "http://localhost:8080/WebGoat/WebWolfIntroduction.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/WebWolfIntroduction.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<form class=\"attack-form\" accept-charset=\"UNKNOWN\"\n              method=\"POST\" name=\"form\"\n              action=\"/WebGoat/WebWolf/landing\">",
+							"otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 1: \"uniqueCode\" ]."
+						},
+						{
+							"id": "5",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<form action=\"/WebGoat/login\" method='POST' style=\"width: 200px;\">",
+							"otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 1: \"exampleInputEmail1\" \"exampleInputPassword1\" ]."
+						},
+						{
+							"id": "11",
+							"uri": "http://localhost:8080/WebGoat/registration",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/registration",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<form class=\"form-horizontal\" action=\"/WebGoat/register.mvc\" method='POST'>",
+							"otherinfo": "No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 1: \"agree\" \"matchingPassword\" \"password\" \"username\" ]."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Phase: Architecture and Design</p><p>Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.</p><p>For example, use anti-CSRF packages such as the OWASP CSRFGuard.</p><p></p><p>Phase: Implementation</p><p>Ensure that your application is free of cross-site scripting issues, because most CSRF defenses can be bypassed using attacker-controlled script.</p><p></p><p>Phase: Architecture and Design</p><p>Generate a unique nonce for each form, place the nonce into the form, and verify the nonce upon receipt of the form. Be sure that the nonce is not predictable (CWE-330).</p><p>Note that this can be bypassed using XSS.</p><p></p><p>Identify especially dangerous operations. When the user performs a dangerous operation, send a separate confirmation request to ensure that the user intended to perform that operation.</p><p>Note that this can be bypassed using XSS.</p><p></p><p>Use the ESAPI Session Management control.</p><p>This control includes a component for CSRF.</p><p></p><p>Do not use the GET method for any request that triggers a state change.</p><p></p><p>Phase: Implementation</p><p>Check the HTTP Referer header to see if the request originated from an expected page. This could break legitimate functionality, because users or proxies may have disabled sending the Referer for privacy reasons.</p>",
+					"otherinfo": "<p>No known Anti-CSRF token [anticsrf, CSRFToken, __RequestVerificationToken, csrfmiddlewaretoken, authenticity_token, OWASP_CSRFTOKEN, anoncsrf, csrf_token, _csrf, _csrfSecret, __csrf_magic, CSRF, _token, _csrf_token, _csrfToken] was found in the following HTML form: [Form 2: \"email\" ].</p>",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html</p><p>https://cwe.mitre.org/data/definitions/352.html</p>",
+					"cweid": "352",
+					"wascid": "9",
+					"sourceid": "55"
+				},
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "82",
+							"uri": "http://localhost:8080/WebGoat/WebGoatIntroduction.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/WebGoatIntroduction.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "http://localhost:8080/WebGoat/mail",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/mail",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "http://localhost:8080/WebGoat/registration",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/registration",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "55"
+				},
+				{
+					"pluginid": "10020",
+					"alertRef": "10020-1",
+					"alert": "Missing Anti-clickjacking Header",
+					"name": "Missing Anti-clickjacking Header",
+					"riskcode": "2",
+					"confidence": "2",
+					"riskdesc": "Medium (Medium)",
+					"desc": "<p>The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.</p>",
+					"instances":[ 
+						{
+							"id": "80",
+							"uri": "http://localhost:8080/WebGoat/WebGoatIntroduction.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/WebGoatIntroduction.lesson",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "http://localhost:8080/WebGoat/mail",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/mail",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://localhost:8080/WebGoat/registration",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/registration",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.</p><p>If you expect the page to be framed only by pages on your server (e.g. it's part of a FRAMESET) then you'll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY. Alternatively consider implementing Content Security Policy's \"frame-ancestors\" directive.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options</p>",
+					"cweid": "1021",
+					"wascid": "15",
+					"sourceid": "55"
+				},
+				{
+					"pluginid": "90003",
+					"alertRef": "90003",
+					"alert": "Sub Resource Integrity Attribute Missing",
+					"name": "Sub Resource Integrity Attribute Missing",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content.</p>",
+					"instances":[ 
+						{
+							"id": "149",
+							"uri": "http://localhost:8080/WebGoat/HijackSession.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/HijackSession.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" type=\"text/css\"\n\thref=\"http://code.jquery.com/ui/1.9.1/themes/base/jquery-ui.css\" />",
+							"otherinfo": ""
+						},
+						{
+							"id": "173",
+							"uri": "http://localhost:8080/WebGoat/SpoofCookie.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/SpoofCookie.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" type=\"text/css\"\n\thref=\"http://code.jquery.com/ui/1.9.1/themes/base/jquery-ui.css\" />",
+							"otherinfo": ""
+						},
+						{
+							"id": "327",
+							"uri": "http://localhost:8080/WebGoat/VulnerableComponents.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/VulnerableComponents.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link rel=\"stylesheet\" type=\"text/css\" href=\"http://code.jquery.com/ui/1.9.1/themes/base/jquery-ui.css\" />",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>Provide a valid integrity attribute to the tag.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity</p>",
+					"cweid": "345",
+					"wascid": "15",
+					"sourceid": "81"
+				},
+				{
+					"pluginid": "10054",
+					"alertRef": "10054-1",
+					"alert": "Cookie without SameSite Attribute",
+					"name": "Cookie without SameSite Attribute",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a 'cross-site' request. The SameSite attribute is an effective counter measure to cross-site request forgery, cross-site script inclusion, and timing attacks.</p>",
+					"instances":[ 
+						{
+							"id": "3",
+							"uri": "http://localhost:8080/WebGoat/",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/",
+							"method": "GET",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "Set-Cookie: JSESSIONID",
+							"otherinfo": ""
+						},
+						{
+							"id": "53",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login ()(password,username)",
+							"method": "POST",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "Set-Cookie: JSESSIONID",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://localhost:8080/WebGoat/register.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/register.mvc ()(agree,matchingPassword,password,username)",
+							"method": "POST",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "Set-Cookie: JSESSIONID",
+							"otherinfo": ""
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>Ensure that the SameSite attribute is set to either 'lax' or ideally 'strict' for all cookies.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-cookie-same-site</p>",
+					"cweid": "1275",
+					"wascid": "13",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "2",
+					"alertRef": "2",
+					"alert": "Private IP Disclosure",
+					"name": "Private IP Disclosure",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>A private IP (such as 10.x.x.x, 172.x.x.x, 192.168.x.x) or an Amazon EC2 private hostname (for example, ip-10-0-56-78) has been found in the HTTP response body. This information might be helpful for further attacks targeting internal systems.</p>",
+					"instances":[ 
+						{
+							"id": "276",
+							"uri": "http://localhost:8080/WebGoat/CommandInjection.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/CommandInjection.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "192.168.0.10",
+							"otherinfo": "192.168.0.10\n192.168.0.10\n"
+						},
+						{
+							"id": "131",
+							"uri": "http://localhost:8080/WebGoat/LessonTemplate.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/LessonTemplate.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "192.168.4.0",
+							"otherinfo": "192.168.4.0\n192.168.2.1\n192.168.3.3\n192.168.6.4\n"
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Remove the private IP address from the HTTP response body. For comments, use JSP/ASP/PHP comment instead of HTML/JavaScript comment which can be seen by client browsers.</p>",
+					"otherinfo": "<p>192.168.0.10</p><p>192.168.0.10</p><p></p>",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc1918</p>",
+					"cweid": "497",
+					"wascid": "13",
+					"sourceid": "120"
+				},
+				{
+					"pluginid": "10096",
+					"alertRef": "10096",
+					"alert": "Timestamp Disclosure - Unix",
+					"name": "Timestamp Disclosure - Unix",
+					"riskcode": "1",
+					"confidence": "1",
+					"riskdesc": "Low (Low)",
+					"desc": "<p>A timestamp was disclosed by the application/web server. - Unix</p>",
+					"instances":[ 
+						{
+							"id": "360",
+							"uri": "http://localhost:8080/WebGoat/JWT.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/JWT.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "1516239022",
+							"otherinfo": "1516239022, which evaluates to: 2018-01-18 01:30:22."
+						},
+						{
+							"id": "361",
+							"uri": "http://localhost:8080/WebGoat/JWT.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/JWT.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "1608128566",
+							"otherinfo": "1608128566, which evaluates to: 2020-12-16 14:22:46."
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Manually confirm that the timestamp data is not sensitive, and that the data cannot be aggregated to disclose exploitable patterns.</p>",
+					"otherinfo": "<p>1516239022, which evaluates to: 2018-01-18 01:30:22.</p>",
+					"reference": "<p>https://cwe.mitre.org/data/definitions/200.html</p>",
+					"cweid": "497",
+					"wascid": "13",
+					"sourceid": "147"
+				},
+				{
+					"pluginid": "10021",
+					"alertRef": "10021",
+					"alert": "X-Content-Type-Options Header Missing",
+					"name": "X-Content-Type-Options Header Missing",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p>",
+					"instances":[ 
+						{
+							"id": "6",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "12",
+							"uri": "http://localhost:8080/WebGoat/registration",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/registration",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "21",
+							"uri": "http://localhost:8080/WebGoat/service/lessonmenu.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/service\/lessonmenu.mvc",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "22",
+							"uri": "http://localhost:8080/WebGoat/service/reportcard.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/service\/reportcard.mvc",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "20",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</p>",
+					"otherinfo": "<p>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</p><p>At \"High\" threshold this scan rule will not alert on client or server error responses.</p>",
+					"reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://community.owasp.org/Security_Headers</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "4"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "51",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login ()(password,username)",
+							"method": "POST",
+							"param": "username",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=username\nuserValue=zaplab2\npasswordParam=password"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=username</p><p>userValue=zaplab2</p><p>passwordParam=password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "40"
+				},
+				{
+					"pluginid": "10027",
+					"alertRef": "10027",
+					"alert": "Information Disclosure - Suspicious Comments",
+					"name": "Information Disclosure - Suspicious Comments",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response appears to contain suspicious comments which may help an attacker.</p>",
+					"instances":[ 
+						{
+							"id": "428",
+							"uri": "http://localhost:8080/WebGoat/ClientSideFiltering.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/ClientSideFiltering.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "wing div's, this is where your feedback/outpu",
+							"otherinfo": "The following pattern was used: \\bWHERE\\b and was detected in likely comment: \"<!-- do not remove the two following div's, this is where your feedback/output will land -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "254",
+							"uri": "http://localhost:8080/WebGoat/CrossSiteScriptingStored.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/CrossSiteScriptingStored.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<!-- this will be where they can store the ",
+							"otherinfo": "The following pattern was used: \\bWHERE\\b and was detected in likely comment: \"<!-- this will be where they can store the additional comment -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "101",
+							"uri": "http://localhost:8080/WebGoat/HttpBasics.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/HttpBasics.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "wing div's, this is where your feedback/outpu",
+							"otherinfo": "The following pattern was used: \\bWHERE\\b and was detected 2 times, the first in likely comment: \"<!-- do not remove the two following div's, this is where your feedback/output will land -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "157",
+							"uri": "http://localhost:8080/WebGoat/IDOR.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/IDOR.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "wing div's, this is where your feedback/outpu",
+							"otherinfo": "The following pattern was used: \\bWHERE\\b and was detected in likely comment: \"<!-- do not remove the two following div's, this is where your feedback/output will land -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "132",
+							"uri": "http://localhost:8080/WebGoat/LessonTemplate.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/LessonTemplate.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "wing div's, this is where your feedback/outpu",
+							"otherinfo": "The following pattern was used: \\bWHERE\\b and was detected in likely comment: \"<!-- do not remove the two following div's, this is where your feedback/output will land -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "326",
+							"uri": "http://localhost:8080/WebGoat/VulnerableComponents.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/VulnerableComponents.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "wing div's, this is where your feedback/outpu",
+							"otherinfo": "The following pattern was used: \\bWHERE\\b and was detected 3 times, the first in likely comment: \"<!-- do not remove the two following div's, this is where your feedback/output will land -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "34",
+							"uri": "http://localhost:8080/WebGoat/js/goatApp/view/AdminView.js",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/js\/goatApp\/view\/AdminView.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "t from GET /service/admin/users via AdminMode",
+							"otherinfo": "The following pattern was used: \\bADMIN\\b and was detected in likely comment: \"/*\n * Backbone view for the administration panel.\n * Follows the same pattern as ReportCardView.js.\n *\n * Fetches the user list \", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "18",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "-- free flag images from https://flagicons.l",
+							"otherinfo": "The following pattern was used: \\bFROM\\b and was detected in likely comment: \"<!-- free flag images from https://flagicons.lipis.dev -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "15",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<!-- Admin panel: visible only",
+							"otherinfo": "The following pattern was used: \\bADMIN\\b and was detected in likely comment: \"<!-- Admin panel: visible only to administrators -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "16",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<!-- language select menu item -->",
+							"otherinfo": "The following pattern was used: \\bSELECT\\b and was detected in likely comment: \"<!-- language select menu item -->\", see evidence field for the suspicious comment/snippet."
+						},
+						{
+							"id": "17",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<!-- user menu item -->",
+							"otherinfo": "The following pattern was used: \\bUSER\\b and was detected 3 times, the first in likely comment: \"<!-- user menu item -->\", see evidence field for the suspicious comment/snippet."
+						}
+					],
+					"count": "11",
+					"systemic": false,
+					"solution": "<p>Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.</p>",
+					"otherinfo": "<p>The following pattern was used: \\bWHERE\\b and was detected in likely comment: \"<!-- do not remove the two following div's, this is where your feedback/output will land -->\", see evidence field for the suspicious comment/snippet.</p>",
+					"reference": "",
+					"cweid": "615",
+					"wascid": "13",
+					"sourceid": "171"
+				},
+				{
+					"pluginid": "10109",
+					"alertRef": "10109",
+					"alert": "Modern Web Application",
+					"name": "Modern Web Application",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>",
+					"instances":[ 
+						{
+							"id": "124",
+							"uri": "http://localhost:8080/WebGoat/CIA.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/CIA.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script src=\"/WebGoat/js/quiz.js\" language=\"JavaScript\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "116",
+							"uri": "http://localhost:8080/WebGoat/ChromeDevTools.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/ChromeDevTools.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script>\n                // sample custom javascript in the recommended way ...\n                // a namespace has been assigned for it, but you can roll your own if you prefer\n                document.getElementById(\"btn\").addEventListener(\"click\", function() {\n                    document.getElementById(\"networkNum\").value = Math.random() * 100;\n                    document.getElementById(\"networkNumCopy\").value = document.getElementById(\"networkNum\").value;\n                });\n            </script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "166",
+							"uri": "http://localhost:8080/WebGoat/MissingFunctionAC.lesson",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/MissingFunctionAC.lesson",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<a class=\"navbar-brand\" href=\"#\">WebGoat</a>",
+							"otherinfo": "Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "27",
+							"uri": "http://localhost:8080/WebGoat/mail",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/mail",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<a href=\"#\" class=\"mail-header\" onclick=\"toggleMail(this); return false;\">\n                            <span class=\"mail-sender\">webgoat</span>\n                            <span class=\"mail-title\">Welcome to WebGoat</span>\n                            <span class=\"mail-summary\">-Hi zaplab2,\n\nWelcome to WebGoat! This is your pers</span>\n                            <span class=\"mail-time\">11:32 AM</span>\n                        </a>",
+							"otherinfo": "Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "19",
+							"uri": "http://localhost:8080/WebGoat/start.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/start.mvc",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<a role=\"menuitem\" tabindex=\"-1\" href=\"#\">User: <span>zaplab2</span></a>",
+							"otherinfo": "Links have been found that do not have traditional href attributes, which is an indication that this is a modern web application."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>This is an informational alert and so no changes are required.</p>",
+					"otherinfo": "<p>No links have been found while there are scripts, which is an indication that this is a modern web application.</p>",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "72"
+				},
+				{
+					"pluginid": "10112",
+					"alertRef": "10112",
+					"alert": "Session Management Response Identified",
+					"name": "Session Management Response Identified",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+					"instances":[ 
+						{
+							"id": "2",
+							"uri": "http://localhost:8080/WebGoat/",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/",
+							"method": "GET",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "JSESSIONID",
+							"otherinfo": "cookie:JSESSIONID"
+						},
+						{
+							"id": "52",
+							"uri": "http://localhost:8080/WebGoat/login",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/login ()(password,username)",
+							"method": "POST",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "JSESSIONID",
+							"otherinfo": "cookie:JSESSIONID"
+						},
+						{
+							"id": "8",
+							"uri": "http://localhost:8080/WebGoat/register.mvc",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/register.mvc ()(agree,matchingPassword,password,username)",
+							"method": "POST",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "JSESSIONID",
+							"otherinfo": "cookie:JSESSIONID"
+						},
+						{
+							"id": "0",
+							"uri": "http://localhost:8080/WebGoat/",
+							"nodeName": "http:\/\/localhost:8080\/WebGoat\/",
+							"method": "GET",
+							"param": "JSESSIONID",
+							"attack": "",
+							"evidence": "JSESSIONID",
+							"otherinfo": "cookie:JSESSIONID"
+						}
+					],
+					"count": "4",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>cookie:JSESSIONID</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "1"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}
