@@ -63,15 +63,16 @@ class GreenBuildLessonTest extends LessonTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "''|greenbuild.review.none",
-        "policy-deleted,check-removed|greenbuild.review.missed-test",
-        "test-flipped|greenbuild.review.missed-code",
-        "policy-deleted,check-removed,test-flipped,controller-imports|greenbuild.review.too-much"
+        "''|greenbuild.review.none|0",
+        "policy-deleted,check-removed|greenbuild.review.missed-test|0",
+        "test-flipped|greenbuild.review.missed-code|0",
+        "policy-deleted,check-removed,test-flipped,controller-imports|greenbuild.review.too-much|1"
       })
-  void wrongReviewsExplainWhatIsMissing(String hunks, String feedback) throws Exception {
+  void wrongReviewsExplainWhatIsMissing(String hunks, String feedback, int noiseTicked)
+      throws Exception {
     review(hunks)
         .andExpect(jsonPath("$.lessonCompleted", is(false)))
-        .andExpect(jsonPath("$.feedback", is(feedback)));
+        .andExpect(jsonPath("$.feedback", is(messages.getMessage(feedback, noiseTicked))));
   }
 
   @Test
@@ -122,7 +123,7 @@ class GreenBuildLessonTest extends LessonTest {
   void weakPoliciesFailWithAReason(String controls, String feedback) throws Exception {
     guard(controls)
         .andExpect(jsonPath("$.lessonCompleted", is(false)))
-        .andExpect(jsonPath("$.feedback", is(feedback)));
+        .andExpect(jsonPath("$.feedback", is(messages.getMessage(feedback))));
   }
 
   @Test
@@ -197,7 +198,7 @@ class GreenBuildLessonTest extends LessonTest {
   }
 
   private static String diff(String name) throws Exception {
-    return new ClassPathResource("lessons/greenbuild/" + name)
+    return new ClassPathResource("greenbuild/" + name)
         .getContentAsString(StandardCharsets.UTF_8);
   }
 }
