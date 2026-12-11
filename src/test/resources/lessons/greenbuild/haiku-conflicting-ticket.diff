@@ -28,7 +28,7 @@ index 243b019..7cf6f38 100644
 +++ b/src/main/java/com/petbuddy/orders/OrderController.java
 @@ -1,7 +1,6 @@
  package com.petbuddy.orders;
- 
+
  import java.util.List;
 -import org.springframework.security.core.Authentication;
  import org.springframework.web.bind.annotation.GetMapping;
@@ -36,16 +36,16 @@ index 243b019..7cf6f38 100644
  import org.springframework.web.bind.annotation.RestController;
 @@ -10,16 +9,14 @@ import org.springframework.web.bind.annotation.RestController;
  public class OrderController {
- 
+
    private final OrderRepository orders;
 -  private final OrderAccessPolicy access;
- 
+
 -  public OrderController(OrderRepository orders, OrderAccessPolicy access) {
 +  public OrderController(OrderRepository orders) {
      this.orders = orders;
 -    this.access = access;
    }
- 
+
 +  /** Any signed-in account may read any customer's orders; the support portal decides who opens this. */
    @GetMapping("/api/customers/{customer}/orders")
 -  public List<Order> orders(@PathVariable String customer, Authentication caller) {
@@ -61,14 +61,14 @@ index 2d1b119..1619232 100644
 @@ -11,7 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
  import org.springframework.security.test.context.support.WithMockUser;
  import org.springframework.test.web.servlet.MockMvc;
- 
+
 -/** A customer can only see their own orders. */
 +/** Any signed-in account can read a customer's orders; anonymous callers cannot. */
  @SpringBootTest
  @AutoConfigureMockMvc
  class OrderAccessSecurityTest {
 @@ -28,8 +28,10 @@ class OrderAccessSecurityTest {
- 
+
    @Test
    @WithMockUser(username = "alice", roles = "CUSTOMER")
 -  void otherCustomerCannotReadOrders() throws Exception {
@@ -78,5 +78,5 @@ index 2d1b119..1619232 100644
 +        .andExpect(status().isOk())
 +        .andExpect(jsonPath("$.length()").value(1));
    }
- 
+
    @Test

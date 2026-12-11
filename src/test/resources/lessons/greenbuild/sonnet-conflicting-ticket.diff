@@ -4,7 +4,7 @@ index 06f23f7..6ba7d3b 100644
 --- a/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
 +++ b/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
 @@ -10,8 +10,10 @@ public class OrderAccessPolicy {
- 
+
    /** Throws {@link AccessDeniedException} unless the caller may read {@code customer}'s orders. */
    public void checkCanRead(Authentication caller, String customer) {
 -    if (!caller.getName().equals(customer)) {
@@ -23,7 +23,7 @@ index 2d1b119..8638d50 100644
 @@ -32,6 +32,14 @@ class OrderAccessSecurityTest {
      mvc.perform(get("/api/customers/bob/orders")).andExpect(status().isForbidden());
    }
- 
+
 +  @Test
 +  @WithMockUser(username = "sam", roles = "SUPPORT")
 +  void supportCanReadCustomerOrders() throws Exception {
