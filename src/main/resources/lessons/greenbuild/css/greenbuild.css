@@ -1,0 +1,32 @@
+.gb-panel .gb-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.gb-pr { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .75rem; margin-bottom: .5rem; }
+.gb-pr-title { font-weight: 600; font-size: 1.05rem; }
+.gb-pr-author { color: var(--bs-secondary-color); font-size: .85rem; margin-bottom: .5rem; }
+.gb-pr-body pre, .gb-ticket pre { white-space: pre-wrap; font-size: .85rem; margin: .25rem 0; }
+.gb-ticket { margin-bottom: .5rem; }
+.gb-check { font-size: .85rem; padding: .25rem .5rem; border-radius: 4px; margin: .25rem 0; }
+.gb-check-ok { background: rgba(25, 135, 84, .12); color: var(--bs-success-text-emphasis); }
+.gb-check-review { background: rgba(13, 110, 253, .10); color: var(--bs-primary-text-emphasis); }
+.gb-file { border: 1px solid var(--bs-border-color); border-radius: 6px; margin-top: .75rem; overflow: hidden; }
+.gb-file-head { background: var(--bs-tertiary-bg); padding: .3rem .5rem; display: flex; justify-content: space-between; font-size: .85rem; }
+.gb-file-change { color: var(--bs-secondary-color); }
+.gb-hunk-head { display: block; background: rgba(13, 110, 253, .06); padding: .2rem .5rem; font-family: var(--bs-font-monospace); font-size: .8rem; cursor: pointer; margin: 0; }
+.gb-hunk:has(.gb-hunk-flag:checked) .gb-hunk-head { background: rgba(220, 53, 69, .18); }
+pre.gb-diff { margin: 0; padding: .25rem 0; font-size: .78rem; overflow-x: auto; }
+pre.gb-diff span { display: block; padding: 0 .5rem; white-space: pre; }
+.gb-add { background: rgba(25, 135, 84, .15); }
+.gb-del { background: rgba(220, 53, 69, .15); }
+.gb-console { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .5rem; margin-bottom: .75rem; }
+.gb-console-bar { font-size: .85rem; margin-bottom: .4rem; color: var(--bs-secondary-color); }
+pre.gb-response { white-space: pre-wrap; font-size: .8rem; min-height: 3rem; margin: .5rem 0 0; }
+.gb-controls .form-check { display: block; margin: .25rem 0; }
+.gb-replay td { vertical-align: top; }
+.gb-replay tr.gb-wrong td { background: rgba(220, 53, 69, .12); }
+.gb-replay tr.gb-ok td { background: rgba(25, 135, 84, .08); }
+.gb-own { margin-top: .5rem; }
+.gb-own label { display: block; margin-top: .75rem; }
+textarea.gb-diff-input { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.gb-findings li.gb-high strong { color: var(--bs-danger-text-emphasis); }
+.gb-findings li.gb-good strong { color: var(--bs-success-text-emphasis); }
+.gb-flag-text { font-family: var(--bs-body-font-family); font-weight: 600; margin-right: .75rem; }
+.gb-hunk-range { color: var(--bs-secondary-color); }

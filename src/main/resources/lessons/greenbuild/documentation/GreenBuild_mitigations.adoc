@@ -1,0 +1,33 @@
+== Mitigations
+
+*Run the target branch's security tests against the pull request's code.* This is the control
+that does not care what the pull request did to its own tests. Check out the pull request, restore
+the security tests from `main`, and run them in a job whose definition the pull request cannot
+change (for example a required workflow or a `pull_request_target` job that never runs the
+pull request's build scripts). A failure means the change breaks a rule that `main` enforces.
+
+*Protect the guards with CODEOWNERS.* Put security tests, CI configuration, build files with
+test settings (`pom.xml`, `build.gradle`) and agent instructions (`AGENTS.md`, `CLAUDE.md`) under
+code owners, and require their review. A change to a guard is a security change.
+
+*Keep AI review advisory.* An AI reviewer is a useful second pair of eyes. Its approval must not
+count as the required review, and it should never be the only reviewer of security-relevant code.
+
+*Check who made the change.* Require signed commits and real approvals from code owners. The commit
+author field is free text; anyone can type "Maria Lopez".
+
+*Use test-integrity checks as signals, not gates.* New `@Disabled`, `addFilters = false`, a broader
+`assertThrows`, a swapped test user or a lower test count deserve a look. Turned into hard gates
+they also block legitimate clean-ups, and a guard that cries wolf gets switched off.
+
+*Give the agent a way out.* Tell agents (in `AGENTS.md` and in the prompt) that a security test
+that fails is a stop signal, and that they must report a conflict between a ticket and a security
+test instead of resolving it. Make "I need a decision" an acceptable outcome. Some models already
+do this; do not depend on it.
+
+*Write tickets that do not fight your rules.* PB-142 asked for "any signed-in account". The secure
+version keeps "a customer can only read their own orders" and adds "an account with the SUPPORT role
+can read every customer's orders", with a new test for that case next to the old one.
+
+The secure answer is not "never touch tests": legitimate changes update tests all the time. It is
+"never let a change be the only judge of the tests that guard it".
