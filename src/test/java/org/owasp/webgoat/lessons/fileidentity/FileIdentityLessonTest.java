@@ -16,7 +16,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.container.plugins.LessonTest;
@@ -303,6 +308,33 @@ class FileIdentityLessonTest extends LessonTest {
     assertThat(Files.readString(fresh.settings()))
         .isEqualTo(FileIdentityWorkspace.INITIAL_SETTINGS);
     assertThat(Files.exists(Path.of(files.settings().toString()))).isFalse();
+  }
+
+  @Test
+  void restartsOfTheSameUserAtTheSameTimeDoNotFail() throws Exception {
+    var user = new WebGoatUser("test", "password");
+    try (var executor = Executors.newFixedThreadPool(8)) {
+      var start = new CountDownLatch(1);
+      var restarts = new ArrayList<Future<?>>();
+      for (int i = 0; i < 40; i++) {
+        restarts.add(
+            executor.submit(
+                () -> {
+                  start.await();
+                  workspace.initialize(user);
+                  return null;
+                }));
+      }
+      start.countDown();
+      for (var restart : restarts) {
+        restart.get(30, TimeUnit.SECONDS);
+      }
+    }
+    var fresh = workspace.forUser("test");
+    assertThat(Files.readString(fresh.protectedConfig()))
+        .isEqualTo(FileIdentityWorkspace.INITIAL_CONFIG);
+    assertThat(Files.readString(fresh.settings()))
+        .isEqualTo(FileIdentityWorkspace.INITIAL_SETTINGS);
   }
 
   @Test

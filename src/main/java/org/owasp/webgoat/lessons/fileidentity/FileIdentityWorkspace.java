@@ -91,15 +91,23 @@ public class FileIdentityWorkspace implements Initializable {
     return users.computeIfAbsent(username, this::create);
   }
 
+  /**
+   * Gives the user new files. Runs on login and on every lesson reset, so two requests of the same
+   * user (two tabs, or a login during a reset) can get here at the same time. {@code compute} lets
+   * only one of them delete and recreate the directory, and {@link #forUser(String)} waits for it.
+   */
   @Override
   public void initialize(WebGoatUser user) {
-    var previous = users.remove(user.getUsername());
-    if (previous != null) {
-      synchronized (previous) {
-        delete(previous.root);
-      }
-    }
-    forUser(user.getUsername());
+    users.compute(
+        user.getUsername(),
+        (username, previous) -> {
+          if (previous != null) {
+            synchronized (previous) {
+              delete(previous.root);
+            }
+          }
+          return create(username);
+        });
   }
 
   private UserFiles create(String username) {
