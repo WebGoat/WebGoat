@@ -14,6 +14,8 @@ public class SupportSaidItsFineLessonPage extends LessonPage {
   }
 
   public void flagHunk(String id) {
+    var prefix = id.split("-")[0];
+    getPage().locator(".ss-tab[data-prefix='" + prefix + "']").click();
     var box = getPage().locator(".ss-hunk-flag[value='" + id + "']");
     box.waitFor();
     box.check();

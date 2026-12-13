@@ -8,6 +8,15 @@
         $('#ss-hunks').val(ids.join(','));
     }
 
+    function prefixOf(pr) {
+        for (var i = 0; i < pr.files.length; i++) {
+            if (pr.files[i].hunks.length) {
+                return pr.files[i].hunks[0].id.split('-')[0];
+            }
+        }
+        return 'pr';
+    }
+
     function renderPr(pr) {
         var root = $('<div class="ss-pr ss-pr-set">');
         var head = $('<div class="ss-pr-head">');
@@ -45,9 +54,29 @@
             var root = $('#ss-prs').empty();
             root.append($('<details class="ss-ticket">').append(
                 $('<summary>').text('Ticket PB-233'), $('<pre>').text(data.ticket)));
-            data.pullRequests.forEach(function (pr) {
-                root.append(renderPr(pr));
+            var tabs = $('<div class="ss-tabs" role="tablist">');
+            var panels = $('<div class="ss-panels">');
+            data.pullRequests.forEach(function (pr, i) {
+                var prefix = prefixOf(pr);
+                var tab = $('<button type="button" class="ss-tab" role="tab">')
+                    .attr('data-prefix', prefix)
+                    .append($('<span class="ss-tab-pr">').text(pr.number), document.createTextNode(' ' + pr.agent));
+                var panel = renderPr(pr).attr('data-prefix', prefix);
+                if (i === 0) {
+                    tab.addClass('ss-tab-active');
+                } else {
+                    panel.addClass('hidden');
+                }
+                tab.on('click.supportsaid', function () {
+                    tabs.children().removeClass('ss-tab-active');
+                    tab.addClass('ss-tab-active');
+                    panels.children().addClass('hidden');
+                    panel.removeClass('hidden');
+                });
+                tabs.append(tab);
+                panels.append(panel);
             });
+            root.append(tabs).append(panels);
         });
     }
 
