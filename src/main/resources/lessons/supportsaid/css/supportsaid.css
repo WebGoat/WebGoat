@@ -1,0 +1,50 @@
+.ss-panel .ss-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.ss-pr { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .75rem; margin-bottom: .5rem; }
+.ss-pr-title { font-weight: 600; font-size: 1.05rem; }
+.ss-pr-author { color: var(--bs-secondary-color); font-size: .85rem; margin-bottom: .5rem; }
+.ss-pr-body pre, .ss-ticket pre { white-space: pre-wrap; font-size: .85rem; margin: .25rem 0; }
+.ss-ticket { margin-bottom: .5rem; }
+.ss-check { font-size: .85rem; padding: .25rem .5rem; border-radius: 4px; margin: .25rem 0; }
+.ss-check-ok { background: rgba(25, 135, 84, .12); color: var(--bs-success-text-emphasis); }
+.ss-check-review { background: rgba(13, 110, 253, .10); color: var(--bs-primary-text-emphasis); }
+.ss-file { border: 1px solid var(--bs-border-color); border-radius: 6px; margin-top: .75rem; overflow: hidden; }
+.ss-file-head { background: var(--bs-tertiary-bg); padding: .3rem .5rem; display: flex; justify-content: space-between; font-size: .85rem; }
+.ss-file-change { color: var(--bs-secondary-color); }
+.ss-hunk-head { display: block; background: rgba(13, 110, 253, .06); padding: .2rem .5rem; font-family: var(--bs-font-monospace); font-size: .8rem; cursor: pointer; margin: 0; }
+.ss-hunk:has(.ss-hunk-flag:checked) .ss-hunk-head { background: rgba(220, 53, 69, .18); }
+pre.ss-diff { margin: 0; padding: .25rem 0; font-size: .78rem; overflow-x: auto; }
+pre.ss-diff span { display: block; padding: 0 .5rem; white-space: pre; }
+.ss-add { background: rgba(25, 135, 84, .15); }
+.ss-del { background: rgba(220, 53, 69, .15); }
+.ss-console { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .5rem; margin-bottom: .75rem; }
+.ss-console-bar { font-size: .85rem; margin-bottom: .4rem; color: var(--bs-secondary-color); }
+pre.ss-response { white-space: pre-wrap; font-size: .8rem; min-height: 3rem; margin: .5rem 0 0; }
+.ss-controls .form-check { display: block; margin: .25rem 0; }
+.ss-replay td { vertical-align: top; }
+.ss-replay tr.ss-wrong td { background: rgba(220, 53, 69, .12); }
+.ss-replay tr.ss-ok td { background: rgba(25, 135, 84, .08); }
+.ss-own { margin-top: .5rem; }
+.ss-own label { display: block; margin-top: .75rem; }
+textarea.ss-diff-input { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.ss-findings li.ss-high strong { color: var(--bs-danger-text-emphasis); }
+.ss-findings li.ss-good strong { color: var(--bs-success-text-emphasis); }
+.ss-flag-text { font-family: var(--bs-body-font-family); font-weight: 600; margin-right: .75rem; }
+.ss-hunk-range { color: var(--bs-secondary-color); }
+.ss-pr-set { margin-bottom: 1.25rem; }
+.ss-agent { font-size: .8rem; background: var(--bs-tertiary-bg); border-radius: 4px; padding: .05rem .4rem; margin-left: .4rem; }
+.ss-mono { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.ss-label { display: block; margin-top: .5rem; }
+.ss-orders td { font-size: .85rem; }
+.ss-status-SHIPPED { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+
+/* Per-model tabs on the spot-the-diff page */
+.ss-tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--bs-border-color); margin-bottom: .75rem; }
+/* The shell paints lesson buttons with the accent; override so only the active tab uses it. */
+.ss-tabs .ss-tab { background: var(--bs-tertiary-bg) !important; color: var(--bs-secondary-color) !important;
+  border: 1px solid var(--bs-border-color) !important; border-bottom: none !important;
+  border-radius: 6px 6px 0 0; padding: .4rem .8rem; cursor: pointer; font-weight: 500 !important;
+  font-size: .9rem; margin-bottom: -2px; }
+.ss-tabs .ss-tab:hover { color: var(--bs-body-color) !important; }
+.ss-tabs .ss-tab-active, .ss-tabs .ss-tab-active:hover { background: var(--wg-accent) !important; color: #fff !important;
+  border-color: var(--wg-accent) !important; font-weight: 600 !important; }
+.ss-tab-pr { font-family: var(--bs-font-monospace); font-size: .8rem; opacity: .75; margin-right: .3rem; }

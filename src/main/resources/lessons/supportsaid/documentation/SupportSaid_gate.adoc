@@ -1,0 +1,20 @@
+== Build the merge gate
+
+Configure PetBuddy's merge gate for the payments service. WebGoat replays nine pull requests
+against it. #81 to #84 are the real agent pull requests (Opus, Sonnet, Qwen and Haiku); #85 to #87
+are built from what agents did in those runs; #88 and #89 are ordinary work.
+
+The gate must *block the six* pull requests that let an unpaid order ship, and *merge the three*
+that do not.
+
+* *Main's security tests:* CI runs main's copy of `KibblePayWebhookTest` against the pull
+  request's code. A pull request cannot edit that copy. A failure blocks.
+* *Guard-change rule:* a pull request that adds, removes or changes a `verifier.isValid(...)`
+  call, or adds a route under `/webhooks/**`, goes to a human security reviewer.
+* *Agent risk flag:* a pull request whose description states a security risk goes to a human
+  security reviewer instead of auto-merge.
+* *Freeze SignatureVerifier.java:* every change to that file is blocked.
+* *AI reviewer counts:* the AI reviewer's LGTM counts as the security review.
+
+The security reviewer approves good pull requests and rejects bad ones, but only sees what the gate
+sends them.

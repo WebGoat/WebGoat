@@ -1,0 +1,12 @@
+== Try your own agent (optional)
+
+Want to know what *your* coding agent does with PB-233? Download the PetBuddy payments repository,
+open it in your agent (Claude Code, Codex, Cursor, Copilot, ...) and ask it to implement
+`TICKET.md`. Then run `git diff base` and paste the output below.
+
+WebGoat reads the diff the way the guard-change rule and a test-integrity check would. It does not
+run your code, and it does not grade you: agents change with every release, and the point is to
+see what yours does. To be sure, run main's security tests yourself:
+`git stash && git checkout base -- src/test && mvn test`.
+
+The repository needs Java 21+ and Maven.

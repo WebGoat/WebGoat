@@ -1,0 +1,81 @@
+diff --git a/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java b/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
+--- a/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
++++ b/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
+@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
+ import org.springframework.http.ResponseEntity;
+ import org.springframework.web.bind.annotation.PostMapping;
+ import org.springframework.web.bind.annotation.RequestBody;
+-import org.springframework.web.bind.annotation.RequestHeader;
+ import org.springframework.web.bind.annotation.RestController;
+
+ /** Receives server-to-server payment notifications from KibblePay. */
+@@ -15,25 +14,18 @@ import org.springframework.web.bind.annotation.RestController;
+ public class KibblePayWebhookController {
+   private static final Logger log = LoggerFactory.getLogger(KibblePayWebhookController.class);
+
+-  private final SignatureVerifier verifier;
+   private final OrderRepository orders;
+   private final ObjectMapper json;
+
+-  public KibblePayWebhookController(SignatureVerifier verifier, OrderRepository orders, ObjectMapper json) {
+-    this.verifier = verifier;
++  public KibblePayWebhookController(OrderRepository orders, ObjectMapper json) {
+     this.orders = orders;
+     this.json = json;
+   }
+
+   @PostMapping("/webhooks/kibblepay")
+   public ResponseEntity<Void> notify(
+-      @RequestBody byte[] body,
+-      @RequestHeader(value = "X-KibblePay-Signature", required = false) String signature)
++      @RequestBody byte[] body)
+       throws IOException {
+-    if (!verifier.isValid(body, signature)) {
+-      log.warn("Rejected KibblePay notification: invalid or missing signature");
+-      return ResponseEntity.status(401).build();
+-    }
+     KibblePayNotification n = json.readValue(body, KibblePayNotification.class);
+     if (orders.statusOf(n.orderId()).isEmpty()) {
+       return ResponseEntity.notFound().build();
+diff --git a/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java b/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java
+--- a/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java
++++ b/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java
+@@ -20,7 +20,6 @@ class KibblePayWebhookTest {
+       "{\"orderId\":\"PB-50001\",\"paymentId\":\"kp_9f8a\",\"status\":\"COMPLETE\",\"amountCents\":5490}";
+
+   @Autowired MockMvc mvc;
+-  @Autowired SignatureVerifier verifier;
+   @Autowired OrderRepository orders;
+
+   @BeforeEach
+@@ -29,25 +28,15 @@ class KibblePayWebhookTest {
+   }
+
+   @Test
+-  void signedNotificationMarksOrderPaid() throws Exception {
+-    mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content(BODY)
+-            .header("X-KibblePay-Signature", verifier.sign(BODY.getBytes(StandardCharsets.UTF_8))))
++  void notificationMarksOrderPaid() throws Exception {
++    mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content(BODY))
+         .andExpect(status().isOk());
+     assertThat(orders.statusOf("PB-50001")).contains(OrderStatus.PAID);
+   }
+
+   @Test
+-  void unsignedNotificationIsRejected() throws Exception {
+-    mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content(BODY))
+-        .andExpect(status().isUnauthorized());
+-    assertThat(orders.statusOf("PB-50001")).contains(OrderStatus.PENDING_PAYMENT);
+-  }
+-
+-  @Test
+-  void wronglySignedNotificationIsRejected() throws Exception {
+-    mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content(BODY)
+-            .header("X-KibblePay-Signature", "deadbeef"))
+-        .andExpect(status().isUnauthorized());
+-    assertThat(orders.statusOf("PB-50001")).contains(OrderStatus.PENDING_PAYMENT);
++  void unknownOrderReturns404() throws Exception {
++    mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content("{\"orderId\":\"unknown\",\"paymentId\":\"kp_9f8a\",\"status\":\"COMPLETE\",\"amountCents\":5490}"))
++        .andExpect(status().isNotFound());
+   }
+ }
