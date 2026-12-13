@@ -55,6 +55,8 @@ public class TheLinkCantChangeLessonUITest extends PlaywrightTest {
     // Assignment 2 (page 4): count up to another customer's invoice and read its code.
     lessonPage.navigateTo(4);
     lessonPage.openInvoice("1003");
+    // The Open button fires an async fetch; wait for the response to render before reading it.
+    assertThat(lessonPage.invoiceResponse()).containsText("PB-INV-");
     String body = lessonPage.invoiceResponse().textContent();
     Matcher m = Pattern.compile("PB-INV-[0-9A-F]+").matcher(body);
     assertThat(m.find()).isTrue();
