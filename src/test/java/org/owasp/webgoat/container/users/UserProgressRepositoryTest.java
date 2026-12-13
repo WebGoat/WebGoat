@@ -236,4 +236,44 @@ class UserProgressRepositoryTest {
       return result;
     }
   }
+
+  /** Two tabs, or a test and the page, can answer for the same user at the same moment. */
+  @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  @DisplayName("answers saved at the same time for one user all count")
+  void concurrentAnswersForOneUser() throws Exception {
+    var lesson = new TestLesson("test1", "test2");
+    var updater = new UserProgressUpdater(userProgressRepository);
+    int threads = 8;
+    int answersPerThread = 10;
+    try (var pool = java.util.concurrent.Executors.newFixedThreadPool(threads)) {
+      userProgressRepository.save(new UserProgress("busy-user"));
+      var start = new java.util.concurrent.CountDownLatch(1);
+      var results = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+      for (int t = 0; t < threads; t++) {
+        results.add(
+            pool.submit(
+                () -> {
+                  start.await();
+                  for (int i = 0; i < answersPerThread; i++) {
+                    updater.update("busy-user", progress -> progress.assignmentFailed(lesson));
+                  }
+                  return null;
+                }));
+      }
+      start.countDown();
+      for (var result : results) {
+        result.get();
+      }
+      assertThat(
+              userProgressRepository
+                  .findByUser("busy-user")
+                  .getLessonProgress(lesson)
+                  .getNumberOfAttempts())
+          .isEqualTo(threads * answersPerThread);
+    } finally {
+      userProgressRepository.deleteAll();
+      inNewTransaction("delete from Assignment");
+    }
+  }
 }
