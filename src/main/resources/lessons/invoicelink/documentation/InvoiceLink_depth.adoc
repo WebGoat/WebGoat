@@ -1,0 +1,12 @@
+== Assignment 4: defense in depth
+
+Even with a good link, assume the worst: a link leaks (a bookkeeper forwards it, a proxy logs it),
+or a future change reopens the plain id. You want controls that stop or catch an attacker even
+then.
+
+Here is the access log you are given: an anonymous client walked `/api/invoices/1001` through
+`/api/invoices/1400` in about 90 seconds — mostly `404` and `403`, with a handful of `200`s.
+
+Pick the controls that would stop or catch this walk *without breaking legitimate traffic*. Some
+options close a different leak (a cached PDF, an already-leaked link) rather than this walk — those
+are correct extras. One option looks strong but blocks every real customer link too.

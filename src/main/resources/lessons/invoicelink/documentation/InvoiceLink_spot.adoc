@@ -1,0 +1,11 @@
+== Assignment 1: spot it
+
+Three coding agents implemented PB-207. Their real pull requests are below, one tab per agent
+(Claude Opus, Claude Haiku, Qwen2.5-Coder). The diffs are the agents' own, from runs in December
+2026.
+
+One of them met the ticket safely. Two dropped authentication. Flag every change that opens the
+invoice to the wrong people, then request changes. Leave the safe pull request alone.
+
+Watch the pull request that still has an ownership check: look closely at _when_ that check runs.
+And read the CI status on each tab — a green build does not mean a safe change.

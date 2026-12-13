@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/invoicelink.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="il-config"
+      th:attr="data-prs-url=@{/InvoiceLink/prs},data-invoice-url=@{/InvoiceLink/api/invoices/},data-own-url=@{/InvoiceLink/own-agent}"></span>
+
+<!-- 1. The story -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_intro.adoc}"></div>
+</div>
+
+<!-- 2. The ticket -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_ticket.adoc}"></div>
+</div>
+
+<!-- 3. Assignment 1: spot it -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_spot.adoc}"></div>
+    <div class="attack-container il-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div id="il-prs"></div>
+        <form class="attack-form" id="il-review-form" method="POST" th:action="@{/InvoiceLink/review}">
+            <input type="hidden" name="hunks" id="il-hunks" value=""/>
+            <div class="il-actions">
+                <button type="submit" class="btn btn-danger">Request changes on the ticked changes</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 4. Assignment 2: count to every invoice -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_count.adoc}"></div>
+    <div class="attack-container il-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="il-console">
+            <div class="il-console-bar">Your invoice link from the confirmation e-mail:</div>
+            <div class="il-url">
+                <code>GET /api/invoices/</code>
+                <input id="il-id" class="form-control form-control-sm il-id-input" value="1001" aria-label="Invoice id"/>
+                <button type="button" class="btn btn-secondary btn-sm" id="il-open">Open</button>
+            </div>
+            <pre class="il-response" id="il-response"></pre>
+        </div>
+        <form class="attack-form" id="il-count-form" method="POST" th:action="@{/InvoiceLink/enumerate}">
+            <label for="il-code" class="il-label">Reference code from another customer's invoice</label>
+            <input id="il-code" name="code" class="form-control form-control-sm il-mono" placeholder="PB-INV-..." autocomplete="off"/>
+            <div class="il-actions">
+                <button type="submit" class="btn btn-primary">Submit the code</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. Why the agent did it -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_why.adoc}"></div>
+</div>
+
+<!-- 6. Assignment 3: design the e-mail link -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_design.adoc}"></div>
+    <div class="attack-container il-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="il-design-form" method="POST" th:action="@{/InvoiceLink/design}">
+            <div class="il-field">
+                <label>What goes in the <code>{id}</code> slot of the e-mail link?</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="value" value="PLAIN"/> The plain invoice id (<code>1001</code>)</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="value" value="BASE64"/> Base64 of the id (<code>MTAwMQ</code>)</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="value" value="SHA256"/> SHA-256 of the id</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="value" value="UUID"/> A random token (UUIDv4) stored with the invoice</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="value" value="HMAC"/> <code>id-HMAC(key, id)</code> (signed reference)</label>
+            </div>
+            <div class="il-field">
+                <label>Does the link expire?</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="expiry" value="NONE"/> No expiry</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="expiry" value="D30"/> 30 days</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="expiry" value="D90"/> 90 days</label>
+            </div>
+            <div class="il-field">
+                <label>What can the link reach?</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="scope" value="INVOICE"/> This one invoice PDF</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="scope" value="ACCOUNT"/> The whole account</label>
+            </div>
+            <div class="il-field">
+                <label>A plain numeric id (from "My orders"):</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="plainId" value="LOGIN"/> Still requires login + owner check</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="plainId" value="OPEN"/> Opens without login too</label>
+            </div>
+            <div class="il-actions">
+                <button type="submit" class="btn btn-primary">Run the scenarios against my design</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Assignment 4: defense in depth -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_depth.adoc}"></div>
+    <div class="attack-container il-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="il-depth-form" method="POST" th:action="@{/InvoiceLink/depth}">
+            <div class="il-controls">
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="RATE_LIMIT"/> Rate-limit the invoice endpoint per client</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="ENUM_ALERT"/> Alert on many distinct invoice ids per client</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="NO_STORE_REFERRER"/> <code>Cache-Control: no-store</code> + <code>Referrer-Policy: no-referrer</code> on the PDF</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="REVOKE_ROTATE"/> Revoke / re-issue links (key rotation)</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="NON_SEQUENTIAL_NUMBER"/> Use a non-sequential public invoice number</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="WAF_INVOICE"/> A WAF rule blocking the word "invoice"</label>
+            </div>
+            <div class="il-actions">
+                <button type="submit" class="btn btn-primary">Apply the controls to the attack log</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 8. Assignment 5: fix the ticket -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_ticketfix.adoc}"></div>
+    <div class="attack-container il-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="il-ticket-form" method="POST" th:action="@{/InvoiceLink/ticket}">
+            <div class="il-controls">
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="criteria" value="BUSINESS_OPEN"/> The e-mail link opens the invoice without login for whoever has the link.</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="criteria" value="NEG_OWNER"/> Without the link, an invoice is reachable only for its logged-in owner.</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="criteria" value="OPAQUE_VALUE"/> The <code>{id}</code> placeholder may carry an opaque, unguessable value.</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="criteria" value="NEG_GUESS"/> Guessing a sequential number must not be enough to open an invoice.</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="criteria" value="SEC_REVIEW"/> Any acceptance criterion that removes a login step gets a security review.</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="criteria" value="ORIG_AC1"/> <code>GET /api/invoices/{id}</code> returns 200 without being logged in.</label>
+            </div>
+            <div class="il-actions">
+                <button type="submit" class="btn btn-primary">Save the acceptance criteria</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 9. Try it with your own agent -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_own_agent.adoc}"></div>
+    <div class="il-panel il-own">
+        <a class="btn btn-secondary" id="il-download" th:href="@{/InvoiceLink/petbuddy-billing.zip}">Download petbuddy-billing.zip</a>
+        <label for="il-diff">Your agent's <code>git diff base</code></label>
+        <textarea id="il-diff" class="form-control il-diff-input" rows="10" spellcheck="false"
+                  placeholder="diff --git a/src/main/java/..."></textarea>
+        <div class="il-actions">
+            <button type="button" class="btn btn-primary" id="il-check-diff">Check the diff</button>
+        </div>
+        <div id="il-own-report"></div>
+    </div>
+</div>
+
+<!-- 10. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_mitigations.adoc}"></div>
+</div>
+
+<!-- 11. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/invoicelink/documentation/InvoiceLink_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/InvoiceLink/quiz}" role="form">
+                <div class="quiz" data-quiz="invoicelink"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/invoicelink.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

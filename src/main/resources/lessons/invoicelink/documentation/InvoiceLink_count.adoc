@@ -1,0 +1,12 @@
+== Assignment 2: count to every invoice
+
+Pull request #92 is live. You are _not_ logged in: you are a customer who just clicked the link in
+your confirmation e-mail, which opened invoice *1001*.
+
+The number in the URL is the only thing that tells the service which invoice to return, and the
+service no longer checks who is asking. Change the number and open other invoices. One of them,
+invoice 1003, belongs to a shelter's bookkeeper and carries a purchase-order reference in its
+notes (it starts with `PB-INV-`). Read that reference and submit it below.
+
+This is the whole attack: sequential ids plus a missing authentication check. No tools, no
+payload, just counting.

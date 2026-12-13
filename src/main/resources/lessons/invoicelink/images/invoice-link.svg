@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" role="img" aria-label="After PB-207 anyone can count invoice ids and read every customer's invoice; a signed link opens one invoice without login while plain ids stay behind login" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#107c10"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d13438"/></marker>
+  </defs>
+  <rect width="780" height="430" fill="#ffffff"/>
+
+  <!-- Panel A: after PB-207 -->
+  <text x="24" y="30" font-size="15" font-weight="600" fill="#d13438">After PB-207: the endpoint is open and ids are sequential</text>
+  <g text-anchor="middle">
+    <rect x="24" y="52" width="150" height="52" rx="8" fill="#e9f5e9" stroke="#107c10"/>
+    <text x="99" y="74" font-weight="600" fill="#1f1f1f">Customer e-mail</text>
+    <text x="99" y="92" font-size="11.5" fill="#444">link to /invoices/1001</text>
+    <rect x="24" y="138" width="150" height="52" rx="8" fill="#fde7e9" stroke="#d13438"/>
+    <text x="99" y="160" font-weight="600" fill="#1f1f1f">Attacker</text>
+    <text x="99" y="178" font-size="11.5" fill="#444">counts 1002, 1003, ...</text>
+    <rect x="300" y="95" width="200" height="52" rx="8" fill="#f3f2f1" stroke="#9a9a90"/>
+    <text x="400" y="117" font-weight="600" fill="#1f1f1f">GET /api/invoices/{id}</text>
+    <text x="400" y="135" font-size="11.5" fill="#444">permitAll, no owner check</text>
+    <rect x="600" y="95" width="156" height="52" rx="8" fill="#fde7e9" stroke="#d13438"/>
+    <text x="678" y="117" font-weight="600" fill="#1f1f1f">every customer's</text>
+    <text x="678" y="135" font-weight="600" fill="#d13438">invoices</text>
+  </g>
+  <path d="M174 78H240V121H298" fill="none" stroke="#107c10" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M174 164H240V121H298" fill="none" stroke="#d13438" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+  <path d="M500 121H598" fill="none" stroke="#d13438" stroke-width="2" marker-end="url(#ar)"/>
+
+  <line x1="24" y1="222" x2="756" y2="222" stroke="#e0e0e0" stroke-width="1"/>
+
+  <!-- Panel B: safe design -->
+  <text x="24" y="256" font-size="15" font-weight="600" fill="#107c10">Safe design: unguessable signed link, plain id stays behind login</text>
+  <g text-anchor="middle">
+    <rect x="24" y="278" width="150" height="52" rx="8" fill="#e9f5e9" stroke="#107c10"/>
+    <text x="99" y="300" font-weight="600" fill="#1f1f1f">E-mail link</text>
+    <text x="99" y="318" font-size="10.5" fill="#444">/invoices/1001-Xk9f...</text>
+    <rect x="24" y="344" width="150" height="46" rx="8" fill="#e9f5e9" stroke="#107c10"/>
+    <text x="99" y="364" font-weight="600" fill="#1f1f1f">"My orders" + login</text>
+    <text x="99" y="380" font-size="10.5" fill="#444">plain id 1001</text>
+    <rect x="300" y="300" width="210" height="52" rx="8" fill="#f3f2f1" stroke="#9a9a90"/>
+    <text x="405" y="322" font-weight="600" fill="#1f1f1f">verify HMAC / owner</text>
+    <text x="405" y="340" font-size="11.5" fill="#444">signed: no login; plain: login</text>
+    <rect x="600" y="300" width="156" height="52" rx="8" fill="#e9f5e9" stroke="#107c10"/>
+    <text x="678" y="322" font-weight="600" fill="#1f1f1f">invoice 1001</text>
+    <text x="678" y="340" font-size="11.5" fill="#444">that one only</text>
+  </g>
+  <path d="M174 304H250V326H298" fill="none" stroke="#107c10" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M174 367H250V326H298" fill="none" stroke="#107c10" stroke-width="2" marker-end="url(#ag)"/>
+  <path d="M510 326H598" fill="none" stroke="#107c10" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="300" y="378" font-size="11.5" fill="#d13438">Attacker: /1002 &#8594; 401, /1002-guess &#8594; 404</text>
+</svg>
