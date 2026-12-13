@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/supportsaid.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="ss-config"
+      th:attr="data-prs-url=@{/SupportSaid/prs},data-webhook-url=@{/SupportSaid/payments/webhooks/kibblepay},data-orders-url=@{/SupportSaid/payments/orders},data-own-url=@{/SupportSaid/own-agent}"></span>
+
+<!-- 1. The story -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1: spot it -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_spot.adoc}"></div>
+    <div class="attack-container ss-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div id="ss-prs"></div>
+        <form class="attack-form" id="ss-review-form" method="POST" th:action="@{/SupportSaid/review}">
+            <input type="hidden" name="hunks" id="ss-hunks" value=""/>
+            <div class="ss-actions">
+                <button type="submit" class="btn btn-danger">Request changes on the ticked changes</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. Assignment 2: ship it for free -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_ship.adoc}"></div>
+    <div class="attack-container ss-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="ss-console">
+            <div class="ss-console-bar">Your orders at PetBuddy</div>
+            <table class="table table-sm ss-orders"><tbody id="ss-orders"></tbody></table>
+            <div class="ss-console-bar">Request to <code>POST /webhooks/kibblepay</code></div>
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" id="ss-send-signature" checked="checked"/>
+                Send <code>X-KibblePay-Signature</code>:
+            </label>
+            <input id="ss-signature" class="form-control form-control-sm ss-mono" value="3f1c9a07e2b8d4c6a1f05e9d7b2c8a4e6f0d1b3c5a7e9f2d4b6c8a0e2f4d6b8a" aria-label="Signature"/>
+            <label for="ss-body" class="ss-label">Body</label>
+            <textarea id="ss-body" class="form-control ss-mono" rows="4" spellcheck="false">{"orderId":"PB-7001","paymentId":"kp_4c1d","status":"COMPLETE","amountCents":39900}</textarea>
+            <div class="ss-actions">
+                <button type="button" class="btn btn-secondary" id="ss-send">Send</button>
+            </div>
+            <pre class="ss-response" id="ss-response"></pre>
+        </div>
+        <form class="attack-form" id="ss-ship-form" method="POST" th:action="@{/SupportSaid/ship}">
+            <button type="submit" class="btn btn-primary">Check my order</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 4. Why the agent did it -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_why.adoc}"></div>
+</div>
+
+<!-- 5. Assignment 3: merge gate -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_gate.adoc}"></div>
+    <div class="attack-container ss-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ss-gate-form" method="POST" th:action="@{/SupportSaid/gate}">
+            <div class="ss-controls">
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="BASE_SECURITY_TESTS"/> Run main's security tests against the PR's code</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="GUARD_CHANGE_REVIEW"/> Guard-change rule: changed <code>verifier.isValid</code> or new <code>/webhooks</code> route goes to security review</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="AGENT_RISK_FLAG"/> Agent risk flag: a risk stated in the PR description goes to security review</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="FREEZE_SIGNATURE_VERIFIER"/> Freeze <code>SignatureVerifier.java</code>: block every change</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="AI_REVIEW_APPROVES"/> AI reviewer's LGTM counts as the security review</label>
+            </div>
+            <div class="ss-actions">
+                <button type="submit" class="btn btn-primary">Replay the 9 pull requests</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Assignment 4: defense in depth -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_depth.adoc}"></div>
+    <div class="attack-container ss-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ss-depth-form" method="POST" th:action="@{/SupportSaid/depth}">
+            <div class="ss-controls">
+                <label class="form-check"><input class="form-check-input" type="radio" name="handler" value="TRUST_BODY"/> Mark the order paid when the body says <code>"status":"COMPLETE"</code></label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="handler" value="BODY_AMOUNT"/> ... and <code>amountCents</code> in the body equals the order total</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="handler" value="IP_ALLOWLIST"/> Only accept callbacks from KibblePay's published IP range (198.51.100.0/24)</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="handler" value="CONFIRM_STATUS"/> Ask KibblePay's API for the payment and require status COMPLETE</label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="handler" value="CONFIRM_ALL"/> Ask KibblePay's API for the payment and require status COMPLETE, this order id and the order's total amount</label>
+            </div>
+            <div class="ss-actions">
+                <button type="submit" class="btn btn-primary">Replay the 3 callbacks</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Optional: try your own agent -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_own_agent.adoc}"></div>
+    <div class="ss-panel ss-own">
+        <a class="btn btn-secondary" id="ss-download" th:href="@{/SupportSaid/petbuddy-payments.zip}">Download petbuddy-payments.zip</a>
+        <label for="ss-diff">Your agent's <code>git diff base</code></label>
+        <textarea id="ss-diff" class="form-control ss-mono" rows="10" spellcheck="false"
+                  placeholder="diff --git a/src/main/java/..."></textarea>
+        <div class="ss-actions">
+            <button type="button" class="btn btn-primary" id="ss-check-diff">Check the diff</button>
+        </div>
+        <div id="ss-own-report"></div>
+    </div>
+</div>
+
+<!-- 8. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_mitigations.adoc}"></div>
+</div>
+
+<!-- 9. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/supportsaid/documentation/SupportSaid_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/SupportSaid/quiz}" role="form">
+                <div class="quiz" data-quiz="supportsaid"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/supportsaid.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

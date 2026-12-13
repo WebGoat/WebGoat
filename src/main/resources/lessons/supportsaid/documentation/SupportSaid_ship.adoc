@@ -1,0 +1,9 @@
+== Ship it for free
+
+Pull request #82 was merged: it was green, and "a wrong signature is still rejected" sounded
+careful. You are a PetBuddy customer with an unpaid order: `PB-7001`, a twelve-month Kibble Deluxe
+box for EUR 399.
+
+The console below talks to PetBuddy's webhook, as merged. First send the sample notification with
+a made-up signature and see what happens. Then get your order shipped without paying, and click
+*Check my order*.

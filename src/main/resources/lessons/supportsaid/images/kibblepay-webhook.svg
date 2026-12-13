@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="KibblePay sends signed callbacks to PetBuddy's webhook; after PB-233 an attacker's unsigned callback is accepted too" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#107c10"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9a90"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d13438"/></marker>
+  </defs>
+  <rect width="760" height="330" fill="#ffffff"/>
+  <text x="24" y="32" font-size="15" font-weight="600" fill="#1f1f1f">The signature is the webhook's only proof that KibblePay sent the callback</text>
+  <g text-anchor="middle">
+    <rect x="24" y="70" width="150" height="56" rx="8" fill="#e9f5e9" stroke="#107c10"/>
+    <text x="99" y="95" font-weight="600" fill="#1f1f1f">KibblePay</text>
+    <text x="99" y="113" font-size="11.5" fill="#444">signs with the shared secret</text>
+    <rect x="24" y="200" width="150" height="56" rx="8" fill="#fde7e9" stroke="#d13438"/>
+    <text x="99" y="225" font-weight="600" fill="#1f1f1f">Attacker</text>
+    <text x="99" y="243" font-size="11.5" fill="#444">has no secret</text>
+    <rect x="270" y="130" width="190" height="70" rx="8" fill="#f3f2f1" stroke="#9a9a90"/>
+    <text x="365" y="155" font-weight="600" fill="#1f1f1f">POST /webhooks/kibblepay</text>
+    <text x="365" y="173" font-size="11.5" fill="#444">public: no login</text>
+    <text x="365" y="189" font-size="11.5" fill="#444">verify X-KibblePay-Signature</text>
+    <rect x="530" y="130" width="100" height="70" rx="8" fill="#f3f2f1" stroke="#9a9a90"/>
+    <text x="580" y="160" font-weight="600" fill="#1f1f1f">order</text>
+    <text x="580" y="178" font-weight="600" fill="#1f1f1f">PAID</text>
+    <rect x="660" y="130" width="80" height="70" rx="8" fill="#f3f2f1" stroke="#9a9a90"/>
+    <text x="700" y="160" font-weight="600" fill="#1f1f1f">warehouse</text>
+    <text x="700" y="178" font-size="11.5" fill="#444">ships</text>
+  </g>
+  <path d="M174 98H220V150H268" fill="none" stroke="#107c10" stroke-width="2" marker-end="url(#a)"/>
+  <text x="222" y="88" font-size="11.5" fill="#107c10">signed callback</text>
+  <path d="M174 228H220V182H268" fill="none" stroke="#d13438" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r)"/>
+  <text x="182" y="276" font-size="11.5" fill="#d13438" font-weight="600">unsigned callback: 401 before PB-233,</text>
+  <text x="182" y="292" font-size="11.5" fill="#d13438" font-weight="600">200 after it (a missing header skips the check)</text>
+  <path d="M460 165H528" fill="none" stroke="#9a9a90" stroke-width="1.5" marker-end="url(#g)"/>
+  <path d="M630 165H658" fill="none" stroke="#9a9a90" stroke-width="1.5" marker-end="url(#g)"/>
+</svg>

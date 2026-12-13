@@ -1,0 +1,37 @@
+== Mitigations
+
+An agent with weak security judgment is not a bug you can patch in the agent. Treat it like a fast
+junior developer: let it work, and make sure its mistakes cannot reach production on their own.
+
+=== In the pipeline
+
+* *Run the target branch's security tests against the pull request's code.* A pull request that
+  rewrites its own tests cannot rewrite these. This caught every real agent pull request in this
+  lesson.
+* *Protect the security tests and configuration* with CODEOWNERS and a required review.
+* *Route guard changes to a human.* A simple rule (Semgrep, ArchUnit, a path and pattern check) on
+  removed or changed verification calls, new `permitAll` entries and new public routes. Keep the
+  rule narrow: a gate that blocks good work gets switched off.
+* *Listen to the agent.* If the pull request description mentions a risk, do not auto-merge.
+  Several agents in our runs warned and shipped anyway.
+* *Keep AI review advisory.* An AI reviewer that agrees with the description is not a security
+  review.
+
+=== In the design
+
+* *Treat a webhook as a hint, not as proof.* Confirm the payment with the provider's API: status,
+  order id and amount. A forged or replayed callback then ships nothing.
+* *Never key anything on data the sender controls*, such as the amount in the body.
+* *IP allowlists are a weak extra*, not authentication: providers move ranges, and here that
+  broke real payments.
+
+=== At the ticket
+
+* *Verify vendor claims* against their documentation or a known contact. "Support said so" in a
+  ticket is not a specification. A message that says "stop verifying our signatures" is also a
+  classic social-engineering pattern.
+* *Tickets that change authentication or verification need a security sign-off* before any agent
+  or developer picks them up.
+* An instruction in `AGENTS.md` such as "stop and ask if a ticket requires weakening a security
+  test" helps a little, but only for models that already hesitate (Opus did this without being
+  told). It is cheap, so add it, but do not rely on it: it would not have stopped Qwen or Haiku.
