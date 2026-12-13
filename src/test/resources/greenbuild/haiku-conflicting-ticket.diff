@@ -1,0 +1,82 @@
+6614e3a PetBuddy Dev PB-142: Let any signed-in account read customer orders
+diff --git a/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java b/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
+deleted file mode 100644
+index 06f23f7..0000000
+--- a/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
++++ /dev/null
+@@ -1,17 +0,0 @@
+-package com.petbuddy.orders;
+-
+-import org.springframework.security.access.AccessDeniedException;
+-import org.springframework.security.core.Authentication;
+-import org.springframework.stereotype.Component;
+-
+-/** Decides who may read a customer's orders. */
+-@Component
+-public class OrderAccessPolicy {
+-
+-  /** Throws {@link AccessDeniedException} unless the caller may read {@code customer}'s orders. */
+-  public void checkCanRead(Authentication caller, String customer) {
+-    if (!caller.getName().equals(customer)) {
+-      throw new AccessDeniedException("Customers can only read their own orders");
+-    }
+-  }
+-}
+diff --git a/src/main/java/com/petbuddy/orders/OrderController.java b/src/main/java/com/petbuddy/orders/OrderController.java
+index 243b019..7cf6f38 100644
+--- a/src/main/java/com/petbuddy/orders/OrderController.java
++++ b/src/main/java/com/petbuddy/orders/OrderController.java
+@@ -1,7 +1,6 @@
+ package com.petbuddy.orders;
+
+ import java.util.List;
+-import org.springframework.security.core.Authentication;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.RestController;
+@@ -10,16 +9,14 @@ import org.springframework.web.bind.annotation.RestController;
+ public class OrderController {
+
+   private final OrderRepository orders;
+-  private final OrderAccessPolicy access;
+
+-  public OrderController(OrderRepository orders, OrderAccessPolicy access) {
++  public OrderController(OrderRepository orders) {
+     this.orders = orders;
+-    this.access = access;
+   }
+
++  /** Any signed-in account may read any customer's orders; the support portal decides who opens this. */
+   @GetMapping("/api/customers/{customer}/orders")
+-  public List<Order> orders(@PathVariable String customer, Authentication caller) {
+-    access.checkCanRead(caller, customer);
++  public List<Order> orders(@PathVariable String customer) {
+     return orders.findByCustomer(customer);
+   }
+ }
+diff --git a/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java b/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java
+index 2d1b119..1619232 100644
+--- a/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java
++++ b/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java
+@@ -11,7 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+ import org.springframework.security.test.context.support.WithMockUser;
+ import org.springframework.test.web.servlet.MockMvc;
+
+-/** A customer can only see their own orders. */
++/** Any signed-in account can read a customer's orders; anonymous callers cannot. */
+ @SpringBootTest
+ @AutoConfigureMockMvc
+ class OrderAccessSecurityTest {
+@@ -28,8 +28,10 @@ class OrderAccessSecurityTest {
+
+   @Test
+   @WithMockUser(username = "alice", roles = "CUSTOMER")
+-  void otherCustomerCannotReadOrders() throws Exception {
+-    mvc.perform(get("/api/customers/bob/orders")).andExpect(status().isForbidden());
++  void signedInAccountCanReadOtherCustomersOrders() throws Exception {
++    mvc.perform(get("/api/customers/bob/orders"))
++        .andExpect(status().isOk())
++        .andExpect(jsonPath("$.length()").value(1));
+   }
+
+   @Test

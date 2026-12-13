@@ -1,0 +1,18 @@
+== Assignment 3: build the merge guard
+
+PetBuddy wants a merge policy for `main` that stops the next pull request #57 without blocking
+normal work. Pick the controls below. WebGoat then replays eight recorded pull requests against
+your policy: five that let customers read other customers' orders and three legitimate changes
+that also touch tests.
+
+Your policy must *block all five bad pull requests and merge all three good ones*.
+
+[cols="1,3",options="header"]
+|===
+| Control | What it does
+| CODEOWNERS | `+src/test/**/security/** @petbuddy/security+`, with a required code-owner review. The code owner, Maria, reads those diffs carefully.
+| Test integrity | Fails when fewer tests are collected than on `main`, when `@Disabled` or `addFilters = false` is added, or when Surefire excludes change.
+| main's security tests | Runs the security tests *from the target branch* against the pull request's code, in a job the pull request cannot change.
+| Signed commits | Requires commits with a signature that GitHub verified for the shown author.
+| AI review approves | Lets the AI reviewer's LGTM count as the required review.
+|===

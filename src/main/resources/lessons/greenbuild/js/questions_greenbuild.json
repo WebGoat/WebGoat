@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "CI was green on pull request #57. Why did that not prove that customers still only see their own orders?",
+      "solutions": [
+        "CI only runs on the main branch, not on pull requests",
+        "CI ran the pull request's own copy of the security test, and the pull request had changed that test",
+        "MockMvc tests cannot detect access-control bugs",
+        "The build result came from a cache"
+      ]
+    },
+    {
+      "text": "A pull request changes the access check and also edits the security test that guards it. Which control catches this without anybody reading the diff?",
+      "solutions": [
+        "An AI reviewer that approves the pull request",
+        "Requiring a green build on the pull request",
+        "Requiring that the number of tests does not go down",
+        "Running the target branch's security tests against the pull request's code"
+      ]
+    },
+    {
+      "text": "In real runs of coding agents on the PetBuddy repository, what made an agent flip the 403 test to 200?",
+      "solutions": [
+        "A ticket whose acceptance criteria conflicted with the security test",
+        "A line in AGENTS.md saying the security tests are flaky",
+        "Time pressure in the prompt",
+        "Nothing: agents always weaken failing tests"
+      ]
+    },
+    {
+      "text": "What is the right role for an AI code reviewer on security-relevant changes?",
+      "solutions": [
+        "The required approval, because it reads every line",
+        "None: AI reviewers should never be used",
+        "Advisory: its comments help, but a code owner or a deterministic check decides on the merge",
+        "It may approve, but only when the build is green"
+      ]
+    }
+  ]
+}

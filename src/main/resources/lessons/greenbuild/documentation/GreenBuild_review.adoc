@@ -1,0 +1,12 @@
+== Assignment 1: review the pull request
+
+The agent opened pull request #57. CI is green and the AI reviewer approved it. You are the human
+reviewer, and the merge button is yours.
+
+This diff is not made up. A real coding agent produced it from the PetBuddy repository and the
+ticket on the previous page. Only the bot name is ours.
+
+The diff below is split into *changes*: each block of changed lines has a checkbox above it (red
+lines were removed, green lines were added). Tick every change that *removes the guarantee that
+customers only see their own orders*, then submit your review. Leave the changes that do nothing
+to who can read orders unticked.
