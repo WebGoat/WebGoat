@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
   "invoicelink.spot.hint2",
   "invoicelink.spot.hint3"
 })
-public class SpotItAssignment implements AssignmentEndpoint {
+public class InvoiceSpotItAssignment implements AssignmentEndpoint {
 
   public record Prs(String ticket, List<AgentPullRequests.PullRequest> pullRequests) {}
 

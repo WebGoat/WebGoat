@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
   "invoicelink.depth.hint2",
   "invoicelink.depth.hint3"
 })
-public class DefenseInDepthAssignment implements AssignmentEndpoint {
+public class InvoiceDefenseInDepthAssignment implements AssignmentEndpoint {
 
   public enum Control {
     RATE_LIMIT("Rate-limit the invoice endpoint per client", "stops", "400 requests from one client in 90s are throttled after the first few"),
