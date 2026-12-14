@@ -23,6 +23,7 @@ const PAGE_FOR_ROUTE = Object.freeze({
   [RouteKind.TEST]: 'lesson-page',
   [RouteKind.REPORT_CARD]: 'report-card-page',
   [RouteKind.ADMIN_PANEL]: 'admin-panel-page',
+  [RouteKind.CHOOSE_PATH]: 'choose-path-page',
 });
 
 /**
@@ -83,6 +84,8 @@ export class LayoutView {
       (route) => {
         showPage(PAGE_FOR_ROUTE[route.kind]);
         setVisible(helpControls, route.kind === RouteKind.LESSON);
+        // The path picker is a page of its own, without the menu and the lesson heading.
+        shell.classList.toggle('wg-onboarding', route.kind === RouteKind.CHOOSE_PATH);
         close();
       }
     );

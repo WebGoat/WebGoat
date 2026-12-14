@@ -4,6 +4,7 @@
  */
 package org.owasp.webgoat.container.lessons;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -15,4 +16,10 @@ public class LessonInfoModel {
   private boolean hasSource;
   private boolean hasSolution;
   private boolean hasPlan;
+
+  /** Label key of the lesson's level, or {@code null} when the lesson has no tags. */
+  private String level;
+
+  /** Label keys of the lesson's topics. */
+  private List<String> topics;
 }

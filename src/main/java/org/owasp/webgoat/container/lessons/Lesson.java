@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.core.annotation.AnnotationUtils;
 
 @Getter
 @Setter
@@ -44,6 +45,22 @@ public abstract class Lesson {
    * @return a {@link org.owasp.webgoat.container.lessons.Category} object.
    */
   protected abstract Category getDefaultCategory();
+
+  /** The level from the lesson's {@link LessonTags}, or {@code null} without them. */
+  public Level getLevel() {
+    var tags = tags();
+    return tags == null ? null : tags.level();
+  }
+
+  /** The topics from the lesson's {@link LessonTags}, in the order they are written. */
+  public List<Topic> getTopics() {
+    var tags = tags();
+    return tags == null ? List.of() : List.of(tags.topics());
+  }
+
+  private LessonTags tags() {
+    return AnnotationUtils.findAnnotation(getClass(), LessonTags.class);
+  }
 
   /**
    * Gets the title attribute of the HelloScreen object

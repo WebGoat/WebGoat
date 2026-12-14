@@ -35,8 +35,14 @@ public class DefaultUserInitializer implements ApplicationRunner {
     if (userRepository.existsByUsername(ADMIN_USERNAME)) {
       // Always ensure the admin has the correct role AND the known demo password so that
       // the credentials remain predictable after every restart regardless of mid-session resets.
-      userRepository.save(
-          new WebGoatUser(ADMIN_USERNAME, DEFAULT_PASSWORD, WebGoatUser.ROLE_ADMIN));
+      var admin = new WebGoatUser(ADMIN_USERNAME, DEFAULT_PASSWORD, WebGoatUser.ROLE_ADMIN);
+      // The path the admin follows is not a credential; it stays.
+      var existing = userRepository.findByUsername(ADMIN_USERNAME);
+      if (existing != null) {
+        admin.setTrack(existing.getTrack());
+        admin.setTrackChosen(existing.isTrackChosen());
+      }
+      userRepository.save(admin);
       log.info(
           "Ensured '{}' account is WEBGOAT_ADMIN with the default demo password.",
           ADMIN_USERNAME);

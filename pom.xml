@@ -277,6 +277,11 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
+    <!-- Reads the path files a teacher shares with a class; version managed by Spring Boot -->
+    <dependency>
+      <groupId>org.yaml</groupId>
+      <artifactId>snakeyaml</artifactId>
+    </dependency>
     <!--
       Spring Boot 4 uses Jackson 3 (tools.jackson) by default for the HTTP layer.
       Several lessons still use the Jackson 2 (com.fasterxml.jackson) ObjectMapper

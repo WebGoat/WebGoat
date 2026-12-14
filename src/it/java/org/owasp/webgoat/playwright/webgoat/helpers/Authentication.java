@@ -13,6 +13,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.owasp.webgoat.playwright.webgoat.demo.Demo;
@@ -78,8 +79,27 @@ public class Authentication {
     return newPage(browser, getTweety());
   }
 
-  /** A page in a new browser context, logged in to WebGoat and WebWolf with new sessions. */
+  /**
+   * A page logged in as a user nobody else uses, for a test that changes settings of the user
+   * itself, such as the track the menu follows.
+   */
+  public static Page newUser(Browser browser) {
+    var name = "user-" + UUID.randomUUID().toString().substring(0, 8);
+    return newPage(browser, new User(name, "password"), false);
+  }
+
   private static Page newPage(Browser browser, User user) {
+    return newPage(browser, user, true);
+  }
+
+  /**
+   * A page in a new browser context, logged in to WebGoat and WebWolf with new sessions.
+   *
+   * @param everyLesson whether the user picks "every lesson", so the start page is the first
+   *     lesson and the menu has every category, as before there were paths; a user who has not
+   *     picked yet lands on the path picker
+   */
+  private static Page newPage(Browser browser, User user, boolean everyLesson) {
     var context = browser.newContext(new Browser.NewContextOptions().setLocale("en-US"));
     // The request context shares its cookies with the browser context, so the page that is
     // opened afterwards has the session cookies of both logins.
@@ -90,6 +110,9 @@ public class Authentication {
     }
     logIn(request, webGoatUrl("login"), user);
     logIn(request, webWolfURL("login"), user);
+    if (everyLesson) {
+      chooseEveryLesson(request);
+    }
     return context.newPage();
   }
 
@@ -108,6 +131,18 @@ public class Authentication {
     if (!response.ok()) {
       throw new IllegalStateException(
           "Cannot register %s: HTTP %d".formatted(user.name(), response.status()));
+    }
+  }
+
+  private static void chooseEveryLesson(APIRequestContext request) {
+    var response =
+        request.put(
+            webGoatUrl("service/tracks/current"),
+            RequestOptions.create()
+                .setHeader("Content-Type", "application/json")
+                .setData("{\"track\":null}"));
+    if (!response.ok()) {
+      throw new IllegalStateException("Cannot pick every lesson: HTTP " + response.status());
     }
   }
 

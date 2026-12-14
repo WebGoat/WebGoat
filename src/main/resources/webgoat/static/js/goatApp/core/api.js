@@ -37,6 +37,8 @@ import { AppEvent } from './bus.js';
  *
  * @typedef {object} LessonInfoDto
  * @property {string} lessonTitle
+ * @property {string | null} level label key of the lesson's level
+ * @property {string[]} topics label keys of the lesson's topics
  *
  * @typedef {object} ReportCardDto
  * @property {number} totalNumberOfLessons
@@ -58,6 +60,32 @@ import { AppEvent } from './bus.js';
  * @property {{ category: string, solvedLessons: number, totalLessons: number, percentage: number }[]} categoryProgress
  * @property {{ name: string, category: string, solved: boolean, attempts: number }[]} lessonDetails
  *
+ * @typedef {object} TrackDto
+ * @property {string} id
+ * @property {string} title label key; the text itself for an imported track
+ * @property {string | null} description label key of the pitch on the card; the text itself for an imported track
+ * @property {string | null} detail label key of the sentence shown once the track is picked
+ * @property {string | null} level label key
+ * @property {string[]} lessons lesson names, in order
+ * @property {boolean} imported imported from a file
+ *
+ * @typedef {object} TracksDto
+ * @property {string | null} current id of the track the user follows, `null` for every lesson
+ * @property {boolean} chosen whether the user picked a track or every lesson
+ * @property {TrackDto[]} tracks
+ * @property {Record<string, string>} lessonTopics label key of the main topic of each lesson in a track
+ *
+ * @typedef {object} ImportResultDto
+ * @property {TrackDto} track
+ * @property {string[]} unknownLessons lessons in the file that this WebGoat does not have
+ *
+ * @typedef {object} AdminLessonDto
+ * @property {string} id lesson id, as used in a path file
+ * @property {string} title label key
+ * @property {string} category label key
+ * @property {string | null} level label key
+ * @property {string[]} topics label keys
+ *
  * @typedef {object} PasswordResetDto
  * @property {string} username
  * @property {string} temporaryPassword
@@ -70,7 +98,12 @@ export const Endpoint = Object.freeze({
   HINTS: 'service/hint.mvc',
   REPORT_CARD: 'service/reportcard.mvc',
   ADMIN_USERS: 'service/admin/users',
+  ADMIN_LESSONS: 'service/admin/lessons',
+  ADMIN_EXPORT_TRACK: 'service/admin/tracks/export',
   EVENTS: 'service/events',
+  TRACKS: 'service/tracks',
+  CURRENT_TRACK: 'service/tracks/current',
+  IMPORT_TRACK: 'service/tracks/import',
   /** @param {string} lesson */
   lessonContent: (lesson) => `${encodeURIComponent(lesson)}.lesson`,
   /** @param {string} lesson */
@@ -90,6 +123,16 @@ export const Endpoint = Object.freeze({
 
 /** Status codes the user is told about with the error notification. */
 const REPORTED_STATUSES = new Set([404, 500, 503, 504]);
+
+/**
+ * Whether the server sent the request to the login page because the session ended, for example
+ * after a restart. `fetch` follows that redirect by itself and gets the login page with a 200.
+ *
+ * @param {Response} response
+ */
+function sentToLogin(response) {
+  return response.redirected && new URL(response.url).pathname.endsWith('/login');
+}
 
 export class ApiError extends Error {
   /**
@@ -138,6 +181,64 @@ export class Api {
   }
 
   /**
+   * Post a form with a file. A refused upload (400) is not an error here: its body says why.
+   *
+   * @param {string} url
+   * @param {FormData} form
+   * @returns {Promise<{ ok: boolean, body: any }>}
+   */
+  async upload(url, form) {
+    const response = await fetch(url, { method: 'POST', credentials: 'same-origin', body: form });
+    if (response.status === 401 || response.status === 403 || sentToLogin(response)) {
+      window.top?.location.assign('login');
+      throw new ApiError(url, response.status);
+    }
+    const body = await response.json().catch(() => null);
+    return { ok: response.ok, body };
+  }
+
+  /**
+   * Post JSON and receive a file. A refused request (400) is not an error here: `error` says why.
+   *
+   * @param {string} url
+   * @param {unknown} body sent as JSON
+   * @returns {Promise<{ ok: boolean, blob?: Blob, fileName?: string, error?: string }>}
+   */
+  async download(url, body) {
+    const response = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).catch(() => null);
+    if (!response) return { ok: false };
+    if (response.status === 401 || response.status === 403 || sentToLogin(response)) {
+      window.top?.location.assign('login');
+      return { ok: false };
+    }
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      return { ok: false, error: error?.error };
+    }
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const fileName = /filename="([^"]+)"/.exec(disposition)?.[1];
+    return { ok: true, blob: await response.blob(), fileName };
+  }
+
+  /**
+   * @param {string} url
+   * @param {unknown} body sent as JSON
+   * @returns {Promise<void>}
+   */
+  async put(url, body) {
+    await this.#request(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
+
+  /**
    * @param {string} url
    * @returns {Promise<void>}
    */
@@ -151,6 +252,10 @@ export class Api {
    */
   async #request(url, init) {
     const response = await fetch(url, { credentials: 'same-origin', ...init });
+    if (sentToLogin(response)) {
+      window.top?.location.assign('login');
+      throw new ApiError(url, 401);
+    }
     if (response.ok) return response;
 
     if (response.status === 401 || response.status === 403) {

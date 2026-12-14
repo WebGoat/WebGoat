@@ -80,9 +80,11 @@ export class LessonView {
     });
 
     const lesson = Lesson.fromDom(name, this.#content);
+    const lessonInfo = /** @type {LessonInfoDto} */ (info);
     this.#store.set({
       lesson,
-      lessonTitle: /** @type {LessonInfoDto} */ (info).lessonTitle,
+      lessonTitle: lessonInfo.lessonTitle,
+      lessonTags: { level: lessonInfo.level ?? null, topics: lessonInfo.topics ?? [] },
       progress: Progress.empty(lesson.name),
       hintPanel: HIDDEN_HINTS,
     });
@@ -105,7 +107,7 @@ export class LessonView {
    */
   #renderTestParam(param) {
     this.#loadToken++;
-    this.#store.set({ lesson: null, progress: null, lessonTitle: '' });
+    this.#store.set({ lesson: null, progress: null, lessonTitle: '', lessonTags: null });
     jQuery()(this.#content).html('test:' + param);
   }
 }
