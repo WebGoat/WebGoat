@@ -1,0 +1,31 @@
+.fi-panel label {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.fi-path,
+.fi-content {
+    font-family: var(--bs-font-monospace, monospace);
+}
+
+.fi-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.75rem 0;
+}
+
+.fi-files .btn-link {
+    padding: 0 0.25rem;
+    font-family: var(--bs-font-monospace, monospace);
+}
+
+.fi-dir {
+    font-family: var(--bs-font-monospace, monospace);
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.fi-audit-table {
+    font-size: 0.875rem;
+}

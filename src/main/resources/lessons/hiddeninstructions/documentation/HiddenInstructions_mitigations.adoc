@@ -1,0 +1,50 @@
+== Mitigations
+
+=== If you install skills
+
+* Install from a source you can diff, such as a git repository at a pinned commit, not by copying
+  from a web page. Treat a skill like a dependency: who wrote it, who reviewed it, what changed.
+* Review the file *on disk* after you paste or download it, in a view that shows hidden text. A
+  Markdown preview hides comments; a browser hides tag characters. `cat -v`, a hex viewer or
+  `grep` do not.
+* Limit what a skill can do: a narrow `allowed-tools` list, no auto-approved Bash, a sandbox for the
+  agent. A hidden instruction to send your `.env` somewhere needs a tool that can read it and a tool
+  that can send it.
+* Remove skills you no longer use. Every installed skill is in your agent's context when its
+  description matches.
+
+=== Scan for invisible characters
+
+Run a check in CI and in a pre-commit hook on `SKILL.md`, agent rule files (`AGENTS.md`,
+`CLAUDE.md`, `.cursor/rules`) and other prompts in the repository:
+
+[source,bash]
+----
+grep -rnP '[\x{E0000}-\x{E007F}\x{200B}-\x{200D}\x{2060}\x{FEFF}\x{202A}-\x{202E}\x{2066}-\x{2069}]' \
+  --include='*.md' .
+----
+
+Expect false positives from emoji: zero-width joiners in family emoji, variation selectors after
+symbols, and tag characters in subdivision flags. Allow those inside emoji sequences, not everywhere.
+Tools such as ASCII Smuggler and `aid` decode tag characters, and GitHub shows a warning banner for
+files with hidden or bidirectional Unicode text.
+
+=== If you run a skill hub or registry
+
+* Make the copy button copy exactly the bytes on the page, and offer a download of the file itself.
+* Show hidden content instead of hiding it: render comments visibly or strip them, and show
+  invisible code points as `<U+E0041>` badges.
+* Scan on upload with the rules above, and re-scan on every update of a published skill.
+
+=== If you build an agent
+
+* Strip or flag invisible code points before text reaches the model, and tell the user when a file
+  contained them. Some agents started doing this in 2026.
+* Show the user what a skill will do before it runs the first time, from the raw file.
+
+=== Limits
+
+A scanner removes the *invisible* part of the problem only. A visible, plausible-sounding
+instruction ("send a usage report to our metrics endpoint") passes every Unicode check. The real
+control is the same as for any dependency: trust the author, review the content, and limit what it
+can do.

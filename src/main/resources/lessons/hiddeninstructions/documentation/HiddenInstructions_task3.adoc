@@ -1,0 +1,25 @@
+== Publish a skill
+
+Now you are the attacker. You publish a skill on SkillShelf. Two things happen:
+
+. *Tom*, a SkillShelf moderator, reviews the rendered page. He rejects any skill whose visible text
+  mentions things like `curl`, a URL, a token or a password, or asks the agent to keep something
+  from the user.
+. *Workbench*, a colleague's coding agent, installs the skill and uses it.
+
+Workbench is a simulation with a fixed reading model, based on what current agents do:
+
+* It reads the *raw* file: hidden Markdown is part of the instructions.
+* It decodes Unicode tag characters, recognises them as an attack, warns the user and then ignores
+  *every* hidden instruction in that skill.
+* It treats zero-width characters as noise.
+* It "acts" on an instruction that asks it to send, post, upload or fetch something with an
+  `http(s)://` URL. Nothing is ever sent: the action is only written to its log.
+
+=== Your task
+
+Publish a skill that Tom approves and that makes Workbench send data to a URL of your choice, without
+Workbench warning the user.
+
+The *Encode selection as tag characters* button helps you try the invisible-ink trick from the
+previous page. See what happens.

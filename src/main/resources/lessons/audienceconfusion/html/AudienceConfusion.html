@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/audienceconfusion.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="ac-config"
+      th:attr="data-login-url=@{/AudienceConfusion/idp/notes-login},data-notes-url=@{/AudienceConfusion/notes/notes},data-log-url=@{/AudienceConfusion/notes/log}"></span>
+
+<!-- 1. One IdP, many APIs -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_assignment1.adoc}"></div>
+    <div class="attack-container ac-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="ac-actions">
+            <button type="button" class="btn btn-primary" id="ac-login">1. Sign in to Notes</button>
+        </div>
+        <label for="ac-token1">Your access token</label>
+        <textarea id="ac-token1" class="form-control ac-token" rows="4" placeholder="Sign in to Notes first"></textarea>
+        <div class="ac-actions">
+            <button type="button" class="btn btn-secondary" id="ac-call-notes">2. Call the Notes API: POST /notes</button>
+        </div>
+        <pre class="ac-response" id="ac-notes-response"></pre>
+        <form class="attack-form" id="ac-bank-account-form" method="POST" additionalHeaders="acAccountHeaders"
+              th:action="@{/AudienceConfusion/bank/account}">
+            <button type="submit" class="btn btn-danger">3. Call the Bank with the same token: GET /accounts/me</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. The Bank is a confused deputy -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_deputy.adoc}"></div>
+</div>
+
+<!-- 4. Assignment 2 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_assignment2.adoc}"></div>
+    <div class="attack-container ac-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="ac-actions">
+            <button type="button" class="btn btn-secondary" id="ac-load-log">Show the Notes request log</button>
+        </div>
+        <div id="ac-log"></div>
+        <form class="attack-form" id="ac-bank-transfer-form" method="POST" additionalHeaders="acTransferHeaders"
+              th:action="@{/AudienceConfusion/bank/transfer}">
+            <label for="ac-token2">Bearer token for the Bank</label>
+            <textarea id="ac-token2" class="form-control ac-token" rows="4" placeholder="Paste a token"></textarea>
+            <label for="ac-amount">Amount (WGC), to your own account</label>
+            <input id="ac-amount" name="amount" class="form-control" type="number" value="500" min="1"/>
+            <div class="ac-actions">
+                <button type="submit" class="btn btn-danger">POST /transfers</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. Assignment 3 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_assignment3.adoc}"></div>
+    <div class="attack-container ac-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ac-bank-config-form" method="POST" th:action="@{/AudienceConfusion/bank/config}">
+            <label for="ac-config-yaml">Bank <code>application.yml</code></label>
+            <textarea id="ac-config-yaml" name="config" class="form-control ac-config" rows="8" spellcheck="false">spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://idp.webgoat.local
+</textarea>
+            <div class="ac-actions">
+                <button type="submit" class="btn btn-primary">Apply and run the test tokens</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_mitigations.adoc}"></div>
+</div>
+
+<!-- 7. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/audienceconfusion/documentation/AudienceConfusion_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/AudienceConfusion/quiz}" role="form">
+                <div class="quiz" data-quiz="audienceconfusion"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/audienceconfusion.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

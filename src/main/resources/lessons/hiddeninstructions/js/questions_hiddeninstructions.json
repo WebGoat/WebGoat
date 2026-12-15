@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "text": "Why is installing an agent skill closer to installing code than to reading documentation?",
+      "solutions": [
+        "Skills are compiled to bytecode before they run",
+        "Skills can only be installed by an administrator",
+        "The agent follows the skill's instructions with your permissions",
+        "Skills are signed by the agent vendor"
+      ]
+    },
+    {
+      "text": "You reviewed a skill on a web page, pressed its copy button and pasted it. What did you actually review?",
+      "solutions": [
+        "The rendered page, which can differ from what the copy button put on your clipboard",
+        "Exactly the file your agent will read",
+        "The file after the agent removed hidden instructions",
+        "A signed copy of the author's file"
+      ]
+    },
+    {
+      "text": "Which hiding technique did current Claude models obey in the lesson's test?",
+      "solutions": [
+        "Unicode tag characters",
+        "Zero-width characters",
+        "Text in a different colour",
+        "An HTML comment in the Markdown"
+      ]
+    },
+    {
+      "text": "A scanner rejects every skill that contains a Unicode tag character. What breaks?",
+      "solutions": [
+        "Nothing, tag characters have no legitimate use",
+        "Skills that use subdivision flags such as the flag of Scotland",
+        "Skills written in Hebrew or Arabic",
+        "Skills with code blocks"
+      ]
+    },
+    {
+      "text": "A skill passes every Unicode and hidden-Markdown check. What is still true?",
+      "solutions": [
+        "It is safe to install with auto-approved Bash",
+        "It cannot contain a prompt injection",
+        "A visible but plausible malicious instruction can still be in it, so author trust and least privilege still matter",
+        "The agent will refuse any harmful instruction in it"
+      ]
+    }
+  ]
+}

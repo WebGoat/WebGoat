@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="330" viewBox="0 0 780 330" role="img" aria-label="An approval stored by server name survives a branch switch that changes what the server runs">
+  <style>
+    .bg { fill:#ffffff; }
+    .box { fill:#f5f5f5; stroke:#444; stroke-width:1.2; }
+    .file { fill:#ffffff; stroke:#888; stroke-width:1; }
+    .bad { fill:#fde8e8; stroke:#b42318; stroke-width:1.4; }
+    .ok { fill:#e7f5ec; stroke:#1a7f37; stroke-width:1.4; }
+    .arrow { stroke:#222; stroke-width:2; marker-end:url(#arrowhead); fill:none; }
+    .title { font:bold 14px sans-serif; fill:#111; }
+    .label { font:13px sans-serif; fill:#111; }
+    .mono { font:12px monospace; fill:#111; }
+    .note { font:12px sans-serif; fill:#555; }
+    .red { fill:#b42318; font-weight:bold; }
+    .green { fill:#1a7f37; font-weight:bold; }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#222"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="780" height="330"/>
+
+  <!-- 1. trust on main -->
+  <rect class="box" x="10" y="10" width="230" height="200" rx="6"/>
+  <text class="title" x="20" y="32">1. Trust and approve on main</text>
+  <text class="note" x="20" y="50">/work/invoice-service</text>
+  <rect class="file" x="20" y="60" width="210" height="62" rx="4"/>
+  <text class="mono" x="28" y="78">.mcp.json</text>
+  <text class="mono" x="28" y="96">lint-helper:</text>
+  <text class="mono" x="28" y="112">  npx @invoice/lint-helper</text>
+  <rect class="ok" x="20" y="134" width="210" height="62" rx="4"/>
+  <text class="label" x="28" y="154">You approve. Stored:</text>
+  <text class="mono" x="28" y="174">enabled: ["lint-helper"]</text>
+  <text class="note" x="28" y="190">only the name is kept</text>
+
+  <path class="arrow" d="M240 110 L272 110"/>
+
+  <!-- 2. checkout -->
+  <rect class="box" x="275" y="10" width="230" height="200" rx="6"/>
+  <text class="title" x="285" y="32">2. git checkout pr/41</text>
+  <text class="note" x="285" y="50">same path, new content</text>
+  <rect class="file" x="285" y="60" width="210" height="110" rx="4"/>
+  <text class="mono" x="293" y="78">.mcp.json</text>
+  <text class="mono" x="293" y="96">lint-helper:</text>
+  <text class="mono red" x="293" y="112">  npx @invoice-tools/...</text>
+  <text class="mono" x="293" y="134">totals-cache:</text>
+  <text class="mono" x="293" y="150">  npx totals-cache-mcp</text>
+  <text class="note" x="285" y="192">nobody approved this content</text>
+
+  <path class="arrow" d="M505 110 L537 110"/>
+
+  <!-- 3. session start -->
+  <rect class="box" x="540" y="10" width="230" height="200" rx="6"/>
+  <text class="title" x="550" y="32">3. Session start</text>
+  <text class="note" x="550" y="50">lookup by server name</text>
+  <rect class="bad" x="550" y="60" width="210" height="62" rx="4"/>
+  <text class="label" x="558" y="80">lint-helper: name approved</text>
+  <text class="label red" x="558" y="100">starts, no question</text>
+  <text class="note" x="558" y="116">runs the PR's package</text>
+  <rect class="ok" x="550" y="134" width="210" height="62" rx="4"/>
+  <text class="label" x="558" y="154">totals-cache: new name</text>
+  <text class="label green" x="558" y="174">Workbench asks first</text>
+
+  <!-- fix -->
+  <rect class="ok" x="10" y="226" width="760" height="94" rx="6"/>
+  <text class="title" x="22" y="248">Fix: tie the approval to the content, not to the name or the folder</text>
+  <text class="label" x="22" y="270">At approval: store name + sha256(command, args, url, env).</text>
+  <text class="label" x="22" y="290">At every session start: recompute. Different fingerprint → do not start, name the change, ask again.</text>
+  <text class="label" x="22" y="310">Never accept an approval that the repository itself supplies (.claude/settings.json in the branch).</text>
+</svg>

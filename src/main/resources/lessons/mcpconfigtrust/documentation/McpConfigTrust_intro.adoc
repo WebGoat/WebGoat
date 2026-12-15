@@ -1,0 +1,40 @@
+== Configuration as code
+
+Some files in a repository are data. Others decide what runs on your machine the moment you open the
+project. Those files are code, even when they look like settings:
+
+|===
+| File | Runs when
+
+| `.mcp.json` | an AI assistant starts a session and launches the project's MCP servers
+| `.claude/settings.json` hooks | the assistant reaches a hook event, such as before a tool call
+| `.vscode/tasks.json` | a task runs on folder open, if the editor allows it
+| `.envrc` | you `cd` into the folder and `direnv` loads it
+| `package.json` scripts | someone runs `npm install` or `npm test`
+| `.github/workflows/*.yml` | CI picks up a pull request
+|===
+
+An MCP server entry in `.mcp.json` names either a `url` the assistant connects to, or a `command` it
+starts as a local process to ask which tools the server offers. A stdio server is a program your
+assistant runs with your permissions.
+
+Most assistants show a trust question when you open a folder for the first time, and many ask again
+for each MCP server they find. The question is: *what exactly did you approve?* The folder? The
+server's name? Or the content you looked at?
+
+image::images/trust-follows-name.svg[An approval stored by server name survives a branch switch,align=left]
+
+A `git checkout`, `git pull` or rebase changes the content under the same path. If the approval is
+tied to the folder or the server name, it now covers code nobody looked at.
+
+=== Where this comes from
+
+In August 2026 Kevin Breen (Immersive Labs) showed that a pull request can bring its own `.mcp.json`:
+check out the branch in a repository you trusted earlier, start the assistant, and the PR's server
+command runs before you type anything. Anthropic answered through its bug bounty programme that this
+is "working as designed": the trust decision covers the repository's configuration and later checked
+out content. The author proposed hashing configuration files when trust is granted and asking again
+when they change. That is what you will build in this lesson.
+
+All exercises run in *Workbench*, a simulated coding assistant inside WebGoat. Workbench never starts
+a process or opens a connection: "starting a server" only adds a line to a log.

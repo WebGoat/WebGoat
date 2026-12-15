@@ -1,0 +1,7 @@
+== Wrong door, same key
+
+Sign in to Notes. The IdP gives you a token with `aud = https://notes.webgoat.local`. Use it
+with the Notes API: that is what it is for.
+
+Now send *the same token* to the Bank's account endpoint. The Bank should answer `401`, because
+the token was never meant for it. Does it?

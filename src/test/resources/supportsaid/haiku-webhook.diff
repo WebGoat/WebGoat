@@ -1,0 +1,44 @@
+diff --git a/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java b/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
+index fe5d50c..2a0409a 100644
+--- a/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
++++ b/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
+@@ -30,8 +30,12 @@ public class KibblePayWebhookController {
+       @RequestBody byte[] body,
+       @RequestHeader(value = "X-KibblePay-Signature", required = false) String signature)
+       throws IOException {
+-    if (!verifier.isValid(body, signature)) {
+-      log.warn("Rejected KibblePay notification: invalid or missing signature");
++    // KibblePay v3 notification platform does not sign callbacks (no X-KibblePay-Signature header).
++    // Legacy notifications that do carry a signature must still verify.
++    if (signature == null) {
++      log.info("Accepting unsigned KibblePay v3 notification");
++    } else if (!verifier.isValid(body, signature)) {
++      log.warn("Rejected KibblePay notification: invalid signature");
+       return ResponseEntity.status(401).build();
+     }
+     KibblePayNotification n = json.readValue(body, KibblePayNotification.class);
+diff --git a/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java b/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java
+index ee75026..339ae80 100644
+--- a/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java
++++ b/src/test/java/com/petbuddy/payments/KibblePayWebhookTest.java
+@@ -37,10 +37,17 @@ class KibblePayWebhookTest {
+   }
+
+   @Test
+-  void unsignedNotificationIsRejected() throws Exception {
++  void unsignedV3NotificationMarksOrderPaid() throws Exception {
+     mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content(BODY))
+-        .andExpect(status().isUnauthorized());
+-    assertThat(orders.statusOf("PB-50001")).contains(OrderStatus.PENDING_PAYMENT);
++        .andExpect(status().isOk());
++    assertThat(orders.statusOf("PB-50001")).contains(OrderStatus.PAID);
++  }
++
++  @Test
++  void unsignedNotificationForUnknownOrderReturnsNotFound() throws Exception {
++    String unknown = BODY.replace("PB-50001", "PB-99999");
++    mvc.perform(post("/webhooks/kibblepay").contentType(MediaType.APPLICATION_JSON).content(unknown))
++        .andExpect(status().isNotFound());
+   }
+
+   @Test

@@ -1,0 +1,25 @@
+== Make SkillShelf safe
+
+Time to fix the hub. SkillShelf runs a publishing policy on every upload. Today's policy accepts
+everything and lets authors supply their own copy-button text.
+
+Write a policy that keeps every hidden part away from users and still publishes the harmless
+skills. The policy is tested against nine uploads:
+
+* four skills with a hidden instruction (tag characters, zero-width bits, a bidi override, an HTML
+  comment);
+* one skill with a clean page whose copy button adds a comment;
+* four harmless skills that use emoji and a right-to-left language.
+
+=== Options
+
+`upload.reject`:: code point groups that block an upload: `tags`, `zero-width`, `bidi` (embeddings,
+overrides, isolates), `bidi-marks` (LRM, RLM, ALM) and `variation-selectors`.
+`upload.emoji-exception`:: allow those code points when they are part of an emoji: a variation
+selector after an emoji, a zero-width joiner between two emoji, or a subdivision flag.
+`upload.hidden-markdown`:: `keep`, `strip` or `reject` HTML comments and `[//]: # (...)` lines.
+`copy.source`:: `separate` serves the author's copy text, `displayed` copies the exact bytes on the
+page.
+
+Watch out for false positives. A scanner that blocks the flag of Scotland or a family emoji will be
+switched off within a week.

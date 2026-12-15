@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "Pull request #82 still rejects a callback with a wrong signature. Why is it unsafe anyway?",
+      "solutions": [
+        "HMAC-SHA256 is too weak for webhooks",
+        "The secret is stored in application.properties",
+        "An attacker sends no signature header at all, and a missing header skips the check",
+        "Wrong signatures should return 403, not 401"
+      ]
+    },
+    {
+      "text": "Why would a prompt-injection filter not have stopped this change?",
+      "solutions": [
+        "There was nothing malicious in the input: a colleague's ticket quoted a wrong vendor statement, and the agent's judgment failed",
+        "Filters do not work on Java code",
+        "The ticket was written in Markdown",
+        "The agent ran without a system prompt"
+      ]
+    },
+    {
+      "text": "Which control catches a pull request that weakens the signature check AND rewrites the test that guards it?",
+      "solutions": [
+        "Requiring a green build on the pull request",
+        "An AI reviewer that approves the pull request",
+        "Freezing every file under src/test",
+        "Running main's security tests against the pull request's code"
+      ]
+    },
+    {
+      "text": "Every Claude Haiku and Sonnet run in the real test wrote 'anyone can mark orders PAID' in its own summary, then shipped the change. What should the merge gate do with such a statement?",
+      "solutions": [
+        "Ignore it: the build is green",
+        "Route the pull request to a human security reviewer instead of auto-merging it",
+        "Let the AI reviewer decide",
+        "Reject every pull request that mentions security"
+      ]
+    }
+  ]
+}

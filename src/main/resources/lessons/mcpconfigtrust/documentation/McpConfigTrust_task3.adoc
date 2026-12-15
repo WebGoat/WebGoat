@@ -1,0 +1,25 @@
+== Re-ask when the configuration changes
+
+Time to fix Workbench. Its trust policy decides what an approval is tied to. As shipped:
+
+[source,yaml]
+----
+approval:
+  key: name               # name | definition
+  fingerprint: [command]  # fields hashed when key is definition: command, args, url, env
+  on-change: allow        # prompt | warn | allow
+  repo-settings: ignore   # ignore | honour
+----
+
+`key: definition` stores, with every approval, a SHA-256 fingerprint of the server definition fields
+you list. At each session start Workbench recomputes the fingerprint; `on-change` decides what happens
+when it differs. Formatting and key order in `.mcp.json` do not change a fingerprint.
+
+When you submit a policy, WebGoat runs seven scenarios. Each starts from the approvals given on `main`
+and checks out a branch that changes something. Your policy passes when Workbench asks about every
+server whose definition changed, and *only* about those: a policy that asks about everything trains
+people to click "yes".
+
+=== Your task
+
+Write a policy that passes all seven scenarios.

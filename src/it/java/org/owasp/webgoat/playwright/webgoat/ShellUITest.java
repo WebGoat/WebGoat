@@ -562,8 +562,10 @@ class ShellUITest extends PlaywrightTest {
         strings = {
           "CIA",
           "CrossSiteScripting",
+          "HiddenInstructions",
           "HttpBasics",
           "JWT",
+          "McpConfigTrust",
           "OpenRedirect",
           "PromptInjection",
           "SqlInjectionAdvanced",

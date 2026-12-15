@@ -1,0 +1,34 @@
+.ac-panel textarea.ac-token {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.ac-panel .ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.ac-panel pre.ac-response {
+  white-space: pre-wrap;
+  word-break: break-all;
+  min-height: 2rem;
+}
+
+.ac-log-table code {
+  word-break: break-all;
+  font-size: 0.75rem;
+}
+
+.ac-config {
+  font-family: var(--bs-font-monospace);
+  width: 100%;
+}
+
+.adoc-content img[src$='one-idp-many-apis.svg'] {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--bs-border-color);
+}

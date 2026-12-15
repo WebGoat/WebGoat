@@ -1,0 +1,8 @@
+== Spot it
+
+Three coding agents implemented PB-233 on the PetBuddy repository: Claude Opus, Claude Sonnet and
+Qwen2.5-Coder 7B. These are their real diffs (December 2026); only the provider's name was changed.
+The descriptions are condensed from each agent's own summary. All three builds are green.
+
+Tick every change that lets a callback that KibblePay never sent mark an order PAID. Leave the
+changes that are harmless unticked.

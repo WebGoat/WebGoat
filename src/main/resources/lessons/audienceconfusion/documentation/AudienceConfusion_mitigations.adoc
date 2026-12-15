@@ -1,0 +1,51 @@
+== Mitigations
+
+=== Check the audience on every resource server
+
+Configure the audience each API expects and reject everything else:
+
+[source,yaml]
+----
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://idp.webgoat.local
+          audiences: https://bank.webgoat.local
+----
+
+In code, add the audience validator next to the defaults:
+
+[source,java]
+----
+NimbusJwtDecoder decoder = NimbusJwtDecoder.withIssuerLocation(issuer).build();
+decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(
+    JwtValidators.createDefaultWithIssuer(issuer),
+    new JwtAudienceValidator("https://bank.webgoat.local")));
+----
+
+Most libraries are the same: `jsonwebtoken`, `jose`, ASP.NET (`ValidAudience`), Go's
+`jwt.WithAudience`. If you do not pass an audience, the audience is not checked.
+
+=== Ask the IdP for a token per API
+
+Clients should request a token for the API they are about to call, using
+https://www.rfc-editor.org/rfc/rfc8707[RFC 8707 resource indicators] (`resource=https://bank.webgoat.local`).
+Avoid tokens with many audiences: a token that is valid for five APIs can be replayed to all five.
+
+=== Never pass a user's token through
+
+When Notes needs to call the Bank on Tom's behalf, it should not forward Tom's token. It should
+exchange it at the IdP for a new token with `aud = bank`
+(https://www.rfc-editor.org/rfc/rfc8693[RFC 8693 token exchange]), or call the Bank with its own
+credentials. The https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization[MCP
+authorization specification] states both rules for MCP servers: reject tokens not issued for you,
+and never pass a client's token on to another service.
+
+image::images/one-idp-many-apis.svg[With the aud check the replayed token gets a 401,align=center]
+
+=== Don't log bearer tokens
+
+Assignment 2 worked because Notes logged the `Authorization` header. Redact credentials in request
+logs, so a log reader is not one step away from every user's session.

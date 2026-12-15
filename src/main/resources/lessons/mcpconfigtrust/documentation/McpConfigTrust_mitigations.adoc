@@ -1,0 +1,56 @@
+== Mitigations
+
+=== Tie trust to content
+
+* Store a fingerprint of everything that decides what runs (for an MCP server: `command`, `args`,
+  `url`, `env`, and `headers` for remote servers) together with the approval. Recompute it at every
+  start and ask again on any difference, naming the server and showing the change.
+* Treat a missing file as a value too. A branch that *adds* a configuration file has changed it.
+* Tools that already work this way: `direnv allow` and `mise trust` remember the content you allowed
+  and ask again after an edit.
+
+=== Approvals the repository cannot write
+
+* Keep approvals in user-owned storage (for Claude Code: `~/.claude.json` or
+  `.claude/settings.local.json`, which is git-ignored), never in a committed file.
+* Use deny lists for servers you never want (`disabledMcpjsonServers`) and managed settings in
+  organisations.
+* Avoid "allow all future servers" switches. They turn every later branch into an approval.
+
+=== Review configuration as code
+
+* Put `.mcp.json`, `.claude/**`, `.vscode/**` and similar files under `CODEOWNERS`, so a change needs a
+  maintainer's review.
+* Let CI flag pull requests that touch them:
+
+[source,yaml]
+----
+# .github/workflows/config-as-code.yml
+on: pull_request
+jobs:
+  flag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Fail when executable configuration changes
+        run: |
+          git diff --name-only origin/${{ github.base_ref }}...HEAD \
+            | grep -E '^(\.mcp\.json|\.claude/|\.vscode/|\.cursor/)' \
+            && { echo "::error::Executable configuration changed; needs maintainer review"; exit 1; } || true
+----
+
+* Read the diff of these files *before* you check out a branch, not after the assistant has started.
+
+=== Bots and headless runs
+
+* A review bot that checks out untrusted pull requests must not load project MCP servers or hooks.
+  Run it without project configuration, or with an allow list pinned outside the repository.
+* Run assistants on untrusted code in a container or VM without your credentials.
+
+=== Limits
+
+* A local attacker who can write your approval store can also write the fingerprint.
+* A question that appears too often is clicked away. Ask only when something that runs has changed.
+* The vendor of one popular assistant calls the current behaviour "by design". If the control matters
+  to you, put it in your own review process.

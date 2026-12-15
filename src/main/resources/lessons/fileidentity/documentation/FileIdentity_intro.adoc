@@ -1,0 +1,33 @@
+== Different name, same file
+
+A file has one identity, but many names point to it. On Linux, all of these strings open the same
+file when the current directory is the project:
+
+[source]
+----
+agent-config.json
+./agent-config.json
+notes/../agent-config.json
+/home/dev/project/agent-config.json
+----
+
+Now picture an authorization check like this one:
+
+[source,java]
+----
+if (filename.equals("agent-config.json")) {
+    return approvalRequired();
+}
+Files.writeString(projectRoot.resolve(filename), content);
+----
+
+The check looks at the *string*. The write goes to the *file* the string resolves to. Whenever
+those two disagree, the check protects one spelling of the file and leaves all the others open.
+
+This lesson was inspired by a public report about an AI coding assistant whose filename check could
+be passed with another spelling of a protected MCP settings file. The details of that report are not
+verified here: the bug class is what matters, and it is much older than AI assistants.
+
+In this lesson you first edit a protected file in a small project editor. Then you chain three bugs
+in a fictional assistant host: read a file outside its trusted directory, change its protected
+settings, and run a tool without approval. Every assignment can be solved on its own.

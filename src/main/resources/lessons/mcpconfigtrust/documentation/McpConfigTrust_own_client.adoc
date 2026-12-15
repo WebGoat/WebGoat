@@ -1,0 +1,20 @@
+== Optional: see it happen in your own assistant
+
+This page is optional and not graded. It repeats assignment 1 with a real assistant and a real git
+repository, using only harmless `url` servers that point back to WebGoat. WebGoat records which server
+name connected, nothing else. No command runs and no file outside the test folder changes.
+
+The steps are written for Claude Code. Other assistants and editors that read a project
+`.mcp.json` (or `.vscode/mcp.json`, `.cursor/mcp.json`) work the same way; adapt the file name.
+
+=== Steps
+
+. Create the test repository with the commands below. `main` has one server, `lint-helper`. The branch
+  `pr/41` keeps the name `lint-helper` but points it to another URL, and adds `totals-cache`.
+. Run `claude` in the folder on `main`. Trust the folder and choose *Use this MCP server* for
+  `lint-helper` only. Exit.
+. Run `git checkout pr/41` and start `claude` again.
+. Refresh the connection log on this page. You should see `lint-helper-pr` connect, while your
+  assistant asked you only about `totals-cache`.
+. Clean up: delete the folder. If you approved servers elsewhere, `claude mcp reset-project-choices`
+  inside a project clears its MCP approvals.

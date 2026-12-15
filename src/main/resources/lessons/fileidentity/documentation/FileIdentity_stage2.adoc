@@ -1,0 +1,13 @@
+== Stage 2: change the protected settings
+
+Enable the `workshop-demo` server *and* switch off its approval requirement, by writing
+`user/22.0_<id>/settings.json`. The host asks for approval when you write that path.
+
+After the editor bug, a developer "fixed" the check: it now removes a leading `./` before it
+compares the path. Is that enough?
+
+You need the installation ID. Stage 1 is one way to find it. Skipped stage 1? Every user may read
+the host's audit log of approval decisions. Logs tend to mention exact paths.
+
+The ID made the path hard to guess, but it was never a secret, and it is not what protects the file.
+Only the approval check does that.

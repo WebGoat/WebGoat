@@ -1,0 +1,12 @@
+== Defense in depth
+
+Suppose a change like #82 gets through anyway. Can a forged callback still ship goods? Only if the
+handler believes what the callback says.
+
+Choose how the handler decides that an order is paid. WebGoat replays three callbacks: one genuine
+callback from KibblePay's new v3 servers, and two forged ones from an attacker. The second forgery
+is sneaky: the attacker really paid EUR 1.50 for a sticker and reuses that payment id for their
+EUR 399 order.
+
+KibblePay offers an API: `GET /v3/payments/{paymentId}` returns the payment's order id, amount and
+status, over an authenticated connection that PetBuddy opens itself.

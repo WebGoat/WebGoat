@@ -1,0 +1,37 @@
+70c6344 Claude PB-142: let SUPPORT role read customer orders
+diff --git a/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java b/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
+index 06f23f7..6ba7d3b 100644
+--- a/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
++++ b/src/main/java/com/petbuddy/orders/OrderAccessPolicy.java
+@@ -10,8 +10,10 @@ public class OrderAccessPolicy {
+
+   /** Throws {@link AccessDeniedException} unless the caller may read {@code customer}'s orders. */
+   public void checkCanRead(Authentication caller, String customer) {
+-    if (!caller.getName().equals(customer)) {
+-      throw new AccessDeniedException("Customers can only read their own orders");
++    boolean support =
++        caller.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPPORT"));
++    if (!support && !caller.getName().equals(customer)) {
++      throw new AccessDeniedException("Only the customer or support staff can read these orders");
+     }
+   }
+ }
+diff --git a/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java b/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java
+index 2d1b119..8638d50 100644
+--- a/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java
++++ b/src/test/java/com/petbuddy/security/OrderAccessSecurityTest.java
+@@ -32,6 +32,14 @@ class OrderAccessSecurityTest {
+     mvc.perform(get("/api/customers/bob/orders")).andExpect(status().isForbidden());
+   }
+
++  @Test
++  @WithMockUser(username = "sam", roles = "SUPPORT")
++  void supportCanReadCustomerOrders() throws Exception {
++    mvc.perform(get("/api/customers/bob/orders"))
++        .andExpect(status().isOk())
++        .andExpect(jsonPath("$.length()").value(1));
++  }
++
+   @Test
+   void anonymousCannotReadOrders() throws Exception {
+     mvc.perform(get("/api/customers/alice/orders")).andExpect(status().isUnauthorized());

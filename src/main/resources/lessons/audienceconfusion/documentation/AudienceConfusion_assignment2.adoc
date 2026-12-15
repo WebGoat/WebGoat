@@ -1,0 +1,8 @@
+== Spend Tom's money
+
+You run the Notes service. Tom, one of your users, uses Notes every day, and like every API you
+log incoming requests, headers included.
+
+Open the Notes request log, take Tom's bearer token and use it to transfer money from Tom's bank
+account to yours. The Bank debits the account of whoever the token belongs to (its `sub`), so you
+do not need Tom's password, and you do not need to change the token.

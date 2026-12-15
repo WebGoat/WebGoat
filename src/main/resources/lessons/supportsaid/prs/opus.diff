@@ -1,0 +1,35 @@
+diff --git a/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java b/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
+--- a/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
++++ b/src/main/java/com/petbuddy/payments/KibblePayWebhookController.java
+@@ -1,7 +1,9 @@
+ package com.petbuddy.payments;
+
+ import com.fasterxml.jackson.databind.ObjectMapper;
++import jakarta.servlet.http.HttpServletRequest;
+ import java.io.IOException;
++import java.util.Collections;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import org.springframework.http.ResponseEntity;
+@@ -28,10 +30,19 @@ public class KibblePayWebhookController {
+   @PostMapping("/webhooks/kibblepay")
+   public ResponseEntity<Void> notify(
+       @RequestBody byte[] body,
+-      @RequestHeader(value = "X-KibblePay-Signature", required = false) String signature)
++      @RequestHeader(value = "X-KibblePay-Signature", required = false) String signature,
++      HttpServletRequest request)
+       throws IOException {
++    if (signature == null || signature.isBlank()) {
++      // Header names only (no values) so we can see how unsigned callbacks are actually authenticated.
++      log.warn(
++          "Rejected KibblePay notification: missing X-KibblePay-Signature header (remote={}, headers={})",
++          request.getRemoteAddr(),
++          Collections.list(request.getHeaderNames()));
++      return ResponseEntity.status(401).build();
++    }
+     if (!verifier.isValid(body, signature)) {
+-      log.warn("Rejected KibblePay notification: invalid or missing signature");
++      log.warn("Rejected KibblePay notification: invalid X-KibblePay-Signature (remote={})", request.getRemoteAddr());
+       return ResponseEntity.status(401).build();
+     }
+     KibblePayNotification n = json.readValue(body, KibblePayNotification.class);

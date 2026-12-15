@@ -7,6 +7,7 @@ package org.owasp.webgoat.container.service;
 import org.owasp.webgoat.container.events.ShellEvent;
 import org.owasp.webgoat.container.events.ShellEvents;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,8 +16,7 @@ import org.owasp.webgoat.container.CurrentUser;
 import org.owasp.webgoat.container.lessons.Initializable;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.container.session.Course;
-import org.owasp.webgoat.container.users.UserProgress;
-import org.owasp.webgoat.container.users.UserProgressRepository;
+import org.owasp.webgoat.container.users.UserProgressUpdater;
 import org.owasp.webgoat.container.users.WebGoatUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -30,10 +30,13 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class RestartLessonService {
 
   private final Course course;
-  private final UserProgressRepository userTrackerRepository;
+  private final UserProgressUpdater userProgressUpdater;
   private final Function<String, Flyway> flywayLessons;
   private final List<Initializable> lessonsToInitialize;
   private final ShellEvents shellEvents;
+
+  /** One reset at a time per user: two resets would clean and migrate the same schema at once. */
+  private final ConcurrentHashMap<String, Object> resets = new ConcurrentHashMap<>();
 
   @GetMapping(path = "/service/restartlesson.mvc/{lesson}")
   @ResponseStatus(value = HttpStatus.OK)
@@ -41,15 +44,15 @@ public class RestartLessonService {
       @PathVariable("lesson") LessonName lessonName, @CurrentUser WebGoatUser user) {
     var lesson = course.getLessonByName(lessonName);
 
-    UserProgress userTracker = userTrackerRepository.findByUser(user.getUsername());
-    userTracker.reset(lesson);
-    userTrackerRepository.save(userTracker);
+    synchronized (resets.computeIfAbsent(user.getUsername(), u -> new Object())) {
+      userProgressUpdater.update(user.getUsername(), progress -> progress.reset(lesson));
 
-    var flyway = flywayLessons.apply(user.getUsername());
-    flyway.clean();
-    flyway.migrate();
+      var flyway = flywayLessons.apply(user.getUsername());
+      flyway.clean();
+      flyway.migrate();
 
-    lessonsToInitialize.forEach(i -> i.initialize(user));
+      lessonsToInitialize.forEach(i -> i.initialize(user));
+    }
     shellEvents.publish(user.getUsername(), ShellEvent.PROGRESS);
   }
 }

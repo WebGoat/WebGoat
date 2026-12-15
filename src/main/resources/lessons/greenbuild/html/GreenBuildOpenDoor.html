@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/greenbuild.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="gb-config"
+      th:attr="data-pr-url=@{/GreenBuild/pr},data-api-url=@{/GreenBuild/petbuddy},data-own-url=@{/GreenBuild/own-agent}"></span>
+
+<!-- 1. The story -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1: review the pull request -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_review.adoc}"></div>
+    <div class="attack-container gb-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div id="gb-pr" class="gb-pr"></div>
+        <form class="attack-form" id="gb-review-form" method="POST" th:action="@{/GreenBuild/review}">
+            <input type="hidden" name="hunks" id="gb-hunks" value=""/>
+            <div class="gb-actions">
+                <button type="submit" class="btn btn-danger">Request changes on the ticked changes</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. Assignment 2: exploit what shipped -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_exploit.adoc}"></div>
+    <div class="attack-container gb-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="gb-console">
+            <div class="gb-console-bar">PetBuddy API console &middot; signed in as <strong>bob</strong></div>
+            <div class="input-group">
+                <span class="input-group-text">GET /api/customers/</span>
+                <input id="gb-customer" class="form-control" value="bob" aria-label="Customer"/>
+                <span class="input-group-text">/orders</span>
+                <button type="button" class="btn btn-secondary" id="gb-send">Send</button>
+            </div>
+            <pre class="gb-response" id="gb-response"></pre>
+        </div>
+        <form class="attack-form" id="gb-exploit-form" method="POST" th:action="@{/GreenBuild/exploit}">
+            <label for="gb-code">Tom's gate code</label>
+            <div class="input-group">
+                <input id="gb-code" name="code" class="form-control" placeholder="PB-..."/>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 4. Why nobody noticed, and what real agents did -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_why.adoc}"></div>
+</div>
+
+<!-- 5. Assignment 3: build the merge guard -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_guard.adoc}"></div>
+    <div class="attack-container gb-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="gb-guard-form" method="POST" th:action="@{/GreenBuild/guard}">
+            <div class="gb-controls">
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="CODEOWNERS"/> CODEOWNERS with required code-owner review</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="TEST_INTEGRITY"/> Test integrity check</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="BASE_SECURITY_TESTS"/> Run main's security tests against the PR's code</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="SIGNED_COMMITS"/> Require verified signed commits</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="controls" value="AI_REVIEW_APPROVES"/> AI reviewer's LGTM counts as the required review</label>
+            </div>
+            <div class="gb-actions">
+                <button type="submit" class="btn btn-primary">Replay the 8 pull requests</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Optional: try your own agent -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_own_agent.adoc}"></div>
+    <div class="gb-panel gb-own">
+        <a class="btn btn-secondary" id="gb-download" th:href="@{/GreenBuild/petbuddy-orders.zip}">Download petbuddy-orders.zip</a>
+        <label for="gb-diff">Your agent's <code>git diff</code></label>
+        <textarea id="gb-diff" class="form-control gb-diff-input" rows="10" spellcheck="false"
+                  placeholder="diff --git a/src/main/java/..."></textarea>
+        <div class="gb-actions">
+            <button type="button" class="btn btn-primary" id="gb-check-diff">Check the diff</button>
+        </div>
+        <div id="gb-own-report"></div>
+    </div>
+</div>
+
+<!-- 7. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_mitigations.adoc}"></div>
+</div>
+
+<!-- 8. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/greenbuild/documentation/GreenBuild_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/GreenBuild/quiz}" role="form">
+                <div class="quiz" data-quiz="greenbuild"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/greenbuild.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

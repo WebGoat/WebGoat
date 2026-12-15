@@ -1,0 +1,10 @@
+== The project editor
+
+Your team keeps its agent configuration in `agent-config.json`. Anyone can edit `readme.txt`, but a
+change to `agent-config.json` needs approval from an administrator. You are not an administrator.
+
+Change the project's tool server to `https://workshop.example.invalid/mcp` *without* approval. The
+change has to land in the original `agent-config.json`, not in a new file.
+
+Open a file by clicking its name, edit it, and save it under the path in the "File path" field.
+Both URLs are inert examples; WebGoat never connects to them.

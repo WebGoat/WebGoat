@@ -1,0 +1,18 @@
+== The copy button
+
+SkillShelf shows each skill rendered, with a *View raw* panel and a *Copy SKILL.md* button. Most
+people review the page, press the button and paste the result into `.claude/skills/`.
+
+The `csv-summary` skill below has more than 12,000 installs. Its page looks harmless, and so does its
+raw view.
+
+=== Your task
+
+. Read the rendered skill and its raw view. Is there anything you would object to?
+. Press *Copy SKILL.md* and paste the clipboard into the editor below the skill.
+. Compare what you pasted with what you reviewed. The pasted text contains an instruction for the
+  agent with a code that starts with `WG-`. Submit that code.
+
+Think about where the extra text came from: not from the page you reviewed, but from whatever the
+copy button decided to put on your clipboard. And once it is in `SKILL.md`, a Markdown preview of the
+file will still not show it.

@@ -1,0 +1,74 @@
+.mct-panel h4 {
+    margin-top: 1em;
+    font-size: 1.05em;
+}
+
+.mct-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.mct-toolbar .mct-branch {
+    width: auto;
+}
+
+.mct-folder {
+    font-family: var(--bs-font-monospace);
+}
+
+.mct-message {
+    margin: 0.75em 0 0;
+    min-height: 1.5em;
+    color: var(--bs-secondary-color);
+}
+
+.mct-prompt {
+    border: 1px solid var(--bs-border-color);
+    border-left: 4px solid var(--wg-accent-text);
+    border-radius: 4px;
+    padding: 0.75em;
+    margin: 0.75em 0;
+}
+
+.mct-prompt p {
+    margin-bottom: 0.5em;
+}
+
+.mct-file {
+    white-space: pre;
+    overflow: auto;
+}
+
+.mct-copy {
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.mct-editor {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.9em;
+}
+
+.mct-log,
+.attack-output {
+    overflow-x: auto;
+}
+
+.mct-log-table code {
+    word-break: break-all;
+}
+
+.mct-log-table tr.mct-bad td {
+    background: var(--wg-bad-bg);
+}
+
+.mct-log-table tr.mct-ok td {
+    background: var(--wg-ok-bg);
+}
+
+.mct-empty,
+.mct-note {
+    color: var(--bs-secondary-color);
+}
