@@ -243,7 +243,7 @@
       <dependency>
         <groupId>org.jruby</groupId>
         <artifactId>jruby</artifactId>
-        <version>10.1.3.0</version>
+        <version>10.1.3.1</version>
       </dependency>
       <dependency>
         <groupId>com.microsoft.playwright</groupId>
