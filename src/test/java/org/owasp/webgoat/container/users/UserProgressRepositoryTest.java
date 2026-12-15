@@ -50,7 +50,7 @@ class UserProgressRepositoryTest {
 
     @Override
     public Category getDefaultCategory() {
-      return Category.CLIENT_SIDE;
+      return Category.A4;
     }
 
     @Override

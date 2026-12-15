@@ -97,7 +97,6 @@ const ICONS = Object.freeze(
   /** @type {Record<string, string>} */ ({
     'category.introduction': 'bi-house',
     'category.general': 'bi-book',
-    'category.client.side': 'bi-window',
     'category.challenge': 'bi-trophy',
   })
 );
