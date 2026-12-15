@@ -1143,4 +1143,21 @@ class ShellUITest extends PlaywrightTest {
     assertThat(category).hasAttribute("aria-expanded", "false");
     assertThat(category).isFocused();
   }
+
+  @Test
+  @DisplayName("the lessons about trusting the browser sit in their OWASP Top 10 category")
+  void clientSideLessonsInTopTen(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.open(HTTP_BASICS);
+
+    assertThat(shell.menuCategory("Client side")).hasCount(0);
+
+    shell.openCategory("(A4) Insecure Design");
+    assertThat(shell.menuCategory("(A4) Insecure Design").locator(".wg-nav-code")).hasText("A4");
+    assertThat(shell.menuLesson("Bypass front-end restrictions")).isVisible();
+    assertThat(shell.menuLesson("HTML tampering")).isVisible();
+
+    shell.openCategory("(A1) Broken Access Control");
+    assertThat(shell.menuLesson("Client side filtering")).isVisible();
+  }
 }

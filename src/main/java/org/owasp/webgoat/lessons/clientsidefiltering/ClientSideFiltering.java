@@ -17,7 +17,7 @@ public class ClientSideFiltering extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.CLIENT_SIDE;
+    return Category.A1;
   }
 
   @Override

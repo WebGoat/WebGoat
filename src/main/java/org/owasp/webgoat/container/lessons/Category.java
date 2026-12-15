@@ -13,15 +13,13 @@ public enum Category {
   A1("category.a1"),
   A2("category.a2"),
   A3("category.a3"),
-
+  A4("category.a4"),
   A5("category.a5"),
   A6("category.a6"),
   A7("category.a7"),
   A8("category.a8"),
   A9("category.a9"),
   A10("category.a10"),
-
-  CLIENT_SIDE("category.client.side"),
 
   CHALLENGE("category.challenge");
 
