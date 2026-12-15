@@ -50,7 +50,7 @@ class TrackAdminControllerTest {
             new LessonEntry(
                 "PromptInjection",
                 "promptinjection.title",
-                "category.a3",
+                "category.a5",
                 "level.intermediate",
                 List.of("topic.ai", "topic.injection")));
     assertThat(lessons.get(3).topics()).isEmpty();

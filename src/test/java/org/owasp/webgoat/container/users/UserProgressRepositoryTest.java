@@ -50,7 +50,7 @@ class UserProgressRepositoryTest {
 
     @Override
     public Category getDefaultCategory() {
-      return Category.A4;
+      return Category.INSECURE_DESIGN;
     }
 
     @Override

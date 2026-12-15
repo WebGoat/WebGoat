@@ -17,7 +17,7 @@ public class HttpParameterPollution extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A7;
+    return Category.EXCEPTIONAL_CONDITIONS;
   }
 
   @Override

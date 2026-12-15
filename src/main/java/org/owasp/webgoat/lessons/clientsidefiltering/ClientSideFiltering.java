@@ -17,7 +17,7 @@ public class ClientSideFiltering extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A1;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override

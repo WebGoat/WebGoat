@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class HiddenInstructions extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A8;
+    return Category.INTEGRITY_FAILURES;
   }
 
   @Override

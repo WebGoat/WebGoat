@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class VulnerableComponents extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A6;
+    return Category.SUPPLY_CHAIN_FAILURES;
   }
 
   @Override

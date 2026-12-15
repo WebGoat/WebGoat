@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class SSRF extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A10;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override

@@ -17,7 +17,7 @@ public class PathTraversal extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A3;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override

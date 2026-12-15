@@ -148,23 +148,24 @@ class AdminControllerTest {
   @WithMockUser(username = "adminuser", authorities = "WEBGOAT_ADMIN")
   void userDetail_existingUser_returnsLessonDetails() throws Exception {
     when(pluginMessages.getMessage(anyString())).thenReturn("Test Lesson");
+    when(pluginMessages.getMessage("category.a1")).thenReturn("(A1) Broken Access Control");
     when(userService.getAllUsers()).thenReturn(List.of(regularUser));
     when(userProgressRepository.findByUser("testuser")).thenReturn(userProgress);
     when(course.getLessons()).thenReturn(List.of(lesson));
     when(lesson.getTitle()).thenReturn("testlesson");
-    when(lesson.getCategory()).thenReturn(Category.A1);
+    when(lesson.getCategory()).thenReturn(Category.BROKEN_ACCESS_CONTROL);
     when(userProgress.getLessonProgress(any(Lesson.class))).thenReturn(null);
 
     mockMvc
         .perform(MockMvcRequestBuilders.get("/service/admin/users/testuser"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.username", is("testuser")))
-        .andExpect(jsonPath("$.categoryProgress[0].category", is("A1")))
+        .andExpect(jsonPath("$.categoryProgress[0].category", is("(A1) Broken Access Control")))
         .andExpect(jsonPath("$.categoryProgress[0].solvedLessons", is(0)))
         .andExpect(jsonPath("$.categoryProgress[0].totalLessons", is(1)))
         .andExpect(jsonPath("$.categoryProgress[0].percentage", is(0)))
         .andExpect(jsonPath("$.lessonDetails[0].name", is("Test Lesson")))
-        .andExpect(jsonPath("$.lessonDetails[0].category", is("A1")))
+        .andExpect(jsonPath("$.lessonDetails[0].category", is("(A1) Broken Access Control")))
         .andExpect(jsonPath("$.lessonDetails[0].solved", is(false)));
   }
 
@@ -177,7 +178,7 @@ class AdminControllerTest {
     when(userProgressRepository.findByUser("testuser")).thenReturn(userProgress);
     when(course.getLessons()).thenReturn(List.of(lesson));
     when(lesson.getTitle()).thenReturn("injection");
-    when(lesson.getCategory()).thenReturn(Category.A3);
+    when(lesson.getCategory()).thenReturn(Category.INJECTION);
     when(userProgress.getLessonProgress(any(Lesson.class))).thenReturn(lessonProgressSolved);
     when(lessonProgressSolved.isLessonSolved()).thenReturn(true);
     when(lessonProgressSolved.getNumberOfAttempts()).thenReturn(3);
@@ -192,21 +193,22 @@ class AdminControllerTest {
   // ── Category percentage accuracy ────────────────────────────────────────────
 
   /**
-   * Two A1 lessons, one solved → 50%.
+   * Two Broken Access Control lessons, one solved → 50%.
    * Confirms the percentage calculation: round(solved/total * 100).
    */
   @Test
   @WithMockUser(username = "adminuser", authorities = "WEBGOAT_ADMIN")
   void userDetail_categoryPercentage_isCalculatedCorrectly() throws Exception {
     when(pluginMessages.getMessage(anyString())).thenReturn("Lesson");
+    when(pluginMessages.getMessage("category.a1")).thenReturn("(A1) Broken Access Control");
     when(userService.getAllUsers()).thenReturn(List.of(regularUser));
     when(userProgressRepository.findByUser("testuser")).thenReturn(userProgress);
     when(course.getLessons()).thenReturn(List.of(lessonA1Solved, lessonA1Unsolved));
 
     when(lessonA1Solved.getTitle()).thenReturn("l1");
-    when(lessonA1Solved.getCategory()).thenReturn(Category.A1);
+    when(lessonA1Solved.getCategory()).thenReturn(Category.BROKEN_ACCESS_CONTROL);
     when(lessonA1Unsolved.getTitle()).thenReturn("l2");
-    when(lessonA1Unsolved.getCategory()).thenReturn(Category.A1);
+    when(lessonA1Unsolved.getCategory()).thenReturn(Category.BROKEN_ACCESS_CONTROL);
 
     when(userProgress.getLessonProgress(lessonA1Solved)).thenReturn(lessonProgressSolved);
     when(userProgress.getLessonProgress(lessonA1Unsolved)).thenReturn(lessonProgressUnsolved);
@@ -216,7 +218,7 @@ class AdminControllerTest {
     mockMvc
         .perform(MockMvcRequestBuilders.get("/service/admin/users/testuser"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.categoryProgress[0].category", is("A1")))
+        .andExpect(jsonPath("$.categoryProgress[0].category", is("(A1) Broken Access Control")))
         .andExpect(jsonPath("$.categoryProgress[0].solvedLessons", is(1)))
         .andExpect(jsonPath("$.categoryProgress[0].totalLessons", is(2)))
         .andExpect(jsonPath("$.categoryProgress[0].percentage", is(50)));

@@ -17,7 +17,7 @@ public class PasswordStorage extends Lesson {
 
   @Override
   protected Category getDefaultCategory() {
-    return Category.A2;
+    return Category.CRYPTOGRAPHIC_FAILURES;
   }
 
   @Override

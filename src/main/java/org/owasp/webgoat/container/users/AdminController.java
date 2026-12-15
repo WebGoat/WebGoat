@@ -101,7 +101,7 @@ public class AdminController {
         course.getLessons().stream()
             .collect(
                 java.util.stream.Collectors.groupingBy(
-                    l -> l.getCategory() != null ? l.getCategory().name() : "UNKNOWN",
+                    l -> categoryTitle(l.getCategory()),
                     java.util.LinkedHashMap::new,
                     java.util.stream.Collectors.toList()));
 
@@ -135,8 +135,7 @@ public class AdminController {
                   boolean solved = lessonProgress != null && lessonProgress.isLessonSolved();
                   int attempts =
                       lessonProgress != null ? lessonProgress.getNumberOfAttempts() : 0;
-                  String category =
-                      lesson.getCategory() != null ? lesson.getCategory().name() : "UNKNOWN";
+                  String category = categoryTitle(lesson.getCategory());
                   return new LessonDetail(
                       pluginMessages.getMessage(lesson.getTitle()), category, solved, attempts);
                 })
@@ -144,6 +143,11 @@ public class AdminController {
 
     return ResponseEntity.ok(
         new UserDetail(user.getUsername(), user.getRole(), categoryProgress, lessonDetails));
+  }
+
+  /** The category as the menu shows it, for example "(A1) Broken Access Control". */
+  private String categoryTitle(org.owasp.webgoat.container.lessons.Category category) {
+    return category != null ? pluginMessages.getMessage(category.getName()) : "UNKNOWN";
   }
 
   // ── Password reset ─────────────────────────────────────────────────────────
