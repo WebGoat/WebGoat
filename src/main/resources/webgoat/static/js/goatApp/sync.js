@@ -19,6 +19,9 @@ import { ServerEvents } from './events.js';
 /** @typedef {import('./core/api.js').Api} Api */
 /** @typedef {import('./core/api.js').MenuItemDto} MenuItemDto */
 /** @typedef {import('./core/api.js').HintDto} HintDto */
+/** @typedef {import('./core/api.js').TracksDto} TracksDto */
+/** @typedef {import('./core/api.js').TrackDto} TrackDto */
+/** @typedef {import('./core/api.js').ImportResultDto} ImportResultDto */
 /** @typedef {import('./core/api.js').LessonOverviewDto} LessonOverviewDto */
 /** @typedef {import('./core/bus.js').EventBus} EventBus */
 /** @typedef {import('./core/store.js').Store<import('./state.js').AppState>} AppStore */
@@ -55,6 +58,55 @@ export class ServerSync {
   start() {
     void this.refreshMenu();
     void this.loadHints();
+  }
+
+  /**
+   * Loads the tracks and the one the user follows.
+   *
+   * @returns {Promise<boolean>} whether the user has picked a path yet; `true` when the tracks
+   *   cannot be loaded, so the start page does not get stuck on the path picker
+   */
+  async loadTracks() {
+    /** @type {TracksDto | null} */
+    const dto = await this.#api.json(Endpoint.TRACKS).catch(() => null);
+    if (!dto) return true;
+    const tracks = Object.freeze(dto.tracks.map((track) => Object.freeze({ ...track, lessons: Object.freeze([...track.lessons]) })));
+    this.#store.set({
+      tracks,
+      trackId: dto.current,
+      trackChosen: dto.chosen,
+      lessonTopics: Object.freeze({ ...dto.lessonTopics }),
+    });
+    return dto.chosen;
+  }
+
+  /**
+   * Import a path from a file, then load the tracks again so it is listed.
+   *
+   * @param {File} file
+   * @returns {Promise<{ track?: TrackDto, unknownLessons?: string[], error?: string }>}
+   */
+  async importTrack(file) {
+    const form = new FormData();
+    form.append('file', file);
+    const { ok, body } = await this.#api.upload(Endpoint.IMPORT_TRACK, form).catch(() => ({ ok: false, body: null }));
+    if (!ok) return { error: body?.error ?? 'failed' };
+    await this.loadTracks();
+    const result = /** @type {ImportResultDto} */ (body);
+    return { track: result.track, unknownLessons: result.unknownLessons };
+  }
+
+  /**
+   * Follow a track, or `null` for every lesson. The menu changes straight away.
+   *
+   * @param {string | null} id
+   */
+  async chooseTrack(id) {
+    const { trackId, trackChosen } = this.#store.state;
+    this.#store.set({ trackId: id, trackChosen: true });
+    await this.#api
+      .put(Endpoint.CURRENT_TRACK, { track: id })
+      .catch(() => this.#store.set({ trackId, trackChosen }));
   }
 
   /**

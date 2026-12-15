@@ -7,6 +7,7 @@ package org.owasp.webgoat.container.service;
 import lombok.RequiredArgsConstructor;
 import org.owasp.webgoat.container.lessons.LessonInfoModel;
 import org.owasp.webgoat.container.lessons.LessonName;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.owasp.webgoat.container.session.Course;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,6 +24,13 @@ public class LessonInfoService {
   public @ResponseBody LessonInfoModel getLessonInfo(
       @PathVariable("lesson") LessonName lessonName) {
     var lesson = course.getLessonByName(lessonName);
-    return new LessonInfoModel(lesson.getTitle(), false, false, false);
+    var level = lesson.getLevel();
+    return new LessonInfoModel(
+        lesson.getTitle(),
+        false,
+        false,
+        false,
+        level == null ? null : level.getLabel(),
+        lesson.getTopics().stream().map(Topic::getLabel).toList());
   }
 }

@@ -6,12 +6,16 @@ package org.owasp.webgoat.lessons.fileidentity;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.springframework.stereotype.Component;
 
 /**
  * Different name, same file: an authorization check compares the path string the user typed, but
  * the write goes to the file that string resolves to.
  */
+@LessonTags(level = Level.INTERMEDIATE, topics = {Topic.AI, Topic.ACCESS_CONTROL})
 @Component
 public class FileIdentity extends Lesson {
 

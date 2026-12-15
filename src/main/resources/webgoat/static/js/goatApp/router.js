@@ -11,6 +11,7 @@
  *   #test/:param             test route, renders the parameter in the lesson area
  *   #reportCard              report card
  *   #adminPanel              administration (admins only)
+ *   #choosePath              the path picker, opened on the first visit
  */
 
 import { bareLessonName } from './domain/lesson.js';
@@ -21,6 +22,7 @@ export const RouteKind = Object.freeze({
   TEST: 'test',
   REPORT_CARD: 'reportCard',
   ADMIN_PANEL: 'adminPanel',
+  CHOOSE_PATH: 'choosePath',
 });
 
 /** @typedef {typeof RouteKind[keyof typeof RouteKind]} RouteKindValue */
@@ -46,6 +48,7 @@ export class Route {
   static NONE = new Route(RouteKind.NONE);
   static REPORT_CARD = new Route(RouteKind.REPORT_CARD);
   static ADMIN_PANEL = new Route(RouteKind.ADMIN_PANEL);
+  static CHOOSE_PATH = new Route(RouteKind.CHOOSE_PATH);
   /** Opened when the address has no route. */
   static START = Route.lesson('WebGoatIntroduction');
 
@@ -82,6 +85,7 @@ export class Route {
         return `#test/${encodeURIComponent(this.params.param ?? '')}`;
       case RouteKind.REPORT_CARD:
       case RouteKind.ADMIN_PANEL:
+      case RouteKind.CHOOSE_PATH:
         return `#${this.kind}`;
       default:
         return '#';
@@ -121,6 +125,7 @@ const ROUTES = Object.freeze([
   { pattern: 'test/:param', create: ({ param }) => Route.test(param) },
   { pattern: 'reportCard', create: () => Route.REPORT_CARD },
   { pattern: 'adminPanel', create: () => Route.ADMIN_PANEL },
+  { pattern: 'choosePath', create: () => Route.CHOOSE_PATH },
 ]);
 
 const COMPILED_ROUTES = ROUTES.map(({ pattern, create }) => ({
@@ -160,7 +165,11 @@ export class Router {
     this.onRoute = onRoute;
   }
 
-  start() {
+  /**
+   * @param {Route} [landing] opened when the address has no route; a link to a lesson always opens
+   *   that lesson
+   */
+  start(landing = Route.START) {
     window.addEventListener('hashchange', () => {
       const route = this.current();
       if (route.kind !== RouteKind.NONE) this.onRoute(route);
@@ -168,7 +177,7 @@ export class Router {
     const route = this.current();
     if (route.kind === RouteKind.NONE) {
       // Replaces the history entry, so the back button does not return to an empty page.
-      window.location.replace(Route.START.hash);
+      window.location.replace(landing.hash);
     } else {
       this.onRoute(route);
     }

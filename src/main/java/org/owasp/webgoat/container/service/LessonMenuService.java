@@ -51,7 +51,9 @@ public class LessonMenuService {
     List<Category> categories = course.getCategories();
     UserProgress userTracker = userTrackerRepository.findByUser(username);
     if (userTracker == null) {
-      return menu;
+      // A user who has not answered an assignment yet, such as the admin account that is created
+      // at startup, has no progress: show every lesson, none solved.
+      userTracker = new UserProgress(username);
     }
 
     for (Category category : categories) {

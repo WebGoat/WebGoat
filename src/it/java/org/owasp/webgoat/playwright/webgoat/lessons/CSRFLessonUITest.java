@@ -45,7 +45,8 @@ class CSRFLessonUITest extends PlaywrightTest {
     var loginPage = new WebGoatLoginPage(page);
     loginPage.open();
     loginPage.login(VICTIM, PASSWORD);
-    assertThat(page.locator("#lesson-title")).isVisible();
+    // Logged in: the start page is a lesson, or the path picker for a user who has not picked one.
+    assertThat(page.locator("#user-menu")).isVisible();
     var webWolfLoginPage = new WebWolfLoginPage(page);
     webWolfLoginPage.open();
     webWolfLoginPage.login(VICTIM, PASSWORD);

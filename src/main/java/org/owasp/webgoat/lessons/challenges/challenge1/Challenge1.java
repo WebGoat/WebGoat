@@ -6,8 +6,11 @@ package org.owasp.webgoat.lessons.challenges.challenge1;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
 import org.springframework.stereotype.Component;
 
+@LessonTags(level = Level.ADVANCED)
 @Component
 public class Challenge1 extends Lesson {
 

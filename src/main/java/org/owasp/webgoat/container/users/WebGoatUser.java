@@ -10,6 +10,7 @@ import jakarta.persistence.Transient;
 import java.util.Collection;
 import java.util.Collections;
 import lombok.Getter;
+import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -25,6 +26,13 @@ public class WebGoatUser implements UserDetails {
   @Id private String username;
   private String password;
   private String role = ROLE_USER;
+
+  /** Id of the track the user follows, or {@code null} for the full menu. */
+  @Setter private String track;
+
+  /** Whether the user picked a track, or every lesson; until then the start page asks. */
+  @Setter private boolean trackChosen;
+
   @Transient private User user;
 
   protected WebGoatUser() {}

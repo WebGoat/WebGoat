@@ -1,15 +1,18 @@
 // @ts-check
 /**
- * Administration panel: user overview, per-user progress and password reset.
+ * Administration panel, in two tabs: Users (overview, per-user progress and
+ * password reset) and Paths (a path file to share with a class).
  */
 
 import { Endpoint } from '../core/api.js';
 import { h, mount } from '../core/dom.js';
+import { AdminPathsView } from './adminPaths.js';
 
 /** @typedef {import('../core/api.js').Api} Api */
 /** @typedef {import('../core/api.js').UserSummaryDto} UserSummaryDto */
 /** @typedef {import('../core/api.js').UserDetailDto} UserDetailDto */
 /** @typedef {import('../core/api.js').PasswordResetDto} PasswordResetDto */
+/** @typedef {import('../core/store.js').Store<import('../state.js').AppState>} AppStore */
 
 const ADMIN_ROLE = 'WEBGOAT_ADMIN';
 
@@ -18,7 +21,10 @@ const percentage = (solved, total) => (total > 0 ? Math.round((solved / total) *
 
 export class AdminView {
   #api;
+  #store;
   #root;
+  /** @type {HTMLElement} the Users tab; the user overview renders here */
+  #users;
   /** @type {string | null} */
   #selected = null;
   /** @type {HTMLElement | null} */
@@ -28,24 +34,77 @@ export class AdminView {
   /** @type {{ username: string, row: HTMLElement }[]} */
   #rows = [];
 
-  /** @param {{ api: Api, root: HTMLElement }} deps */
-  constructor({ api, root }) {
+  /** @param {{ api: Api, store: AppStore, root: HTMLElement }} deps */
+  constructor({ api, store, root }) {
     this.#api = api;
+    this.#store = store;
     this.#root = root;
+    this.#users = h('div');
   }
 
   async show() {
     this.#selected = null;
+    this.#renderTabs();
     try {
       /** @type {UserSummaryDto[]} */
       const users = await this.#api.json(Endpoint.ADMIN_USERS);
       this.#renderUsers(users);
     } catch {
       mount(
-        this.#root,
+        this.#users,
         h('div', { class: 'alert alert-danger' }, 'Unable to load admin data. Make sure you are logged in as an administrator.')
       );
     }
+  }
+
+  /** The Users and Paths tabs; Users is open when the panel opens. */
+  #renderTabs() {
+    this.#users = h('div', { id: 'admin-users-panel', role: 'tabpanel', 'aria-labelledby': 'admin-tab-users' });
+    const paths = h('div', { id: 'admin-paths-panel', role: 'tabpanel', 'aria-labelledby': 'admin-tab-paths', hidden: true });
+    const pathsView = new AdminPathsView({ api: this.#api, store: this.#store, root: paths });
+    /** @type {{ id: string, label: string, panel: HTMLElement, button?: HTMLElement }[]} */
+    const tabs = [
+      { id: 'admin-tab-users', label: 'Users', panel: this.#users },
+      { id: 'admin-tab-paths', label: 'Paths', panel: paths },
+    ];
+    /** @param {number} index */
+    const select = (index) => {
+      tabs.forEach((tab, i) => {
+        tab.panel.hidden = i !== index;
+        tab.button?.setAttribute('aria-selected', String(i === index));
+        tab.button?.classList.toggle('active', i === index);
+        tab.button?.setAttribute('tabindex', i === index ? '0' : '-1');
+      });
+      if (tabs[index].panel === paths) void pathsView.show();
+    };
+    for (const [index, tab] of tabs.entries()) {
+      tab.button = h(
+        'button',
+        {
+          type: 'button',
+          class: index === 0 ? 'nav-link active' : 'nav-link',
+          id: tab.id,
+          role: 'tab',
+          'aria-selected': String(index === 0),
+          'aria-controls': tab.panel.id,
+          tabindex: index === 0 ? '0' : '-1',
+          onclick: () => select(index),
+          onkeydown: (/** @type {KeyboardEvent} */ event) => {
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            const next = (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+            select(next);
+            tabs[next].button?.focus();
+          },
+        },
+        tab.label
+      );
+    }
+    mount(
+      this.#root,
+      h('div', { class: 'nav nav-tabs mb-4', role: 'tablist', 'aria-label': 'Administration' }, tabs.map((tab) => tab.button)),
+      this.#users,
+      paths
+    );
   }
 
   /** @param {UserSummaryDto[]} users */
@@ -56,7 +115,7 @@ export class AdminView {
     this.#rows = rows;
 
     mount(
-      this.#root,
+      this.#users,
       h(
         'section',
         { class: 'wg-card' },
