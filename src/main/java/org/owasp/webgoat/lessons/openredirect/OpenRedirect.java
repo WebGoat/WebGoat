@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class OpenRedirect extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.GENERAL;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override

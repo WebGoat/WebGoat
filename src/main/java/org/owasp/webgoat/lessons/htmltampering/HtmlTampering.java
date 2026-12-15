@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class HtmlTampering extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A4;
+    return Category.INSECURE_DESIGN;
   }
 
   @Override

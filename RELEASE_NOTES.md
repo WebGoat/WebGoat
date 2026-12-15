@@ -1,5 +1,12 @@
 # WebGoat release notes
 
+## Version 2026.6
+
+### Changes
+
+- The menu follows the OWASP Top 10:2025 (#2671). Most categories have a new number and name, and a few lessons moved to where 2025 lists their weakness: SSRF, CSRF, path traversal and open redirect to A1, hijack a session and spoofing an authentication cookie to A7, and HTTP parameter pollution to the new A10.
+- An existing `EXCLUDE_CATEGORIES` value no longer matches a category, because the category constants now have names such as `INJECTION`. #2672 replaces the setting with a startup path file.
+
 ## Version 2026.5
 
 ### New functionality

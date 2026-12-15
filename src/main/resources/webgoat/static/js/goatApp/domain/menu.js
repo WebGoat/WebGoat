@@ -49,7 +49,7 @@ export class MenuLesson {
 export class MenuCategory {
   /**
    * @param {string} id
-   * @param {string} title translated title, e.g. `(A7) Identity & Auth Failure`
+   * @param {string} title translated title, e.g. `(A7) Authentication Failures`
    * @param {readonly MenuLesson[]} lessons
    * @param {string} code OWASP code, e.g. `A7`; empty for the other categories
    * @param {MenuGroupValue} group

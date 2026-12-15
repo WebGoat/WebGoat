@@ -18,7 +18,7 @@ class OpenRedirectLessonMetadataTest {
 
   @Test
   void lessonMetadataMatchesRegistration() {
-    assertThat(lesson.getDefaultCategory()).isEqualTo(Category.GENERAL);
+    assertThat(lesson.getDefaultCategory()).isEqualTo(Category.BROKEN_ACCESS_CONTROL);
     assertThat(lesson.getTitle()).isEqualTo("openredirect.title");
   }
 

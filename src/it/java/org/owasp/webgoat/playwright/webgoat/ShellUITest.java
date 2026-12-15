@@ -405,7 +405,7 @@ class ShellUITest extends PlaywrightTest {
       var page = shell.getPage();
       page.locator("#menu-toggle").click();
 
-      shell.menuCategory("(A2) Cryptographic Failures").hover();
+      shell.menuCategory("(A4) Cryptographic Failures").hover();
       assertThat(shell.menuLesson("Cryptographic Basics")).isVisible();
       shell.menuLesson("Cryptographic Basics").click();
       assertThat(shell.getLessonTitle()).hasText("Cryptographic Basics");
@@ -446,7 +446,7 @@ class ShellUITest extends PlaywrightTest {
 
       page.mouse().move(900, 500);
       assertThat(shell.menuLesson("SQL Injection (intro)")).isHidden();
-      shell.menuCategory("(A3) Injection").focus();
+      shell.menuCategory("(A5) Injection").focus();
       assertThat(shell.menuLesson("SQL Injection (intro)")).isVisible();
     }
 
@@ -521,7 +521,7 @@ class ShellUITest extends PlaywrightTest {
               .evaluate("bar => getComputedStyle(bar, '::before').backgroundColor");
       assertThat(barColor).isEqualTo("rgb(74, 222, 128)");
 
-      shell.openCategory("(A7) Identity & Auth Failure");
+      shell.openCategory("(A7) Authentication Failures");
       assertThat(shell.menuEntry("Insecure Login").locator(".lesson-complete")).isVisible();
     }
 
@@ -1121,10 +1121,10 @@ class ShellUITest extends PlaywrightTest {
 
     var menu = shell.getMenu();
     assertThat(menu.locator(".wg-nav-heading"))
-        .hasText(new String[] {"OWASP Top 10", "More practice"});
+        .hasText(new String[] {"OWASP Top 10:2025", "More practice"});
     assertThat(menu.locator(".wg-nav-group").first()).containsText("Introduction");
 
-    var category = shell.menuCategory("(A7) Identity & Auth Failure");
+    var category = shell.menuCategory("(A7) Authentication Failures");
     assertThat(category).hasAttribute("aria-expanded", "true");
     assertThat(category.locator(".wg-nav-code")).hasText("A7");
     assertThat(category.locator(".wg-nav-code")).hasCSS("color", "rgb(255, 155, 140)");
@@ -1152,12 +1152,43 @@ class ShellUITest extends PlaywrightTest {
 
     assertThat(shell.menuCategory("Client side")).hasCount(0);
 
-    shell.openCategory("(A4) Insecure Design");
-    assertThat(shell.menuCategory("(A4) Insecure Design").locator(".wg-nav-code")).hasText("A4");
+    shell.openCategory("(A6) Insecure Design");
+    assertThat(shell.menuCategory("(A6) Insecure Design").locator(".wg-nav-code")).hasText("A6");
     assertThat(shell.menuLesson("Bypass front-end restrictions")).isVisible();
     assertThat(shell.menuLesson("HTML tampering")).isVisible();
 
     shell.openCategory("(A1) Broken Access Control");
     assertThat(shell.menuLesson("Client side filtering")).isVisible();
+  }
+
+  @Test
+  @DisplayName("lessons sit where the OWASP Top 10:2025 puts their weakness")
+  void owaspTop10Of2025(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.open(HTTP_BASICS);
+
+    // 2025 merges SSRF into Broken Access Control and lists CSRF, path traversal and open
+    // redirect there as well.
+    shell.openCategory("(A1) Broken Access Control");
+    for (var lesson :
+        List.of(
+            "Server-Side Request Forgery",
+            "Cross-Site Request Forgeries",
+            "Path traversal",
+            "Open Redirect Vulnerabilities")) {
+      assertThat(shell.menuLesson(lesson)).isVisible();
+    }
+
+    shell.openCategory("(A3) Software Supply Chain Failures");
+    assertThat(shell.menuLesson("Vulnerable Components")).isVisible();
+
+    shell.openCategory("(A7) Authentication Failures");
+    assertThat(shell.menuLesson("Hijack a session")).isVisible();
+    assertThat(shell.menuLesson("Spoofing an Authentication Cookie")).isVisible();
+
+    shell.openCategory("(A10) Mishandling of Exceptional Conditions");
+    assertThat(shell.menuCategory("(A10) Mishandling of Exceptional Conditions").locator(".wg-nav-code"))
+        .hasText("A10");
+    assertThat(shell.menuLesson("HTTP Parameter Pollution")).isVisible();
   }
 }

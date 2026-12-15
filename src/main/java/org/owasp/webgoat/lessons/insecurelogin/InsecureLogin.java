@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class InsecureLogin extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A7;
+    return Category.AUTHENTICATION_FAILURES;
   }
 
   @Override

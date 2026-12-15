@@ -18,7 +18,7 @@ public class CommandInjection extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A3;
+    return Category.INJECTION;
   }
 
   @Override

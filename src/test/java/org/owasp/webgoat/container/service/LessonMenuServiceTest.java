@@ -59,7 +59,7 @@ public class LessonMenuServiceTest {
     when(l2.getTitle()).thenReturn("AA");
     when(lessonTracker.isLessonSolved()).thenReturn(false);
     when(course.getLessons(any())).thenReturn(List.of(l1, l2));
-    when(course.getCategories()).thenReturn(List.of(Category.A1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
     when(userTracker.getLessonProgress(any(Lesson.class))).thenReturn(lessonTracker);
     when(userTrackerRepository.findByUser(any())).thenReturn(userTracker);
 
@@ -76,7 +76,7 @@ public class LessonMenuServiceTest {
     when(l1.getTitle()).thenReturn("ZA");
     when(lessonTracker.isLessonSolved()).thenReturn(true);
     when(course.getLessons(any())).thenReturn(List.of(l1));
-    when(course.getCategories()).thenReturn(List.of(Category.A1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
     when(userTracker.getLessonProgress(any(Lesson.class))).thenReturn(lessonTracker);
     when(userTrackerRepository.findByUser(any())).thenReturn(userTracker);
 
@@ -93,7 +93,7 @@ public class LessonMenuServiceTest {
     when(l1.getId()).thenReturn("ZA");
     when(l1.getAssignments()).thenReturn(List.of(new Assignment("ZAssignment", "/za", List.of())));
     when(course.getLessons(any())).thenReturn(List.of(l1));
-    when(course.getCategories()).thenReturn(List.of(Category.A1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
     when(userTrackerRepository.findByUser(any())).thenReturn(null);
 
     mockMvc

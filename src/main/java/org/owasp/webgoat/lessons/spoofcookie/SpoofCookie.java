@@ -17,7 +17,7 @@ public class SpoofCookie extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A1;
+    return Category.AUTHENTICATION_FAILURES;
   }
 
   @Override

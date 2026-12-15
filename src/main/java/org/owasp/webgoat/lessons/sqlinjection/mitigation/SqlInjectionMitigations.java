@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class SqlInjectionMitigations extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A3;
+    return Category.INJECTION;
   }
 
   @Override

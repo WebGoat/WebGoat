@@ -68,7 +68,7 @@ class LessonTagsTest {
   static class TaggedLesson extends Lesson {
     @Override
     protected Category getDefaultCategory() {
-      return Category.A3;
+      return Category.INJECTION;
     }
 
     @Override
@@ -80,7 +80,7 @@ class LessonTagsTest {
   static class UntaggedLesson extends Lesson {
     @Override
     protected Category getDefaultCategory() {
-      return Category.A3;
+      return Category.INJECTION;
     }
 
     @Override

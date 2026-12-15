@@ -21,7 +21,7 @@ public class AudienceConfusion extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A7;
+    return Category.AUTHENTICATION_FAILURES;
   }
 
   @Override

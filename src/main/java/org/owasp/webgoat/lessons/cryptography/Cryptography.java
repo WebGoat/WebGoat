@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class Cryptography extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A2;
+    return Category.CRYPTOGRAPHIC_FAILURES;
   }
 
   @Override

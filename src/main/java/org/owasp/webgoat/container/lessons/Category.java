@@ -10,16 +10,18 @@ public enum Category {
   INTRODUCTION("category.introduction"),
   GENERAL("category.general"),
 
-  A1("category.a1"),
-  A2("category.a2"),
-  A3("category.a3"),
-  A4("category.a4"),
-  A5("category.a5"),
-  A6("category.a6"),
-  A7("category.a7"),
-  A8("category.a8"),
-  A9("category.a9"),
-  A10("category.a10"),
+  // OWASP Top 10:2025, in its order. The number is only in the label key, e.g. "category.a5",
+  // which the menu shows as the code, so a renumbering only changes the keys.
+  BROKEN_ACCESS_CONTROL("category.a1"),
+  SECURITY_MISCONFIGURATION("category.a2"),
+  SUPPLY_CHAIN_FAILURES("category.a3"),
+  CRYPTOGRAPHIC_FAILURES("category.a4"),
+  INJECTION("category.a5"),
+  INSECURE_DESIGN("category.a6"),
+  AUTHENTICATION_FAILURES("category.a7"),
+  INTEGRITY_FAILURES("category.a8"),
+  LOGGING_FAILURES("category.a9"),
+  EXCEPTIONAL_CONDITIONS("category.a10"),
 
   CHALLENGE("category.challenge");
 

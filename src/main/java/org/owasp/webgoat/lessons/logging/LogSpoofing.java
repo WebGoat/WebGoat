@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class LogSpoofing extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A9;
+    return Category.LOGGING_FAILURES;
   }
 
   @Override
