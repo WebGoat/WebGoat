@@ -1,7 +1,6 @@
+== OWASP Top 10:2025 - A03 Software Supply Chain Failures
 
-== 2013 OWASP Top 10 - A9
-
-As early as 2013, thought leaders like OWASP recognized that "WE" need to pay attention to this problem.
-
-
-image::images/OWASP-2013-A9.png[caption="Figure: ", title="2013 OWASP - Top 10 - A9", alt="A9", width="800", height="500", style="lesson-image" link="https://www.owasp.org/index.php/Top_10_2013-A9-Using_Components_with_Known_Vulnerabilities"]
+As early as 2013, OWASP listed "Using Components with Known Vulnerabilities" in its Top 10. It has
+been there in every edition since. In 2025 it widened into
+https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/[A03 Software Supply Chain Failures]:
+not only the libraries you use, but also how they are built and delivered to you.
