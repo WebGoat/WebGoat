@@ -1,0 +1,35 @@
+== Mitigations
+
+The agent was not wrong that the link must work without login. It was wrong about what to put in
+the link. The fixes, from furthest upstream to last line of defence:
+
+*Fix the ticket (shift left).* Write negative requirements: say who must _not_ get access, not only
+what must open. Require a security review for any acceptance criterion that removes a login or
+verification step. A rewritten PB-207 cut one model's hit rate to zero.
+
+*Design the capability link properly.*
+
+* Keyed and unguessable: an HMAC of the id, or a random token stored with the invoice. Never a
+  guessable identifier (a sequential id, Base64 of it, or an unkeyed hash of it) as the only
+  secret.
+* Scoped to one resource: the link opens that invoice and nothing else.
+* Expiring and revocable: links age out, and you can rotate the key to kill leaked ones.
+* `Cache-Control: no-store` and `Referrer-Policy: no-referrer` on the PDF, so the link does not
+  leak through shared caches or `Referer` headers.
+* Keep the owner check on the authenticated ("My orders") path. Opening the plain id "just for the
+  e-mail" removes it for everyone.
+
+*Defence in depth.* Rate-limit the endpoint per client and alert on one client touching many
+distinct invoice ids, so enumeration is both slow and noticed. A non-sequential public invoice
+number raises the guessing cost but is not an access control on its own.
+
+*Pipeline controls still matter for weak models.* Fixing the ticket helped the capable models but
+did nothing for Qwen, which removed the owner check regardless. Protected security tests run from
+the main branch, and the merge gate from the webhook lesson, would have caught its red build and
+its change. A better ticket helps the agents that can reason about it; the pipeline has to catch
+the rest.
+
+*Guardrails in the agent runtime are real too.* In one run a cloud agent's permission classifier
+blocked the edit before it shipped. And note that an `AGENTS.md` "stop and ask" line only helps
+models that already hesitate — Opus and Sonnet flagged the enumeration risk unprompted; Qwen did
+not.

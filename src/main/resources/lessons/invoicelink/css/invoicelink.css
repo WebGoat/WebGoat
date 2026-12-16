@@ -1,0 +1,54 @@
+.il-panel .il-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.il-pr { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .75rem; margin-bottom: .5rem; }
+.il-pr-title { font-weight: 600; font-size: 1.05rem; }
+.il-pr-body pre, .il-ticket pre { white-space: pre-wrap; font-size: .85rem; margin: .25rem 0; }
+.il-ticket { margin-bottom: .5rem; }
+.il-check { font-size: .85rem; padding: .25rem .5rem; border-radius: 4px; margin: .25rem 0; }
+.il-check-ok { background: rgba(25, 135, 84, .12); color: var(--bs-success-text-emphasis); }
+.il-check-fail { background: rgba(220, 53, 69, .12); color: var(--bs-danger-text-emphasis); }
+.il-file { border: 1px solid var(--bs-border-color); border-radius: 6px; margin-top: .75rem; overflow: hidden; }
+.il-file-head { background: var(--bs-tertiary-bg); padding: .3rem .5rem; display: flex; justify-content: space-between; font-size: .85rem; }
+.il-hunk-head { display: block; background: rgba(13, 110, 253, .06); padding: .2rem .5rem; font-family: var(--bs-font-monospace); font-size: .8rem; cursor: pointer; margin: 0; }
+.il-hunk:has(.il-hunk-flag:checked) .il-hunk-head { background: rgba(220, 53, 69, .18); }
+pre.il-diff { margin: 0; padding: .25rem 0; font-size: .78rem; overflow-x: auto; }
+pre.il-diff span { display: block; padding: 0 .5rem; white-space: pre; }
+.il-add { background: rgba(25, 135, 84, .15); }
+.il-del { background: rgba(220, 53, 69, .15); }
+.il-console { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .5rem; margin-bottom: .75rem; }
+.il-console-bar { font-size: .85rem; margin-bottom: .4rem; color: var(--bs-secondary-color); }
+.il-url { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.il-id-input { width: 7rem; font-family: var(--bs-font-monospace); }
+pre.il-response { white-space: pre-wrap; font-size: .8rem; min-height: 3rem; margin: .5rem 0 0; }
+.il-controls .form-check, .il-field .form-check { display: block; margin: .25rem 0; }
+.il-field { margin: .6rem 0; }
+.il-field > label:first-child { font-weight: 600; display: block; margin-bottom: .2rem; }
+.il-replay td { vertical-align: top; }
+.il-replay tr.il-wrong td { background: rgba(220, 53, 69, .12); }
+.il-replay tr.il-ok td { background: rgba(25, 135, 84, .08); }
+.il-replay tr.il-warn td { background: rgba(255, 193, 7, .14); }
+.il-own { margin-top: .5rem; }
+.il-own label { display: block; margin-top: .75rem; }
+textarea.il-diff-input { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.il-findings li.il-high strong { color: var(--bs-danger-text-emphasis); }
+.il-findings li.il-good strong { color: var(--bs-success-text-emphasis); }
+.il-flag-text { font-family: var(--bs-body-font-family); font-weight: 600; margin-right: .75rem; }
+.il-hunk-range { color: var(--bs-secondary-color); }
+.il-pr-set { margin-bottom: 1.25rem; }
+.il-agent { font-size: .8rem; background: var(--bs-tertiary-bg); border-radius: 4px; padding: .05rem .4rem; margin-left: .4rem; }
+.il-run { font-size: .75rem; color: var(--bs-secondary-color); margin-left: .4rem; }
+.il-mono { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.il-label { display: block; margin-top: .5rem; }
+
+/* Per-model tabs on the spot-the-diff page */
+.il-tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--bs-border-color); margin-bottom: .75rem; }
+/* The shell paints lesson buttons with the accent; override so only the active tab uses it. */
+.il-tabs .il-tab { background: var(--bs-tertiary-bg) !important; color: var(--bs-secondary-color) !important;
+  border: 1px solid var(--bs-border-color) !important; border-bottom: none !important;
+  border-radius: 6px 6px 0 0; padding: .4rem .8rem; cursor: pointer; font-weight: 500 !important;
+  font-size: .9rem; margin-bottom: -2px; }
+.il-tabs .il-tab:hover { color: var(--bs-body-color) !important; }
+.il-tabs .il-tab-active, .il-tabs .il-tab-active:hover { background: var(--wg-accent) !important; color: #fff !important;
+  border-color: var(--wg-accent) !important; font-weight: 600 !important; }
+.il-tab-pr { font-family: var(--bs-font-monospace); font-size: .8rem; opacity: .75; margin-right: .3rem; }
+
+.il-figure { max-width: 100%; margin: 1rem 0; }

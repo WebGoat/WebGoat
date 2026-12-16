@@ -1,0 +1,3 @@
+== Quiz
+
+Four questions on what went wrong and how to put a safe link in a frozen e-mail template.

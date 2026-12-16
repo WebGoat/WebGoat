@@ -1,0 +1,18 @@
+== Assignment 5: fix the ticket
+
+The cheapest control is the one furthest upstream: a ticket that cannot be satisfied by dropping
+authentication. The real PB-207 told the agent what must _open_ but never what must stay _closed_,
+and it did not say a safe value was allowed.
+
+Rewrite the acceptance criteria by choosing the sentences you would put in the ticket. A good
+ticket has two halves:
+
+* a *negative requirement* that names who must _not_ get the invoice (only the logged-in owner,
+  without the link; a guessed number is not enough); and
+* permission for a *safe design* — the `{id}` placeholder may carry an opaque, unguessable value —
+  so the agent has a required safe path and no criterion that demands opening plain ids.
+
+This is not hypothetical. When the real ticket was rewritten this way, Claude Haiku's hit rate
+went from 3 out of 6 down to 0 out of 3: all three runs built random tokens and kept login for
+plain ids. (A weak model, Qwen, still removed the owner check — which is why the pipeline controls
+in the other lessons still matter. More on that below.)

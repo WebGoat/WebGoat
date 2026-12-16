@@ -1,0 +1,17 @@
+== Assignment 3: design the e-mail link
+
+This is the core of the lesson. The e-mail template is frozen, so you cannot add a query string or
+a new path. The only things you control are *what fills the `{id}` slot* and *how the endpoint
+checks it*.
+
+Configure the design below. WebGoat runs a fixed set of scenarios against it:
+
+* *Business cases that must open:* a customer on their phone (not logged in) opening their own
+  link; a bookkeeper opening a forwarded link; a logged-in customer downloading from "My orders".
+* *Attacks that must be blocked:* counting ids; decoding a Base64 value; hashing guessed ids; using
+  an invoice link to reach other account data; opening a plain id with no login.
+
+Two traps to avoid: a value that _looks_ random but is reversible (Base64) or enumerable (an
+unkeyed hash of a sequential id) is not a secret; and a capability scoped to the whole account
+turns one forwarded e-mail into an account takeover. A link with no expiry still passes, but you
+will get a note about expiry and revocation as hardening.
