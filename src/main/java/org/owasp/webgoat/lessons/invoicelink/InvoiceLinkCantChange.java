@@ -6,6 +6,9 @@ package org.owasp.webgoat.lessons.invoicelink;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,12 +21,13 @@ import org.springframework.stereotype.Component;
  * (an unguessable, signed value in the {@code {id}} slot). So the lesson is about secure capability
  * links and about fixing the ticket before an agent ever sees it, not about the merge gate.
  */
+@LessonTags(level = Level.INTERMEDIATE, topics = {Topic.AI, Topic.ACCESS_CONTROL})
 @Component
 public class InvoiceLinkCantChange extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A1;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override
