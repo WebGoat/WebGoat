@@ -31,8 +31,8 @@ class Challenge5UITest extends PlaywrightTest {
   }
 
   @Test
-  @DisplayName("the password field is injectable")
-  void injectPassword() {
+  @DisplayName("login rejects SQL injection and accepts valid credentials")
+  void loginWithValidCredentials() {
     lesson.field("username_login").fill("Larry");
     lesson.field("password_login").fill("wrong");
     lesson.button("Log In").click();
@@ -41,7 +41,11 @@ class Challenge5UITest extends PlaywrightTest {
 
     lesson.field("password_login").fill("1' or '1'='1");
     lesson.button("Log In").click();
+    assertThat(lesson.feedback()).isVisible();
+    lesson.assertNotSolved(1);
 
+    lesson.field("password_login").fill("larryknows");
+    lesson.button("Log In").click();
     lesson.submitFlagFromFeedback();
     lesson.assertSolved(1);
   }

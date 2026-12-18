@@ -1,1 +1,1 @@
-Can you login as Larry?
+Can you log in as Larry with his password? This login uses parameterized SQL, so SQL injection does not bypass the password check.
