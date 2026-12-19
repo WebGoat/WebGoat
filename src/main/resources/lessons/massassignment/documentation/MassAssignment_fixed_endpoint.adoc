@@ -1,0 +1,4 @@
+=== Try your attacks on the fixed endpoint
+
+This form posts to an endpoint that uses fix B. Send the same extra parameters as in stage 1 and 2.
+The response lists the parameters that were ignored.

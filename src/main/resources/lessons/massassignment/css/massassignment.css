@@ -1,0 +1,23 @@
+.ma-panel label {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.ma-panel .form-check-label {
+    font-weight: normal;
+}
+
+.ma-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.75rem 0;
+}
+
+.ma-account {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.875rem;
+    max-height: 20rem;
+    overflow: auto;
+}

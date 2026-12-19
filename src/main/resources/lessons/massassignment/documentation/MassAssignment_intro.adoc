@@ -1,0 +1,28 @@
+== One form, many setters
+
+Spring MVC can bind request parameters straight onto an object. For every parameter, the binder
+looks for a property with that name and calls its setter. That's handy for a profile form with a
+display name and an e-mail address. It's dangerous when the object has more properties than the
+form shows, because the binder doesn't care which inputs the form had. It only looks at the
+parameters that arrive. This is called *mass assignment* (also known as overposting or
+autobinding).
+
+The parameter name is a *property path*, not just a field name:
+
+[cols="1,2", options="header"]
+|===
+| Parameter | What the binder does
+| `admin=true` | `account.setAdmin(true)`
+| `membership.tier=PREMIUM` | `account.getMembership().setTier("PREMIUM")`
+| `roles[1]=ADMIN` | puts `ADMIN` at index 1 of `account.getRoles()`, growing the list if needed
+| `features[vetVideoCalls]=true` | `account.getFeatures().put("vetVideoCalls", true)`
+|===
+
+A common "fix" is a denylist of fields the user may not set. In Spring that's
+`binder.setDisallowedFields("admin", "roles", ...)` in an `@InitBinder` method. In this lesson you'll
+see why a denylist that matches exact names misses the paths below them. You'll then pick the fix,
+and the regression test that would have caught the bug.
+
+The lesson's code checks the denylist itself instead of calling `setDisallowedFields`, because
+Spring Framework 7.1 deprecated that method for removal. The matching is the same: exact names,
+case-insensitive.

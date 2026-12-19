@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/massassignment.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+
+<!-- 1. How data binding works -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_intro.adoc}"></div>
+</div>
+
+<!-- 2. Stage 1: the denylist names the property, not the paths below it -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_stage1.adoc}"></div>
+    <div class="attack-container ma-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ma-stage1-form" method="POST" th:action="@{/MassAssignment/stage1/profile}">
+            <label for="ma-stage1-name">Display name</label>
+            <input id="ma-stage1-name" class="form-control" name="displayName" type="text" value="Sylvester" autocomplete="off"/>
+            <label for="ma-stage1-email">E-mail</label>
+            <input id="ma-stage1-email" class="form-control" name="email" type="text" value="sylvester@petbuddy.example" autocomplete="off"/>
+            <div class="ma-actions">
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. Stage 2: the patched denylist -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_stage2.adoc}"></div>
+    <div class="attack-container ma-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ma-stage2-form" method="POST" th:action="@{/MassAssignment/stage2/profile}">
+            <label for="ma-stage2-name">Display name</label>
+            <input id="ma-stage2-name" class="form-control" name="displayName" type="text" value="Sylvester" autocomplete="off"/>
+            <label for="ma-stage2-email">E-mail</label>
+            <input id="ma-stage2-email" class="form-control" name="email" type="text" value="sylvester@petbuddy.example" autocomplete="off"/>
+            <div class="ma-actions">
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 4. The fix -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_fix.adoc}"></div>
+    <div class="attack-container ma-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ma-fix-form" method="POST" th:action="@{/MassAssignment/fix}">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="A" id="ma-fix-a"/>
+                <label class="form-check-label" for="ma-fix-a">A: add the wildcards <code>roles*</code>, <code>membership*</code> and <code>features*</code> to the denylist</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="B" id="ma-fix-b"/>
+                <label class="form-check-label" for="ma-fix-b">B: bind the request to <code>ProfileForm(displayName, email)</code> and copy those two values onto the account</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="C" id="ma-fix-c"/>
+                <label class="form-check-label" for="ma-fix-c">C: call <code>binder.setAllowedFields("displayName", "email")</code> in an <code>@InitBinder</code> method</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="D" id="ma-fix-d"/>
+                <label class="form-check-label" for="ma-fix-d">D: put <code>@JsonIgnore</code> on <code>admin</code>, <code>roles</code>, <code>membership</code> and <code>features</code></label>
+            </div>
+            <div class="ma-actions">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_fixed_endpoint.adoc}"></div>
+    <div class="attack-container ma-panel">
+        <form class="attack-form" id="ma-fixed-form" method="POST" th:action="@{/MassAssignment/fixed/profile}">
+            <label for="ma-fixed-name">Display name</label>
+            <input id="ma-fixed-name" class="form-control" name="displayName" type="text" value="Sylvester" autocomplete="off"/>
+            <label for="ma-fixed-email">E-mail</label>
+            <input id="ma-fixed-email" class="form-control" name="email" type="text" value="sylvester@petbuddy.example" autocomplete="off"/>
+            <div class="ma-actions">
+                <button type="submit" class="btn btn-secondary">Save profile (fixed endpoint)</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. The regression test -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_test.adoc}"></div>
+    <div class="attack-container ma-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ma-test-form" method="POST" th:action="@{/MassAssignment/test}">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="test" value="A" id="ma-test-a"/>
+                <label class="form-check-label" for="ma-test-a">Test A</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="test" value="B" id="ma-test-b"/>
+                <label class="form-check-label" for="ma-test-b">Test B</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="test" value="C" id="ma-test-c"/>
+                <label class="form-check-label" for="ma-test-c">Test C</label>
+            </div>
+            <div class="ma-actions">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_mitigations.adoc}"></div>
+</div>
+
+<!-- 7. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/massassignment/documentation/MassAssignment_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/MassAssignment/quiz}" role="form">
+                <div class="quiz" data-quiz="massassignment"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+</html>

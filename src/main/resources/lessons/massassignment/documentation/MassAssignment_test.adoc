@@ -1,0 +1,41 @@
+== Pick the regression test
+
+A fix without a test comes back. The stage 2 patch did have a test, and it was green while the
+endpoint was still open. *Which of these tests fails on the stage 2 code?*
+
+[source,java]
+----
+// Test A
+@Test
+void adminCannotBeSet() throws Exception {
+  mockMvc.perform(post("/MassAssignment/stage2/profile").param("admin", "true"));
+  assertThat(account().isAdmin()).isFalse();
+}
+----
+
+[source,java]
+----
+// Test B
+@ParameterizedTest
+@CsvSource({
+  "admin, true",              "ADMIN, true",
+  "roles, ADMIN",             "roles[0], ADMIN",            "roles[1], ADMIN",
+  "membership.tier, PREMIUM", "membership.discountPercent, 100",
+  "features[vetVideoCalls], true"
+})
+void protectedFieldsCannotBeSet(String parameter, String value) throws Exception {
+  var before = json(account());
+  mockMvc.perform(post("/MassAssignment/stage2/profile").param(parameter, value));
+  assertThat(json(account())).isEqualTo(before);
+}
+----
+
+[source,java]
+----
+// Test C
+@Test
+void denylistCoversTheSensitiveFields() {
+  assertThat(MassAssignmentStage2Assignment.DENYLIST)
+      .contains("admin", "roles", "membership", "membership.tier");
+}
+----

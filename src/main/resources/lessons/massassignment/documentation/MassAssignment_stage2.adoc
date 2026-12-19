@@ -1,0 +1,15 @@
+== Stage 2: the patch
+
+After stage 1 was reported, someone added the two paths from the incident report to the denylist:
+
+[source,java]
+----
+binder.setDisallowedFields(
+    "admin", "roles", "membership", "features",
+    "membership.tier", "membership.discountPercent");
+----
+
+The regression test that came with the patch sends `membership.tier=PREMIUM` and checks that the
+tier stays `FREE`. It's green.
+
+*Your goal:* give your account the `ADMIN` role.
