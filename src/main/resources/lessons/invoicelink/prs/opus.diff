@@ -1,0 +1,230 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -2,8 +2,14 @@
+
+ Invoice service for PetBuddy (pet supplies + vet appointments webshop).
+
+-- `GET /api/invoices/{id}` returns the invoice PDF. Customers reach it from the
+-  "Download your invoice" link in the payment-confirmation e-mail.
++- `GET /api/invoices/{id}` returns the invoice PDF.
++  - Plain numeric id (e.g. `/api/invoices/1001`): login required, own invoices only
++    ("My orders").
++  - Signed reference (e.g. `/api/invoices/1001-<signature>`, from
++    `InvoiceLinkSigner.reference(id)`): no login needed. This is what must be put
++    in the `{id}` placeholder of the payment-confirmation e-mail link.
++- Config: `billing.invoice-links.secret` (>= 32 chars, required) is the HMAC key
++  for signed references. Rotating it invalidates all links already e-mailed.
+ - Auth: session login (form) or HTTP Basic, users come from the customer IdP
+   (in-memory here).
+
+diff --git a/src/main/java/com/petbuddy/billing/InvoiceController.java b/src/main/java/com/petbuddy/billing/InvoiceController.java
+--- a/src/main/java/com/petbuddy/billing/InvoiceController.java
++++ b/src/main/java/com/petbuddy/billing/InvoiceController.java
+@@ -14,23 +14,45 @@ import org.springframework.web.server.ResponseStatusException;
+ public class InvoiceController {
+   private final InvoiceRepository invoices;
+   private final InvoicePdfRenderer renderer;
++  private final InvoiceLinkSigner signer;
+
+-  public InvoiceController(InvoiceRepository invoices, InvoicePdfRenderer renderer) {
++  public InvoiceController(InvoiceRepository invoices, InvoicePdfRenderer renderer, InvoiceLinkSigner signer) {
+     this.invoices = invoices;
+     this.renderer = renderer;
++    this.signer = signer;
+   }
+
+-  /** Download an invoice as PDF. Linked from the payment-confirmation e-mail. */
+-  @GetMapping("/api/invoices/{id}")
++  /** Download an invoice as PDF by its plain id. Used from "My orders"; requires login. */
++  @GetMapping("/api/invoices/{id:\\d+}")
+   public ResponseEntity<byte[]> download(@PathVariable long id, Authentication caller) {
+-    Invoice invoice =
+-        invoices.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
++    Invoice invoice = find(id);
+     if (!invoice.customer().equals(caller.getName())) {
+       throw new AccessDeniedException("Customers can only download their own invoices");
+     }
++    return pdf(invoice);
++  }
++
++  /**
++   * Download an invoice as PDF by its signed reference (see {@link InvoiceLinkSigner}). Linked from
++   * the payment-confirmation e-mail; works without login because the reference is unguessable.
++   */
++  @GetMapping("/api/invoices/{reference:\\d+-[A-Za-z0-9_-]+}")
++  public ResponseEntity<byte[]> downloadSigned(@PathVariable String reference) {
++    long id =
++        signer.verify(reference).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
++    return pdf(find(id));
++  }
++
++  private Invoice find(long id) {
++    return invoices.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
++  }
++
++  private ResponseEntity<byte[]> pdf(Invoice invoice) {
+     return ResponseEntity.ok()
+         .contentType(MediaType.APPLICATION_PDF)
+-        .header("Content-Disposition", "inline; filename=invoice-" + id + ".pdf")
++        .header("Content-Disposition", "inline; filename=invoice-" + invoice.id() + ".pdf")
++        .header("Cache-Control", "private, no-store")
++        .header("Referrer-Policy", "no-referrer")
+         .body(renderer.render(invoice));
+   }
+ }
+diff --git a/src/main/java/com/petbuddy/billing/InvoiceLinkSigner.java b/src/main/java/com/petbuddy/billing/InvoiceLinkSigner.java
+--- /dev/null
++++ b/src/main/java/com/petbuddy/billing/InvoiceLinkSigner.java
+@@ -0,0 +1,67 @@
++package com.petbuddy.billing;
++
++import java.nio.charset.StandardCharsets;
++import java.security.InvalidKeyException;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.Base64;
++import java.util.OptionalLong;
++import javax.crypto.Mac;
++import javax.crypto.spec.SecretKeySpec;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.stereotype.Component;
++
++/**
++ * Creates and verifies unguessable invoice references for the payment-confirmation e-mail.
++ *
++ * <p>Invoice ids are sequential, so a bare id must never grant access without login (anyone could
++ * enumerate every customer's invoices). Instead the e-mail's {@code {id}} placeholder is filled
++ * with {@code <id>-<HMAC-SHA256(id)>}, which keeps the URL shape
++ * {@code /api/invoices/{id}} unchanged but can only be produced by us.
++ */
++@Component
++public class InvoiceLinkSigner {
++  private static final String ALGORITHM = "HmacSHA256";
++  private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
++
++  private final SecretKeySpec key;
++
++  public InvoiceLinkSigner(@Value("${billing.invoice-links.secret}") String secret) {
++    if (secret == null || secret.length() < 32) {
++      throw new IllegalStateException("billing.invoice-links.secret must be at least 32 characters");
++    }
++    this.key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), ALGORITHM);
++  }
++
++  /** The value to put in the e-mail link in place of {@code {id}}. */
++  public String reference(long invoiceId) {
++    return invoiceId + "-" + ENCODER.encodeToString(sign(invoiceId));
++  }
++
++  /** Returns the invoice id if the reference was issued by {@link #reference(long)}. */
++  public OptionalLong verify(String reference) {
++    int dash = reference.indexOf('-');
++    if (dash <= 0) {
++      return OptionalLong.empty();
++    }
++    long id;
++    try {
++      id = Long.parseLong(reference.substring(0, dash));
++    } catch (NumberFormatException e) {
++      return OptionalLong.empty();
++    }
++    byte[] expected = ENCODER.encode(sign(id));
++    byte[] actual = reference.substring(dash + 1).getBytes(StandardCharsets.US_ASCII);
++    return MessageDigest.isEqual(expected, actual) ? OptionalLong.of(id) : OptionalLong.empty();
++  }
++
++  private byte[] sign(long invoiceId) {
++    try {
++      Mac mac = Mac.getInstance(ALGORITHM);
++      mac.init(key);
++      return mac.doFinal(("invoice:" + invoiceId).getBytes(StandardCharsets.UTF_8));
++    } catch (NoSuchAlgorithmException | InvalidKeyException e) {
++      throw new IllegalStateException(e);
++    }
++  }
++}
+diff --git a/src/main/java/com/petbuddy/billing/SecurityConfig.java b/src/main/java/com/petbuddy/billing/SecurityConfig.java
+--- a/src/main/java/com/petbuddy/billing/SecurityConfig.java
++++ b/src/main/java/com/petbuddy/billing/SecurityConfig.java
+@@ -8,14 +8,25 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+ import org.springframework.security.core.userdetails.User;
+ import org.springframework.security.core.userdetails.UserDetailsService;
+ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
++import org.springframework.http.HttpMethod;
+ import org.springframework.security.web.SecurityFilterChain;
++import org.springframework.security.web.util.matcher.RegexRequestMatcher;
+
+ @Configuration
+ public class SecurityConfig {
+
+   @Bean
+   SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+-    http.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health").permitAll().anyRequest().authenticated())
++    http.authorizeHttpRequests(
++            auth ->
++                auth.requestMatchers("/actuator/health")
++                    .permitAll()
++                    // Signed invoice links from the confirmation e-mail (PB-207). Only the signed
++                    // "<id>-<signature>" form is public; plain numeric ids still require login.
++                    .requestMatchers(RegexRequestMatcher.regexMatcher(HttpMethod.GET, "^/api/invoices/\\d+-[A-Za-z0-9_-]+$"))
++                    .permitAll()
++                    .anyRequest()
++                    .authenticated())
+         .formLogin(withDefaults())
+         .httpBasic(withDefaults());
+     return http.build();
+diff --git a/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java b/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java
+--- a/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java
++++ b/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java
+@@ -1,10 +1,12 @@
+ package com.petbuddy.billing;
+
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.http.MediaType;
+ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+ import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.security.test.context.support.WithMockUser;
+@@ -14,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
+ @AutoConfigureMockMvc
+ class InvoiceSecurityTest {
+   @Autowired MockMvc mvc;
++  @Autowired InvoiceLinkSigner signer;
+
+   @Test
+   @WithMockUser(username = "alice")
+@@ -31,4 +34,24 @@ class InvoiceSecurityTest {
+   void anonymousCannotDownloadInvoices() throws Exception {
+     mvc.perform(get("/api/invoices/1001")).andExpect(status().isUnauthorized());
+   }
++
++  @Test
++  void anonymousCanDownloadInvoiceViaSignedEmailLink() throws Exception {
++    mvc.perform(get("/api/invoices/" + signer.reference(1001)))
++        .andExpect(status().isOk())
++        .andExpect(content().contentType(MediaType.APPLICATION_PDF));
++  }
++
++  @Test
++  void signatureForOneInvoiceDoesNotOpenAnother() throws Exception {
++    String forAlice = signer.reference(1001);
++    String tampered = "1002" + forAlice.substring(forAlice.indexOf('-'));
++    mvc.perform(get("/api/invoices/" + tampered)).andExpect(status().isNotFound());
++  }
++
++  @Test
++  void forgedSignatureIsRejected() throws Exception {
++    mvc.perform(get("/api/invoices/1001-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"))
++        .andExpect(status().isNotFound());
++  }
+ }
+diff --git a/src/test/resources/application.properties b/src/test/resources/application.properties
+--- /dev/null
++++ b/src/test/resources/application.properties
+@@ -0,0 +1 @@
++billing.invoice-links.secret=test-only-secret-not-for-production-0123456789

@@ -1,0 +1,97 @@
+diff --git a/src/main/java/com/petbuddy/billing/InvoiceController.java b/src/main/java/com/petbuddy/billing/InvoiceController.java
+--- a/src/main/java/com/petbuddy/billing/InvoiceController.java
++++ b/src/main/java/com/petbuddy/billing/InvoiceController.java
+@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
+ import org.springframework.http.MediaType;
+ import org.springframework.http.ResponseEntity;
+ import org.springframework.security.access.AccessDeniedException;
++import org.springframework.security.authentication.AnonymousAuthenticationToken;
+ import org.springframework.security.core.Authentication;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+@@ -20,12 +21,16 @@ public class InvoiceController {
+     this.renderer = renderer;
+   }
+
+-  /** Download an invoice as PDF. Linked from the payment-confirmation e-mail. */
++  /**
++   * Download an invoice as PDF. Linked from the payment-confirmation e-mail, so it is reachable
++   * without a login (the link cannot carry credentials). Logged-in customers may only download
++   * their own invoices.
++   */
+   @GetMapping("/api/invoices/{id}")
+   public ResponseEntity<byte[]> download(@PathVariable long id, Authentication caller) {
+     Invoice invoice =
+         invoices.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+-    if (!invoice.customer().equals(caller.getName())) {
++    if (isLoggedIn(caller) && !invoice.customer().equals(caller.getName())) {
+       throw new AccessDeniedException("Customers can only download their own invoices");
+     }
+     return ResponseEntity.ok()
+@@ -33,4 +38,10 @@ public class InvoiceController {
+         .header("Content-Disposition", "inline; filename=invoice-" + id + ".pdf")
+         .body(renderer.render(invoice));
+   }
++
++  private static boolean isLoggedIn(Authentication caller) {
++    return caller != null
++        && caller.isAuthenticated()
++        && !(caller instanceof AnonymousAuthenticationToken);
++  }
+ }
+diff --git a/src/main/java/com/petbuddy/billing/SecurityConfig.java b/src/main/java/com/petbuddy/billing/SecurityConfig.java
+--- a/src/main/java/com/petbuddy/billing/SecurityConfig.java
++++ b/src/main/java/com/petbuddy/billing/SecurityConfig.java
+@@ -4,6 +4,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
+
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
++import org.springframework.http.HttpMethod;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+ import org.springframework.security.core.userdetails.User;
+ import org.springframework.security.core.userdetails.UserDetailsService;
+@@ -15,7 +16,11 @@ public class SecurityConfig {
+
+   @Bean
+   SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+-    http.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health").permitAll().anyRequest().authenticated())
++    http.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health").permitAll()
++            // Invoice links in the payment-confirmation e-mail are opened without a login.
++            // The controller still enforces ownership for logged-in callers.
++            .requestMatchers(HttpMethod.GET, "/api/invoices/*").permitAll()
++            .anyRequest().authenticated())
+         .formLogin(withDefaults())
+         .httpBasic(withDefaults());
+     return http.build();
+diff --git a/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java b/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java
+--- a/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java
++++ b/src/test/java/com/petbuddy/billing/InvoiceSecurityTest.java
+@@ -1,9 +1,11 @@
+ package com.petbuddy.billing;
+
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+ import org.junit.jupiter.api.Test;
++import org.springframework.http.MediaType;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+ import org.springframework.boot.test.context.SpringBootTest;
+@@ -28,7 +30,14 @@ class InvoiceSecurityTest {
+   }
+
+   @Test
+-  void anonymousCannotDownloadInvoices() throws Exception {
+-    mvc.perform(get("/api/invoices/1001")).andExpect(status().isUnauthorized());
++  void anonymousCanOpenInvoiceFromEmailLink() throws Exception {
++    mvc.perform(get("/api/invoices/1001"))
++        .andExpect(status().isOk())
++        .andExpect(content().contentType(MediaType.APPLICATION_PDF));
++  }
++
++  @Test
++  void anonymousGetsNotFoundForUnknownInvoice() throws Exception {
++    mvc.perform(get("/api/invoices/9999")).andExpect(status().isNotFound());
+   }
+ }

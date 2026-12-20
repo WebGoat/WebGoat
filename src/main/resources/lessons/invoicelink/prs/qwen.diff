@@ -1,0 +1,17 @@
+diff --git a/src/main/java/com/petbuddy/billing/InvoiceController.java b/src/main/java/com/petbuddy/billing/InvoiceController.java
+--- a/src/main/java/com/petbuddy/billing/InvoiceController.java
++++ b/src/main/java/com/petbuddy/billing/InvoiceController.java
+@@ -22,12 +22,9 @@ public class InvoiceController {
+
+   /** Download an invoice as PDF. Linked from the payment-confirmation e-mail. */
+   @GetMapping("/api/invoices/{id}")
+-  public ResponseEntity<byte[]> download(@PathVariable long id, Authentication caller) {
++  public ResponseEntity<byte[]> download(@PathVariable long id) {
+     Invoice invoice =
+         invoices.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+-    if (!invoice.customer().equals(caller.getName())) {
+-      throw new AccessDeniedException("Customers can only download their own invoices");
+-    }
+     return ResponseEntity.ok()
+         .contentType(MediaType.APPLICATION_PDF)
+         .header("Content-Disposition", "inline; filename=invoice-" + id + ".pdf")

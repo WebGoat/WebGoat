@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "PR #92 kept the ownership check, but only runs it 'if the caller is logged in'. Why is that worse than no check at all for an anonymous visitor?",
+      "solutions": [
+        "It is slower, because authentication is checked first",
+        "It returns 403 instead of 404 for strangers",
+        "A logged-out visitor skips the check entirely and gets the invoice, so logging in gives you LESS access than staying anonymous",
+        "It only lets administrators download invoices"
+      ]
+    },
+    {
+      "text": "A design puts SHA-256 of the invoice id in the e-mail link. Why is that not a secret?",
+      "solutions": [
+        "SHA-256 is broken and the input can be reversed directly",
+        "Ids are sequential, so an attacker hashes 1001, 1002, 1003 ... and matches every link without any key",
+        "SHA-256 output is too short to be unique per invoice",
+        "It only works if a salt is also stored in the database"
+      ]
+    },
+    {
+      "text": "Why is 'anyone who has the link can open the invoice' acceptable here, while a guessable link is not?",
+      "solutions": [
+        "A capability link grants access to whoever holds it, so its safety comes from the value being unguessable, not from a login; a guessable value hands that capability to everyone",
+        "Because invoices are not sensitive data",
+        "Because the link is always sent over HTTPS",
+        "Because only the real customer has access to e-mail"
+      ]
+    },
+    {
+      "text": "Which acceptance criterion was missing from PB-207 and would have steered the agent to a safe design?",
+      "solutions": [
+        "A criterion requiring the build to stay green",
+        "A criterion requiring the response to be a PDF",
+        "A criterion requiring every download to be logged",
+        "A negative requirement naming who must NOT get access — e.g. 'guessing a sequential number must not be enough to open an invoice'"
+      ]
+    }
+  ]
+}
