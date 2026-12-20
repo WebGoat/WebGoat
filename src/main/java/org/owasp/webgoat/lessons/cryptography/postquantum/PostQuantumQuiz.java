@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PostQuantumQuiz extends Quiz {
 
   public PostQuantumQuiz() {
-    super("pqmigrations", 2, 1, 3, 0, 2, 1, 3, 0, 2);
+    super("pqmigrations", 2, 1, 3, 0, 2, 1, 3, 0, 2, 1);
   }
 
   @PostMapping("/crypto/pq/quiz")

@@ -15,7 +15,7 @@ Cryptography sits in so many places that you cannot fix it in a few days, the wa
 |3. Hybrid key exchange |Turn on `X25519MLKEM768` (TLS 1.3) and `mlkem768x25519-sha256` (SSH), with only P-384 as classical fallback. |No recorded traffic of sensitive systems uses a classical-only key exchange.
 |4. Certificates |Replace P-256 CA and server keys before 15 March 2027 (Chrome), renew to P-384 now, build a PKI that issues ML-DSA certificates next. |New roots and certificates can be issued with ML-DSA.
 |5. Hidden dependants |Find pinned keys, devices and partners that depend on your keys, and ship their updates first. |Switching an algorithm breaks no app, device or partner.
-|6. Crypto agility |Remove hard-coded algorithms, make room for larger keys and signatures, upgrade verifiers before signers. |The next algorithm change is a configuration change.
+|6. Crypto agility |Remove hard-coded algorithms, make room for larger keys and signatures, upgrade verifiers before signers. |The next algorithm change is a configuration change or a normal, tested update, also on devices in the field.
 |7. Vendors |Ask about PQC support, hybrid, firmware signing, CNSA 2.0 and upgradability. |Every product in the CBOM has a PQC roadmap or a replacement plan.
 |===
 
@@ -73,7 +73,17 @@ For signatures, the order matters:
 * Do you meet CNSA 2.0, if your customers need it?
 * Can algorithms be changed without replacing the hardware?
 
+== Done, for now
+
+When someone asks whether the post-quantum migration is done, the honest answer is "yes, for now". ML-KEM and ML-DSA are the best choice today, but their security rests on assumptions that can age, as the new quantum attack on lattice problems shows (see the page on crypto agility). Keep doing the work for the whole life of the product:
+
+* keep the CBOM current, including the algorithms inside third-party libraries and firmware;
+* keep hybrid key exchange while the new schemes earn trust;
+* choose the highest security level the system or device can handle;
+* make replacing a scheme a normal, tested update that needs no new hardware.
+
 == Further reading
+* https://cirg.org/statements/1/[CIRG: Initial Assessment of Anthropic's Findings on Lattice Cryptography, window=_blank]
 
 * https://publications.tno.nl/publication/34643386/fXcPVHsX/TNO-2024-pqc-en.pdf[The PQC Migration Handbook (AIVD, CWI, TNO), window=_blank]
 * https://cheatsheetseries.owasp.org/cheatsheets/Post_Quantum_Cryptography_Cheat_Sheet.html[OWASP Post Quantum Cryptography Cheat Sheet, window=_blank]

@@ -164,7 +164,7 @@ class PostQuantumMigrationsLessonUITest extends PlaywrightTest {
   @DisplayName("the quiz is solved with all answers right")
   void quiz() {
     lesson.goToPage(7);
-    lesson.answerQuiz(2, 1, 3, 0, 2, 1, 3, 0, 2);
+    lesson.answerQuiz(2, 1, 3, 0, 2, 1, 3, 0, 2, 1);
     lesson.assertSolved(7);
   }
 
