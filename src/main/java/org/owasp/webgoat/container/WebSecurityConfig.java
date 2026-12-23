@@ -44,6 +44,7 @@ public class WebSecurityConfig {
                         "/proxy.pac",
                         "/registration",
                         "/register.mvc",
+                        "/.well-known/acme-challenge/**",
                         "/actuator/**")
                     .permitAll()
                     // Lessons deliver mail by POSTing to the mailbox over HTTP (RestTemplate),

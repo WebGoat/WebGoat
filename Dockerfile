@@ -1,4 +1,14 @@
 # We need JDK as some of the lessons needs to be able to compile Java code
+FROM docker.io/library/maven:3.9.11-eclipse-temurin-25 AS build
+
+WORKDIR /build
+
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+COPY src src
+
+RUN mvn -DskipTests package
+
 FROM docker.io/eclipse-temurin:25-jdk-noble
 
 LABEL name="WebGoat: A deliberately insecure Web Application"
@@ -11,12 +21,13 @@ RUN \
 
 USER webgoat
 
-COPY --chown=webgoat target/webgoat-*.jar /home/webgoat/webgoat.jar
+COPY --from=build --chown=webgoat /build/target/webgoat-*.jar /home/webgoat/webgoat.jar
 
 EXPOSE 8080
 EXPOSE 9090
 
 ENV TZ=Europe/Amsterdam
+ENV PORT=8080
 
 WORKDIR /home/webgoat
 ENTRYPOINT [ "java", \
