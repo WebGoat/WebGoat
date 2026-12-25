@@ -4,26 +4,29 @@
  */
 package org.owasp.webgoat.webwolf;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
-import org.apache.commons.io.FileUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.owasp.webgoat.webwolf.files.UploadedFile;
+import org.owasp.webgoat.webwolf.files.UploadedFileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -32,20 +35,20 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
+@WebWolfDatabaseTest
 class FileServerTest {
 
   private static final String USERNAME = "tweety";
   private static final Authentication AUTHENTICATION =
       new UsernamePasswordAuthenticationToken(USERNAME, "n/a");
 
-  @TempDir private Path fileServerLocation;
+  @Autowired private UploadedFileRepository repository;
 
   private MockMvc mockMvc;
 
   @BeforeEach
-  void setupFileServer() throws IOException {
-    var fileServer = new FileServer();
-    ReflectionTestUtils.setField(fileServer, "fileLocation", fileServerLocation.toString());
+  void setupFileServer() {
+    var fileServer = new FileServer(repository);
     ReflectionTestUtils.setField(fileServer, "server", "127.0.0.1");
     ReflectionTestUtils.setField(fileServer, "contextPath", "/WebWolf");
     ReflectionTestUtils.setField(fileServer, "port", 9090);
@@ -59,31 +62,20 @@ class FileServerTest {
   }
 
   @Test
-  @DisplayName("The configured file server location is exposed as plain text")
-  void shouldReturnFileServerLocation() throws Exception {
-    mockMvc
-        .perform(get("/file-server-location"))
-        .andExpect(status().isOk())
-        .andExpect(result -> Assertions.assertThat(result.getResponse().getContentAsString())
-            .isEqualTo(fileServerLocation.toString()));
-  }
-
-  @Test
   void shouldIgnoreUploadWithoutContentAndStoreTheNextUpload() throws Exception {
-    FileUtils.cleanDirectory(fileServerLocation.toFile());
     mockMvc
         .perform(multipart("/fileupload").file(emptyUpload()).principal(AUTHENTICATION))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("files?uploadSuccess=Nothing+to+upload"));
 
-    Assertions.assertThat(uploadedFiles()).isEmpty();
+    Assertions.assertThat(repository.count()).isZero();
 
     mockMvc
         .perform(multipart("/fileupload").file(testFile()).principal(AUTHENTICATION))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("files?uploadSuccess=File+uploaded+successful"));
 
-    Assertions.assertThat(userDirectory().resolve("test.txt")).content().isEqualTo("test");
+    Assertions.assertThat(storedContent(USERNAME, "test.txt")).isEqualTo("test");
   }
 
   @Test
@@ -133,20 +125,15 @@ class FileServerTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"../x", "../../x", "/tmp/x", "..\\x", "..\\..\\x", "C:\\x", "a/b/x"})
-  @DisplayName("Directories in the file name are dropped, the file lands in the user's directory")
-  void shouldStoreUploadWithDirectoriesInNameInUserDirectory(String filename) throws Exception {
-    var otherUsersFile = fileServerLocation.resolve("x");
-    Files.writeString(otherUsersFile, "other");
-
+  @DisplayName("Directories in the file name are dropped, the file is stored for the user")
+  void shouldDropDirectoriesInName(String filename) throws Exception {
     mockMvc
         .perform(multipart("/fileupload").file(upload(filename)).principal(AUTHENTICATION))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("files?uploadSuccess=File+uploaded+successful"));
 
-    Assertions.assertThat(userDirectory().resolve("x")).content().isEqualTo("test");
-    Assertions.assertThat(otherUsersFile).content().isEqualTo("other");
-    Assertions.assertThat(uploadedFiles())
-        .containsExactlyInAnyOrder(otherUsersFile, userDirectory().resolve("x"));
+    Assertions.assertThat(storedContent(USERNAME, "x")).isEqualTo("test");
+    Assertions.assertThat(repository.count()).isOne();
   }
 
   @ParameterizedTest
@@ -158,31 +145,72 @@ class FileServerTest {
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("files?uploadSuccess=Invalid+file+name"));
 
-    Assertions.assertThat(uploadedFiles()).isEmpty();
+    Assertions.assertThat(repository.count()).isZero();
   }
 
   @Test
   @DisplayName("An upload of another user cannot be replaced")
   void shouldNotReplaceUploadOfOtherUser() throws Exception {
-    var bobsFile = fileServerLocation.resolve("bob").resolve("notes.txt");
-    Files.createDirectories(bobsFile.getParent());
-    Files.writeString(bobsFile, "bob");
+    store("bob", "notes.txt", "bob");
 
     mockMvc.perform(
         multipart("/fileupload").file(upload("../bob/notes.txt")).principal(AUTHENTICATION));
 
-    Assertions.assertThat(bobsFile).content().isEqualTo("bob");
-    Assertions.assertThat(userDirectory().resolve("notes.txt")).content().isEqualTo("test");
+    Assertions.assertThat(storedContent("bob", "notes.txt")).isEqualTo("bob");
+    Assertions.assertThat(storedContent(USERNAME, "notes.txt")).isEqualTo("test");
   }
 
-  private Path userDirectory() {
-    return fileServerLocation.resolve(USERNAME);
+  @Test
+  @DisplayName("Uploading a file again replaces the earlier one")
+  void shouldReplaceOwnUpload() throws Exception {
+    store(USERNAME, "test.txt", "a longer, earlier version");
+
+    mockMvc.perform(multipart("/fileupload").file(testFile()).principal(AUTHENTICATION));
+
+    Assertions.assertThat(repository.count()).isOne();
+    Assertions.assertThat(storedContent(USERNAME, "test.txt")).isEqualTo("test");
   }
 
-  private List<Path> uploadedFiles() throws Exception {
-    try (var files = Files.walk(fileServerLocation)) {
-      return files.filter(Files::isRegularFile).toList();
-    }
+  @Test
+  @DisplayName("A file name which does not fit is rejected")
+  void shouldRejectTooLongFileName() throws Exception {
+    mockMvc
+        .perform(multipart("/fileupload").file(upload("x".repeat(256))).principal(AUTHENTICATION))
+        .andExpect(redirectedUrl("files?uploadSuccess=Invalid+file+name"));
+
+    Assertions.assertThat(repository.count()).isZero();
+  }
+
+  @Test
+  @DisplayName("Anyone with the link gets the file, with the content type of its extension")
+  void shouldHostFile() throws Exception {
+    store("bob", "attack.html", "<html></html>");
+    store("bob", "unknown", "data");
+
+    mockMvc
+        .perform(get("/files/bob/attack.html"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.TEXT_HTML))
+        .andExpect(
+            header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attack.html")))
+        .andExpect(content().string("<html></html>"));
+    mockMvc
+        .perform(get("/files/bob/unknown").accept(MediaType.TEXT_HTML))
+        .andExpect(status().isOk())
+        .andExpect(content().string("data"));
+    mockMvc.perform(get("/files/bob/missing.html")).andExpect(status().isNotFound());
+    mockMvc.perform(get("/files/tweety/attack.html")).andExpect(status().isNotFound());
+  }
+
+  private void store(String username, String name, String content) {
+    var file = new UploadedFile(username, name);
+    file.replaceContent(content.getBytes(StandardCharsets.UTF_8));
+    repository.saveAndFlush(file);
+  }
+
+  private String storedContent(String username, String name) {
+    var file = repository.findByUsernameAndName(username, name).orElseThrow();
+    return new String(file.getContent(), StandardCharsets.UTF_8);
   }
 
   private MockMultipartFile emptyUpload() {

@@ -6,6 +6,7 @@
 
 - The menu follows the OWASP Top 10:2025 (#2671). Most categories have a new number and name, and a few lessons moved to where 2025 lists their weakness: SSRF, CSRF, path traversal and open redirect to A1, hijack a session and spoofing an authentication cookie to A7, and HTTP parameter pollution to the new A10.
 - An existing `EXCLUDE_CATEGORIES` value no longer matches a category, because the category constants now have names such as `INJECTION`. #2672 replaces the setting with a startup path file.
+- WebWolf keeps uploaded files and incoming requests in the database, so they are still there after a restart (#1546). The property `webwolf.fileserver.location` is gone; files from the old location are not moved.
 
 ## Version 2026.5
 

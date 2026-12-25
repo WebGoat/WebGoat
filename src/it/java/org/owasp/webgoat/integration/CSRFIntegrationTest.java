@@ -10,10 +10,6 @@ import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -61,13 +57,10 @@ public class CSRFIntegrationTest extends IntegrationTest {
           + "<input type=\"submit\" value=\"assignment 8\"/>\n"
           + "</form></body></html>";
 
-  private String webwolfFileDir;
-
   @BeforeEach
   @SneakyThrows
   public void init() {
     startLesson("CSRF");
-    webwolfFileDir = getWebWolfFileServerLocation();
       uploadTrickHtml("csrf3.html", trickHTML3.replace("WEBGOATURL", webGoatUrlConfig.url("csrf/basic-get-flag")));
       uploadTrickHtml("csrf4.html", trickHTML4.replace("WEBGOATURL", webGoatUrlConfig.url("csrf/review")));
       uploadTrickHtml("csrf7.html", trickHTML7.replace("WEBGOATURL", webGoatUrlConfig.url("csrf/feedback/message")));
@@ -86,21 +79,14 @@ public class CSRFIntegrationTest extends IntegrationTest {
   }
 
   @AfterEach
-  public void shutdown() throws IOException {
+  public void shutdown() {
     // logout();
     login(); // because old cookie got replaced and invalidated
     startLesson("CSRF", false);
     checkResults("CSRF");
   }
 
-  private void uploadTrickHtml(String htmlName, String htmlContent) throws IOException {
-
-    // remove any left over html
-    Path webWolfFilePath = Paths.get(webwolfFileDir);
-    if (webWolfFilePath.resolve(Paths.get(this.getUser(), htmlName)).toFile().exists()) {
-      Files.delete(webWolfFilePath.resolve(Paths.get(this.getUser(), htmlName)));
-    }
-
+  private void uploadTrickHtml(String htmlName, String htmlContent) {
     // upload trick html
     RestAssured.given()
         .when()

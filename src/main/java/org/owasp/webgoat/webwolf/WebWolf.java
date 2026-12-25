@@ -6,6 +6,7 @@ package org.owasp.webgoat.webwolf;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.owasp.webgoat.webwolf.requests.RecordedRequestRepository;
 import org.owasp.webgoat.webwolf.requests.WebWolfTraceRepository;
 import org.springframework.boot.actuate.web.exchanges.HttpExchangeRepository;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -25,8 +26,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 public class WebWolf {
 
   @Bean
-  public HttpExchangeRepository traceRepository() {
-    return new WebWolfTraceRepository();
+  public HttpExchangeRepository traceRepository(
+      RecordedRequestRepository repository, ObjectMapper objectMapper) {
+    return new WebWolfTraceRepository(repository, objectMapper);
   }
 
   /**
