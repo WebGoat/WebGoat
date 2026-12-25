@@ -53,6 +53,8 @@ public class DefaultUserInitializer implements ApplicationRunner {
           ADMIN_USERNAME,
           WebGoatUser.ROLE_ADMIN);
     }
+    // The admin can play the lessons too. This also repairs accounts created without this data.
+    userService.createMissingUserData(userRepository.findByUsername(ADMIN_USERNAME));
 
     // 2. Seed the default regular user
     if (!userRepository.existsByUsername(DEFAULT_USER_USERNAME)) {
