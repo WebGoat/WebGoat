@@ -1,0 +1,32 @@
+== Stage 1: premium for free
+
+PetBuddy's profile page lets you change your display name and e-mail address. The controller binds
+the request onto the whole account:
+
+[source,java]
+----
+@PostMapping("/MassAssignment/stage1/profile")
+public AttackResult save(PetBuddyAccount account, ...) { ... }
+
+@InitBinder
+void denylist(WebDataBinder binder) {
+  binder.setDisallowedFields("admin", "roles", "membership", "features");
+}
+----
+
+The account looks like this (save the form once to see yours):
+
+[source,java]
+----
+public class PetBuddyAccount {
+  private String displayName;
+  private String email;
+  private boolean admin;
+  private Membership membership;          // tier, discountPercent
+  private List<String> roles;             // ["CUSTOMER"]
+  private Map<String, Boolean> features;  // {"vetVideoCalls": false}
+}
+----
+
+*Your goal:* get a premium membership without paying. Send the profile form with an extra
+parameter. Use your proxy (ZAP or Burp) or the browser's developer tools to change the request.

@@ -1,0 +1,31 @@
+== Pick the fix
+
+A denylist has to name every path that leads to a protected value: every property, every nested
+property, every list index and every map key. It also has to be updated every time someone adds a
+field to `PetBuddyAccount`, and nothing reminds them. Spring says the same thing: since Framework 7.1,
+`setDisallowedFields` is deprecated for removal because it is "fragile and easy to get out of sync
+with the actual properties over time".
+
+The safe direction is the other way round: name what the user *may* set, and let everything else
+fall through.
+
+*Choose every fix that stops both attacks and keeps working when a new field is added to
+`PetBuddyAccount`.*
+
+[source,java]
+----
+// Fix B
+public record ProfileForm(@Size(max = 60) String displayName, @Size(max = 120) String email) {}
+
+@PostMapping("/MassAssignment/fixed/profile")
+public ... save(@Valid @ModelAttribute ProfileForm form, ...) {
+  account.setDisplayName(form.displayName());
+  account.setEmail(form.email());
+}
+
+// Fix C
+@InitBinder
+void allowlist(WebDataBinder binder) {
+  binder.setAllowedFields("displayName", "email");
+}
+----
