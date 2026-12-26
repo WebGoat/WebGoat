@@ -8,6 +8,7 @@ import java.util.List;
 import org.owasp.webgoat.container.CurrentUsername;
 import org.owasp.webgoat.container.i18n.PluginMessages;
 import org.owasp.webgoat.container.session.Course;
+import org.owasp.webgoat.container.users.UserProgress;
 import org.owasp.webgoat.container.users.UserProgressRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -34,7 +35,9 @@ public class ReportCardController {
   @GetMapping(path = "/service/reportcard.mvc", produces = "application/json")
   @ResponseBody
   public ReportCard reportCard(@CurrentUsername String username) {
-    var userProgress = userProgressRepository.findByUser(username);
+    var savedProgress = userProgressRepository.findByUser(username);
+    // A user without progress has not solved anything yet
+    var userProgress = savedProgress != null ? savedProgress : new UserProgress(username);
     var lessonStatistics =
         course.getLessons().stream()
             .map(

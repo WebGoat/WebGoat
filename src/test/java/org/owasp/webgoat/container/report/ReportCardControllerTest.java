@@ -66,4 +66,18 @@ public class ReportCardControllerTest {
         .andExpect(jsonPath("$.lessonStatistics[0].name", is("Test")))
         .andExpect(jsonPath("$.numberOfAssignmentsSolved", is(0)));
   }
+
+  @Test
+  @WithMockUser(username = "guest", password = "guest")
+  void userWithoutProgress() throws Exception {
+    when(lesson.getTitle()).thenReturn("Test");
+    when(lesson.getAssignments()).thenReturn(List.of());
+    when(course.getLessons()).thenAnswer(x -> List.of(lesson));
+    when(userTrackerRepository.findByUser(any())).thenReturn(null);
+    mockMvc
+        .perform(MockMvcRequestBuilders.get("/service/reportcard.mvc"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.numberOfAssignmentsSolved", is(0)))
+        .andExpect(jsonPath("$.lessonStatistics[0].numberOfAttempts", is(0)));
+  }
 }

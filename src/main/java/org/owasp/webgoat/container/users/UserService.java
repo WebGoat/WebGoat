@@ -54,6 +54,30 @@ public class UserService implements UserDetailsService {
     }
   }
 
+  /**
+   * Creates the progress and the lesson tables of an existing user when they are missing. What is
+   * already there stays as it is.
+   */
+  public void createMissingUserData(WebGoatUser webGoatUser) {
+    var username = webGoatUser.getUsername();
+    if (userTrackerRepository.findByUser(username) == null) {
+      userTrackerRepository.save(new UserProgress(username));
+    }
+    // Resetting a lesson also creates the schema, so an account from an older version can have it
+    if (!lessonSchemaExists(username)) {
+      createLessonsForUser(webGoatUser);
+    }
+  }
+
+  private boolean lessonSchemaExists(String username) {
+    var schemas =
+        jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?",
+            Integer.class,
+            username);
+    return schemas != null && schemas > 0;
+  }
+
   private void sendWelcomeEmail(String username) {
     Email welcome =
         Email.builder()
