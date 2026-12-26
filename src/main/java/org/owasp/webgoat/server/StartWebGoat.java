@@ -6,6 +6,7 @@ package org.owasp.webgoat.server;
 
 import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
+import org.owasp.webgoat.container.AsciiDoctorTemplateResolver;
 import org.owasp.webgoat.container.WebGoat;
 import org.owasp.webgoat.webwolf.WebWolf;
 import org.springframework.boot.ResourceBanner;
@@ -34,6 +35,7 @@ public class StartWebGoat {
             .web(WebApplicationType.SERVLET)
             .run(applicationArgs);
 
+    webGoatContext.getBean(AsciiDoctorTemplateResolver.class).convertLessonsInBackground();
     printStartUpMessage(webGoatContext);
   }
 

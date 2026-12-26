@@ -8,20 +8,23 @@ import static org.asciidoctor.Asciidoctor.Factory.create;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
-import org.asciidoctor.extension.JavaExtensionRegistry;
 import org.owasp.webgoat.container.asciidoc.*;
 import org.owasp.webgoat.container.i18n.Language;
 import org.springframework.core.io.ResourceLoader;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -37,12 +40,35 @@ import org.thymeleaf.templateresource.StringTemplateResource;
  * <p><code>
  * <div th:replace="~{doc:AccessControlMatrix_plan.adoc}"></div>
  * </code>
+ *
+ * <p>Converting a document is slow, above all just after the start, and a lesson can have twenty of
+ * them. The HTML is therefore kept in memory, and {@link #convertLessonsInBackground()} converts
+ * the documents before a user asks for them.
  */
 @Slf4j
 public class AsciiDoctorTemplateResolver extends FileTemplateResolver {
 
-  private static final Asciidoctor asciidoctor = create();
+  private static final String JRUBY_COMPILE_MODE = "jruby.compile.mode";
+  private static final Asciidoctor asciidoctor = createAsciidoctor();
   private static final String PREFIX = "doc:";
+  private static final Pattern TRANSLATION = Pattern.compile("_[a-z]{2}\\.adoc$");
+
+  /**
+   * Asciidoctor loads parts such as the syntax highlighter on first use. Concurrent requests can
+   * break that, after which the pages fail until a restart. The lock is fair, so a lesson with a few
+   * documents does not have to wait for all documents of a large one.
+   */
+  private static final ReentrantLock CONVERSION = new ReentrantLock(true);
+
+  /** The HTML of a document, and the source it was made from to notice an edited lesson. */
+  private record Converted(String source, String html) {}
+
+  private final Map<String, Converted> converted = new ConcurrentHashMap<>();
+
+  /** The background conversion waits until no lesson was opened for this long. */
+  private static final long QUIET_NANOS = TimeUnit.SECONDS.toNanos(1);
+
+  private volatile long lastRequest = System.nanoTime() - QUIET_NANOS;
 
   private final Language language;
   private final ResourceLoader resourceLoader;
@@ -63,41 +89,85 @@ public class AsciiDoctorTemplateResolver extends FileTemplateResolver {
       Map<String, Object> templateResolutionAttributes) {
     var templateName = resourceName.substring(PREFIX.length());
     log.debug("template used: {}", templateName);
-    try (InputStream is = getInputStream(templateName)) {
-      JavaExtensionRegistry extensionRegistry = asciidoctor.javaExtensionRegistry();
-      extensionRegistry.inlineMacro("webWolfLink", WebWolfMacro.class);
-      extensionRegistry.inlineMacro("webWolfRootLink", WebWolfRootMacro.class);
-      extensionRegistry.inlineMacro("webGoatVersion", WebGoatVersionMacro.class);
-      extensionRegistry.inlineMacro("webGoatTempDir", WebGoatTmpDirMacro.class);
-      extensionRegistry.inlineMacro("operatingSystem", OperatingSystemMacro.class);
-      extensionRegistry.inlineMacro("username", UsernameMacro.class);
-
-      StringWriter writer = new StringWriter();
-      // Asciidoctor loads parts such as the syntax highlighter on first use. Concurrent requests
-      // can break that, after which the pages fail until a restart.
-      synchronized (asciidoctor) {
-        asciidoctor.convert(new InputStreamReader(is), writer, createAttributes());
-      }
-      return new StringTemplateResource(writer.getBuffer().toString());
+    lastRequest = System.nanoTime();
+    try {
+      return new StringTemplateResource(
+          toHtml(localizedName(templateName), this::determineLanguage));
     } catch (IOException e) {
       return new StringTemplateResource(
           "<div>Unable to find documentation for: " + templateName + " </div>");
     }
   }
 
-  private InputStream getInputStream(String templateName) throws IOException {
-    log.debug("locale: {}", language.getLocale().getLanguage());
-    String computedResourceName =
-        computeResourceName(templateName, language.getLocale().getLanguage());
-    if (resourceLoader
-        .getResource("classpath:/" + computedResourceName)
-        .isReadable() /*isFile()*/) {
-      log.debug("localized file exists");
-      return resourceLoader.getResource("classpath:/" + computedResourceName).getInputStream();
-    } else {
-      log.debug("using english template");
-      return resourceLoader.getResource("classpath:/" + templateName).getInputStream();
+  /** Converts the English documents of all lessons, on a thread that does not block the start. */
+  public void convertLessonsInBackground() {
+    Thread.ofPlatform().name("convert-lessons").daemon().start(this::convertLessons);
+  }
+
+  void convertLessons() {
+    try {
+      var documents =
+          new PathMatchingResourcePatternResolver(resourceLoader)
+              .getResources("classpath:/lessons/*/documentation/*.adoc");
+      for (var document : documents) {
+        var url = document.getURL().toString();
+        var name = url.substring(url.lastIndexOf("/lessons/") + 1);
+        if (!TRANSLATION.matcher(name).find() && isSameForEveryone(read(name))) {
+          waitWhileLessonsAreOpened();
+          toHtml(name, () -> "en");
+        }
+      }
+      log.debug("converted {} lesson documents", converted.size());
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    } catch (IOException | RuntimeException e) {
+      // Not needed to run WebGoat: a document that is missing here is converted on request.
+      log.warn("Unable to convert the lessons in advance", e);
     }
+  }
+
+  private void waitWhileLessonsAreOpened() throws InterruptedException {
+    while (System.nanoTime() - lastRequest < QUIET_NANOS) {
+      Thread.sleep(100);
+    }
+  }
+
+  private String toHtml(String name, Supplier<String> language) throws IOException {
+    var source = read(name);
+    var known = converted.get(name);
+    if (known != null && known.source().equals(source)) {
+      return known.html();
+    }
+    String html;
+    CONVERSION.lock();
+    try {
+      html = asciidoctor.convert(source, createOptions(language.get()));
+    } finally {
+      CONVERSION.unlock();
+    }
+    if (isSameForEveryone(source)) {
+      converted.put(name, new Converted(source, html));
+    }
+    return html;
+  }
+
+  /** Whether the HTML of a document depends on neither the user nor the language of the browser. */
+  private static boolean isSameForEveryone(String source) {
+    return !source.contains("username:") && !source.contains("{lang}");
+  }
+
+  private String read(String name) throws IOException {
+    return resourceLoader
+        .getResource("classpath:/" + name)
+        .getContentAsString(StandardCharsets.UTF_8);
+  }
+
+  private String localizedName(String templateName) {
+    log.debug("locale: {}", language.getLocale().getLanguage());
+    var localized = computeResourceName(templateName, language.getLocale().getLanguage());
+    var exists = resourceLoader.getResource("classpath:/" + localized).isReadable(); /*isFile()*/
+    log.debug(exists ? "localized file exists" : "using english template");
+    return exists ? localized : templateName;
   }
 
   private String computeResourceName(String resourceName, String language) {
@@ -114,14 +184,31 @@ public class AsciiDoctorTemplateResolver extends FileTemplateResolver {
     return computedResourceName;
   }
 
-  private Options createAttributes() {
+  private static Asciidoctor createAsciidoctor() {
+    // Compiling the Ruby code to bytecode costs more time than it saves here: without it the first
+    // lesson opens about twice as fast.
+    if (System.getProperty(JRUBY_COMPILE_MODE) == null) {
+      System.setProperty(JRUBY_COMPILE_MODE, "OFF");
+    }
+    var asciidoctor = create();
+    asciidoctor
+        .javaExtensionRegistry()
+        .inlineMacro("webWolfLink", WebWolfMacro.class)
+        .inlineMacro("webWolfRootLink", WebWolfRootMacro.class)
+        .inlineMacro("webGoatVersion", WebGoatVersionMacro.class)
+        .inlineMacro("webGoatTempDir", WebGoatTmpDirMacro.class)
+        .inlineMacro("operatingSystem", OperatingSystemMacro.class)
+        .inlineMacro("username", UsernameMacro.class);
+    return asciidoctor;
+  }
 
+  private static Options createOptions(String language) {
     return Options.builder()
         .attributes(
             Attributes.builder()
                 .attribute("source-highlighter", "coderay")
                 .attribute("backend", "xhtml")
-                .attribute("lang", determineLanguage())
+                .attribute("lang", language)
                 .attribute("icons", org.asciidoctor.Attributes.FONT_ICONS)
                 .build())
         .build();
