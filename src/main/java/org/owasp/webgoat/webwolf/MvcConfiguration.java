@@ -4,10 +4,7 @@
  */
 package org.owasp.webgoat.webwolf;
 
-import jakarta.annotation.PostConstruct;
-import java.io.File;
 import org.owasp.webgoat.container.UserInterceptor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -17,13 +14,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class MvcConfiguration implements WebMvcConfigurer {
 
-  @Value("${webwolf.fileserver.location}")
-  private String fileLocation;
-
   @Override
   public void addResourceHandlers(ResourceHandlerRegistry registry) {
-    registry.addResourceHandler("/files/**").addResourceLocations("file:///" + fileLocation + "/");
-
     registry.addResourceHandler("/css/**").addResourceLocations("classpath:/webwolf/static/css/");
     registry.addResourceHandler("/js/**").addResourceLocations("classpath:/webwolf/static/js/");
     registry
@@ -41,13 +33,5 @@ public class MvcConfiguration implements WebMvcConfigurer {
   @Override
   public void addInterceptors(InterceptorRegistry registry) {
     registry.addInterceptor(new UserInterceptor());
-  }
-
-  @PostConstruct
-  public void createDirectory() {
-    File file = new File(fileLocation);
-    if (!file.exists()) {
-      file.mkdirs();
-    }
   }
 }

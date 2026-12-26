@@ -4,40 +4,39 @@
  */
 package org.owasp.webgoat.webwolf;
 
-import static java.util.Comparator.comparing;
-import static org.springframework.http.MediaType.ALL_VALUE;
-
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
-import java.nio.file.attribute.FileTime;
-import java.time.ZonedDateTime;
+import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.TimeZone;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.owasp.webgoat.webwolf.files.UploadedFile;
+import org.owasp.webgoat.webwolf.files.UploadedFileRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 
-/** Controller for uploading a file */
+/** Controller for uploading and hosting files, they are in the database to survive a restart. */
 @Controller
+@RequiredArgsConstructor
 @Slf4j
 public class FileServer {
 
@@ -51,8 +50,7 @@ public class FileServer {
   static final String UPLOAD_TOO_LARGE = "File is too large to upload";
   static final String INVALID_FILE_NAME = "Invalid file name";
 
-  @Value("${webwolf.fileserver.location}")
-  private String fileLocation;
+  private static final int MAX_FILE_NAME_LENGTH = 255;
 
   @Value("${server.address}")
   private String server;
@@ -63,14 +61,7 @@ public class FileServer {
   @Value("${server.port}")
   private int port;
 
-  @RequestMapping(
-      path = "/file-server-location",
-      consumes = ALL_VALUE,
-      produces = MediaType.TEXT_PLAIN_VALUE)
-  @ResponseBody
-  public String getFileLocation() {
-    return fileLocation;
-  }
+  private final UploadedFileRepository uploadedFiles;
 
   @PostMapping(value = "/fileupload")
   public ModelAndView importFile(
@@ -84,46 +75,41 @@ public class FileServer {
       return redirectToFiles(NOTHING_TO_UPLOAD);
     }
 
-    var destinationDir = Path.of(fileLocation, username).toAbsolutePath().normalize();
-    var destinationFile = destinationFile(destinationDir, multipartFile.getOriginalFilename());
-    if (destinationFile == null) {
+    var name = fileName(multipartFile.getOriginalFilename());
+    if (name == null) {
       log.debug("Rejected upload by {} with an invalid file name", username);
       return redirectToFiles(INVALID_FILE_NAME);
     }
 
-    Files.createDirectories(destinationDir);
-    // DO NOT use multipartFile.transferTo(), see
-    // https://stackoverflow.com/questions/60336929/java-nio-file-nosuchfileexception-when-file-transferto-is-called
-    try (InputStream is = multipartFile.getInputStream()) {
-      Files.deleteIfExists(destinationFile);
-      Files.copy(is, destinationFile);
-    }
-    log.debug("File saved to {}", destinationFile);
+    var uploadedFile =
+        uploadedFiles
+            .findByUsernameAndName(username, name)
+            .orElseGet(() -> new UploadedFile(username, name));
+    uploadedFile.replaceContent(multipartFile.getBytes());
+    uploadedFiles.save(uploadedFile);
+    log.debug("File {} of {} saved", name, username);
 
     return redirectToFiles(UPLOAD_SUCCESSFUL);
   }
 
   /**
-   * The file in the directory of the user to store an upload in. Only the last part of the
-   * submitted name counts, a browser sends no directories but a hand-made request can.
+   * The name to store an upload under. Only the last part of the submitted name counts, a browser
+   * sends no directories but a hand-made request can.
    *
-   * @return {@code null} when the name does not give a file inside {@code destinationDir}
+   * @return {@code null} when there is no usable name
    */
-  static Path destinationFile(Path destinationDir, String originalFilename) {
-    var name = originalFilename.substring(
-        Math.max(originalFilename.lastIndexOf('/'), originalFilename.lastIndexOf('\\')) + 1);
-    if (!StringUtils.hasText(name) || ".".equals(name.strip()) || "..".equals(name.strip())) {
+  private static String fileName(String originalFilename) {
+    var name =
+        originalFilename.substring(
+            Math.max(originalFilename.lastIndexOf('/'), originalFilename.lastIndexOf('\\')) + 1);
+    if (!StringUtils.hasText(name)
+        || ".".equals(name.strip())
+        || "..".equals(name.strip())
+        || name.length() > MAX_FILE_NAME_LENGTH
+        || name.chars().anyMatch(Character::isISOControl)) {
       return null;
     }
-    try {
-      var destinationFile = destinationDir.resolve(name).normalize();
-      if (!destinationDir.equals(destinationFile.getParent())) {
-        return null;
-      }
-      return destinationFile;
-    } catch (InvalidPathException e) {
-      return null;
-    }
+    return name;
   }
 
   private static ModelAndView redirectToFiles(String message) {
@@ -135,7 +121,6 @@ public class FileServer {
   public ModelAndView getFiles(
       HttpServletRequest request, Authentication authentication, TimeZone timezone) {
     String username = (null != authentication) ? authentication.getName() : "anonymous";
-    File destinationDir = new File(fileLocation, username);
 
     ModelAndView modelAndView = new ModelAndView();
     modelAndView.setViewName("files");
@@ -147,33 +132,43 @@ public class FileServer {
       modelAndView.addObject("uploadFailed", !UPLOAD_SUCCESSFUL.equals(uploadMessage));
     }
 
-    record UploadedFile(String name, String size, String link, String creationTime) {}
-
-    var uploadedFiles = new ArrayList<UploadedFile>();
-    File[] files = destinationDir.listFiles(File::isFile);
-    if (files != null) {
-      for (File file : files) {
-        String size = FileUtils.byteCountToDisplaySize(file.length());
-        String link = String.format("files/%s/%s", username, file.getName());
-        uploadedFiles.add(
-            new UploadedFile(file.getName(), size, link, getCreationTime(timezone, file)));
-      }
-    }
+    record FileRow(String name, String size, String link, String creationTime) {}
 
     modelAndView.addObject(
         "files",
-        uploadedFiles.stream().sorted(comparing(UploadedFile::creationTime).reversed()).toList());
+        uploadedFiles.findByUsernameOrderByCreatedDesc(username).stream()
+            .map(
+                file ->
+                    new FileRow(
+                        file.name(),
+                        FileUtils.byteCountToDisplaySize(file.size()),
+                        String.format("files/%s/%s", username, file.name()),
+                        dateTimeFormatter.format(file.created().atZone(timezone.toZoneId()))))
+            .toList());
     modelAndView.addObject("webwolf_url", "http://" + server + ":" + port + contextPath);
     return modelAndView;
   }
 
-  private String getCreationTime(TimeZone timezone, File file) {
-    try {
-      FileTime creationTime = (FileTime) Files.getAttribute(file.toPath(), "creationTime");
-      ZonedDateTime zonedDateTime = creationTime.toInstant().atZone(timezone.toZoneId());
-      return dateTimeFormatter.format(zonedDateTime);
-    } catch (IOException e) {
-      return "unknown";
-    }
+  @GetMapping("/files/{username}/{filename}")
+  public ResponseEntity<Resource> getFile(
+      @PathVariable String username, @PathVariable String filename) {
+    return uploadedFiles
+        .findByUsernameAndName(username, filename)
+        .map(
+            file ->
+                ResponseEntity.ok()
+                    .lastModified(file.getCreated())
+                    // without it Spring names every file f.txt
+                    .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.inline()
+                            .filename(filename, StandardCharsets.UTF_8)
+                            .build()
+                            .toString())
+                    .contentType(
+                        MediaTypeFactory.getMediaType(filename)
+                            .orElse(MediaType.APPLICATION_OCTET_STREAM))
+                    .<Resource>body(new ByteArrayResource(file.getContent())))
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 }

@@ -220,22 +220,6 @@ public abstract class IntegrationTest {
         CoreMatchers.is(expectedResult));
   }
 
-  public String getWebWolfFileServerLocation() {
-    String result =
-        RestAssured.given()
-            .when()
-            .relaxedHTTPSValidation()
-            .cookie("WEBWOLFSESSION", getWebWolfCookie())
-            .get(webWolfUrlConfig.url("file-server-location"))
-            .then()
-            .extract()
-            .response()
-            .getBody()
-            .asString();
-    result = result.replace("%20", " ");
-    return result;
-  }
-
   public String webGoatServerDirectory() {
     return RestAssured.given()
         .when()
