@@ -11,6 +11,10 @@ Every algorithm you use today will be replaced one day, and the post-quantum mov
 
 New algorithms are not safe by default either. Two candidates in the NIST competition were broken in 2022 with ordinary computers: the signature scheme Rainbow, and the key exchange SIKE, which fell in about an hour on a single core. That is one reason to use hybrid key exchange now, and a reason to make sure the next change costs a configuration change, not a project.
 
+The standards you migrate to can age as well. On 30 November 2026 Anthropic published a quantum algorithm, found by its AI models, that attacks the module-lattice problems behind ML-KEM and ML-DSA. Nothing is broken today: the attack is theoretical, needs a large quantum computer, and against the standardised parameters it stays extremely expensive. The Cryptography Incident Review Group (CIRG), which saw the results before publication, called its scale "galactic". In the same assessment CIRG wrote: "It is reasonable to expect that the attack will be improved in the near future." NIST finalised ML-KEM and ML-DSA in August 2024, and a little over two years later there is a new way to attack them. Crypto assumptions have always aged, and with AI-assisted research they may age faster.
+
+So a finished post-quantum migration is finished *for now*.
+
 *Crypto agility* is the ability to change an algorithm, a key size or an implementation without redesigning the system and without a long outage.
 
 == Where algorithms hide
@@ -29,6 +33,16 @@ Migration is mostly an inventory and engineering problem. The real work is in al
 * *An algorithm identifier in the data.* A JWT has `alg` and `kid`, a certificate has an OID, and your own format needs at least a version number. A verifier then knows how to check old and new data side by side, which a migration needs for months or years.
 * *Room for larger keys and signatures.* An ML-DSA-65 signature is 3309 bytes, more than 50 times an ECDSA P-256 signature. Check database columns, cookies (a browser keeps about 4 KB per cookie), HTTP headers (many servers reject headers over 8 KB), certificate chains, QR codes and small devices.
 * *Rotation without a release.* Keys and certificates can be replaced by configuration or automation, and you practise it, so it is a routine change and not an incident.
+
+== Devices in the field
+
+Agility is hardest in endpoint, kernel and embedded products. There the crypto choice is usually made once: it goes into a driver, a bootloader or firmware that stays in the field for ten years or more. If changing the algorithm needs a reflash at a service point or new hardware, the migration ends on release day. Design for the change before the device ships:
+
+* *Updatable verification.* The bootloader and the update mechanism check signatures with code and keys that a normal signed update can replace. A boot ROM with a fused key hash cannot change at all, so what it verifies first must already be quantum-safe, for example a hash-based signature (LMS or XMSS), which CNSA 2.0 names for firmware signing.
+* *The highest security level the device can handle.* What you cannot upgrade later should start strong: ML-KEM-1024 and ML-DSA-87 where the device has the memory and time for them.
+* *Room in flash, RAM and the update format* for larger keys and signatures, and for a second algorithm next to the first.
+* *Third-party code in the inventory.* The TLS stack, the secure-boot library and the modem firmware all bring their own algorithms. If you cannot see or replace them, you cannot replace the algorithm.
+* *A tested switch.* Replacing a scheme is part of the normal release and test cycle, on real hardware, so that the day you need it, it is a routine update.
 
 == Agility is not "accept anything"
 
