@@ -18,9 +18,13 @@ void adminCannotBeSet() throws Exception {
 // Test B
 @ParameterizedTest
 @CsvSource({
-  "admin, true",              "ADMIN, true",
-  "roles, ADMIN",             "roles[0], ADMIN",            "roles[1], ADMIN",
-  "membership.tier, PREMIUM", "membership.discountPercent, 100",
+  "admin, true",
+  "ADMIN, true",
+  "roles, ADMIN",
+  "roles[0], ADMIN",
+  "roles[1], ADMIN",
+  "membership.tier, PREMIUM",
+  "membership.discountPercent, 100",
   "features[vetVideoCalls], true"
 })
 void protectedFieldsCannotBeSet(String parameter, String value) throws Exception {
