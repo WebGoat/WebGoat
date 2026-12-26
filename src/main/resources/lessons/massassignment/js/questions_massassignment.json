@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "The denylist contains \"roles\". Which parameter still changes the roles list?",
+      "solutions": [
+        "roles",
+        "ROLES",
+        "roles[1]",
+        "Roles"
+      ]
+    },
+    {
+      "text": "Why does @JsonIgnore on the account fields not protect the profile form?",
+      "solutions": [
+        "@JsonIgnore only hides the fields in responses",
+        "The form is bound by Spring's data binder, which does not use Jackson annotations",
+        "@JsonIgnore needs @JsonIgnoreProperties on the class as well",
+        "@JsonIgnore does not work on boolean fields"
+      ]
+    },
+    {
+      "text": "What should a regression test for an excluded field send?",
+      "solutions": [
+        "Only the exact field name, because that is what the denylist checks",
+        "A random value for every field of the entity",
+        "Only the field name in upper case",
+        "The exact name plus nested, list-indexed and map-keyed paths, and then compare the whole stored object"
+      ]
+    },
+    {
+      "text": "Spring Framework 7.1 deprecated setDisallowedFields. What does it recommend instead?",
+      "solutions": [
+        "A model object designed for the expected inputs, constructor binding, or setAllowedFields",
+        "Wildcard patterns in setDisallowedFields",
+        "A servlet filter that strips parameters named admin",
+        "@JsonIgnore on every sensitive field"
+      ]
+    }
+  ]
+}

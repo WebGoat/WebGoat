@@ -1,0 +1,25 @@
+== Mitigations
+
+*Bind to an object made for the request.* A `ProfileForm` record with only the fields a user may
+change is the clearest fix. It has no `roles`, no `membership` and no `features`, so no property
+path can reach them, and a field added to the account later isn't bindable by accident. With a
+record, Spring uses constructor binding and only reads the values the constructor needs.
+
+*If you must bind onto the entity, use an allowlist.* `binder.setAllowedFields("displayName",
+"email")` refuses every other path, nested, indexed or map-keyed. Be careful with allowlist
+wildcards: `profile*` also allows `profileAdmin`.
+
+*Test the variants, not only the name.* A regression test for an excluded field should send the
+exact name, other spellings (`ADMIN`), nested paths (`membership.tier`), list indexes (`roles[0]`,
+`roles[1]`) and map keys (`features[vetVideoCalls]`). It should then compare the whole stored
+object with the object before the request, not just the one field you thought of.
+
+*JSON bodies are a separate path.* `setDisallowedFields` and `setAllowedFields` only cover form and
+query parameter binding. A `@RequestBody PetBuddyAccount` is filled by Jackson, which ignores the
+binder completely. Use a request DTO there too. `@JsonIgnore` only helps for JSON, and only for the
+fields you remembered.
+
+*Keep the framework patched.* Even a denylist that named the exact path was not always enough:
+https://spring.io/security/cve-2026-59374[CVE-2026-59374] let malformed paths such as `roles[0]x`
+slip past `disallowedFields` patterns in Spring Framework 7.0.10 and earlier, fixed in 7.0.11. That's
+one more reason not to rely on a denylist at all.
