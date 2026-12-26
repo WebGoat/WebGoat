@@ -80,6 +80,15 @@
         "No, CNSA 2.0 requires ML-KEM-1024 and does not allow X25519",
         "No, CNSA 2.0 forbids hybrid key exchange altogether"
       ]
+    },
+    {
+      "text": "Your products now use ML-KEM and ML-DSA everywhere. Is the post-quantum migration done?",
+      "solutions": [
+        "Yes, the NIST standards are final, so no more changes are needed",
+        "Yes, for now: the assumptions behind them can age too, so replacing an algorithm must stay a normal, tested update",
+        "No, stop migrating until the new attack on lattice problems is settled",
+        "Yes, as long as every device can get the next algorithm with a reflash at a service point"
+      ]
     }
   ]
 }
