@@ -90,6 +90,18 @@ class AsciiDoctorTemplateResolverTest {
     assertThat(html("b.adoc")).contains("language nl");
   }
 
+  @Test
+  @DisplayName("a wildcard Accept-Language header falls back instead of breaking the page")
+  void wildcardAcceptLanguage() throws IOException {
+    documents.put("a.adoc", "language {lang}");
+
+    var request = new MockHttpServletRequest();
+    request.addHeader("Accept-Language", "*");
+    RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+    assertThat(html("a.adoc")).contains("language en");
+  }
+
   private String html(String name) throws IOException {
     var resource = resolver.computeTemplateResource(null, null, null, "doc:" + name, null, null);
     try (var reader = resource.reader()) {
