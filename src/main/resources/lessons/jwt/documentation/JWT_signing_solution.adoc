@@ -1,6 +1,6 @@
 === Solution
 
-The idea behind this assignment is that you can manipulate the token which might cause the server to interpret the token differently. In the beginning when JWT libraries appeared they implemented the specification to the letter meaning that the library took the algorithm specified inside the header and tried to work with it.
+The idea behind this assignment is that you can manipulate the token which might cause the server to interpret the token differently. Early JWT libraries took the algorithm from the token header and tried to work with it, although the attacker controls that header.
 
 [quote, https://tools.ietf.org/html/rfc8725#section-2.1]
 ____
