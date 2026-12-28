@@ -246,7 +246,7 @@
       <dependency>
         <groupId>com.microsoft.playwright</groupId>
         <artifactId>playwright</artifactId>
-        <version>1.64.0</version>
+        <version>1.66.1</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
