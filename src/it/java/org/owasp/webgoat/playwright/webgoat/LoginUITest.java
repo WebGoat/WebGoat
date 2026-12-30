@@ -68,6 +68,16 @@ class LoginUITest extends PlaywrightTest {
   }
 
   @Test
+  @DisplayName("the root path opens the lessons for a logged-in user")
+  void rootOpensLessons(Browser browser) {
+    var page = Authentication.tweety(browser);
+    Navigation.navigate(page, webGoatUrl(""));
+
+    assertThat(page).hasURL(Pattern.compile("/start\\.mvc"));
+    assertThat(new ShellPage(page).getLessonTitle()).isVisible();
+  }
+
+  @Test
   @DisplayName("the vulnerable test route is not opened by logging in")
   void loginDoesNotOpenTestRoute(Browser browser) {
     var page =
