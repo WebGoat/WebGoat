@@ -37,21 +37,19 @@ public class EncryptedCursorLessonUITest extends PlaywrightTest {
   void shouldSolveTheLesson() {
     // Assignment 1 (page 2)
     lessonPage.navigateTo(2);
-    lessonPage.search("plain", "", 3);
-    assertThat(lessonPage.response("plain")).containsText("Birdcage arrived damaged");
-    var cursor =
-        Pattern.compile("\"next\": \"([\\w-]+)\"")
-            .matcher(lessonPage.response("plain").textContent());
+    String answer = lessonPage.search("plain", "", 3);
+    assertThat(lessonPage.results("plain")).containsText("Birdcage arrived damaged");
+    var cursor = Pattern.compile("\"next\" ?: ?\"([\\w-]+)\"").matcher(answer);
     cursor.find();
     String text =
         new String(Base64.getUrlDecoder().decode(cursor.group(1)), StandardCharsets.UTF_8);
     lessonPage.nextPage("plain");
-    assertThat(lessonPage.response("plain")).containsText("Dog food subscription question");
+    assertThat(lessonPage.results("plain")).containsText("Dog food subscription question");
     lessonPage.submitTitle("plain", text.replaceAll(".*\"after\":\"([^\"]*)\".*", "$1"));
     assertThat(lessonPage.feedback("plain")).containsText("its title was in the cursor");
 
-    // Assignment 2 (page 5), with the script that the page shows
-    lessonPage.navigateTo(5);
+    // Assignment 2 (page 6), with the script that the page shows
+    lessonPage.navigateTo(6);
     lessonPage.saveOwnTicket(OWN_TITLE);
     assertThat(lessonPage.ownTicketMessage()).containsText("Saved as ticket 9");
     String title =
@@ -67,10 +65,11 @@ public class EncryptedCursorLessonUITest extends PlaywrightTest {
     lessonPage.submitTitle("nonce", title);
     assertThat(lessonPage.feedback("nonce")).containsText("same keystream");
 
-    // Assignment 3 (page 6), with the function that the page shows
-    lessonPage.navigateTo(6);
+    // Assignment 3 (page 7), with the function that the page shows
+    lessonPage.navigateTo(7);
     lessonPage.search("sealed", "Confidential", 1);
-    assertThat(lessonPage.response("sealed")).containsText("\"items\": []");
+    assertThat(lessonPage.results("sealed")).containsText("No tickets match your search");
+    assertThat(lessonPage.nextPageButton("sealed")).isEnabled();
     title =
         lessonPage.runScriptOnPage(
             "",
@@ -92,16 +91,16 @@ public class EncryptedCursorLessonUITest extends PlaywrightTest {
     lessonPage.submitTitle("sealed", title);
     assertThat(lessonPage.feedback("sealed")).containsText("you did not touch it");
 
-    // Assignment 4 (page 7)
-    lessonPage.navigateTo(7);
+    // Assignment 4 (page 8)
+    lessonPage.navigateTo(8);
     lessonPage.fix("AFTER_PAGE", "KEY_PER_CURSOR", "YES");
     assertThat(lessonPage.feedback("fix")).containsText("still checks permissions after");
     lessonPage.fix("IN_QUERY", "KEY_PER_CURSOR", "YES");
     assertThat(lessonPage.feedback("fix")).containsText("All test cases pass");
     assertThat(lessonPage.output("fix")).containsText("Tom cannot use your cursor");
 
-    // Quiz (page 9)
-    lessonPage.navigateTo(9);
+    // Quiz (page 10)
+    lessonPage.navigateTo(10);
     lessonPage.solveQuiz();
   }
 

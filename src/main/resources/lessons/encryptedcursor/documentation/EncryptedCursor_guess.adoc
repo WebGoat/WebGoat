@@ -1,4 +1,4 @@
-== Assignment 3: leave the encryption alone
+== Leave the encryption alone
 
 This version encrypts the cursor the right way. Every cursor has its own key, so a nonce can never
 repeat under the same key. You cannot read this cursor.
@@ -9,7 +9,7 @@ two searches with page size 1:
 * `Confidential`
 * `Something else`
 
-Both return no tickets. Look at `next`.
+Both return no tickets. Look at `next` in the Network tab, or at the *Next* button.
 
 Use that difference to find the title of the hidden ticket, one character at a time, and submit it.
 Upper and lower case do not matter. The title has only letters, digits, spaces and a colon.

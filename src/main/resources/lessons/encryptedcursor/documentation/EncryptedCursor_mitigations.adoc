@@ -46,6 +46,6 @@ With the check in the query, encryption is a second layer. If you add it:
 * https://github.com/nonce-disrespect/nonce-disrespect[Nonce-Disrespecting Adversaries], repeated
   nonces on real HTTPS servers. A repeated nonce also lets an attacker forge messages.
 * https://www.usenix.org/conference/usenixsecurity26/presentation/espiritu[Plaintext Recovery Against
-  Post-Filtering Access Control], the attack of assignment 3 on databases and search engines
+  Post-Filtering Access Control], the next-page attack on databases and search engines
 * https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html[OWASP Authorization
   Cheat Sheet]

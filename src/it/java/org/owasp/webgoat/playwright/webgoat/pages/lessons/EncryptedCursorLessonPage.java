@@ -14,19 +14,31 @@ public class EncryptedCursorLessonPage extends LessonPage {
     super(page);
   }
 
-  public Locator response(String version) {
-    return getPage().locator("#ec-search-" + version + " .ec-response");
+  /** The results that the search page shows. */
+  public Locator results(String version) {
+    return getPage().locator("#ec-search-" + version + " .ec-results-page");
   }
 
-  public void search(String version, String text, int size) {
+  /** Searches and returns the answer of the server, as the Network tab of the browser shows it. */
+  public String search(String version, String text, int size) {
     var form = getPage().locator("#ec-search-" + version);
     form.locator("[name=q]").fill(text);
     form.locator("[name=size]").fill(String.valueOf(size));
-    form.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Search")).click();
+    return getPage()
+        .waitForResponse(
+            r -> r.url().contains("/tickets/search"),
+            () ->
+                form.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Search"))
+                    .click())
+        .text();
+  }
+
+  public Locator nextPageButton(String version) {
+    return getPage().locator("#ec-search-" + version + " .ec-next");
   }
 
   public void nextPage(String version) {
-    getPage().locator("#ec-search-" + version + " .ec-next").click();
+    nextPageButton(version).click();
   }
 
   public void saveOwnTicket(String title) {

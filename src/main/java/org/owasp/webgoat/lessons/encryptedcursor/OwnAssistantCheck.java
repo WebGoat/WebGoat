@@ -88,8 +88,8 @@ public class OwnAssistantCheck {
     }
     if (guessable) {
       findings.add(
-          "An empty page with a next cursor shows that a hidden ticket matches. The attack of"
-              + " assignment 3 works.");
+          "An empty page with a next cursor shows that a hidden ticket matches. Guessing the title"
+              + " letter by letter still works.");
     }
     if (shortPage) {
       findings.add(

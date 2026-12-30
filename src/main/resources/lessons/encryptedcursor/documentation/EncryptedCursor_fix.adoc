@@ -1,4 +1,4 @@
-== Assignment 4: fix it properly
+== Fix it properly
 
 Choose the settings of the search. The helpdesk makes 1,000 cursors a second, runs on several servers
 and restarts now and then.

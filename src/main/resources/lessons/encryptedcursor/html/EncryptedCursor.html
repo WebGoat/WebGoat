@@ -13,21 +13,22 @@
     <div class="attack-container ec-panel">
         <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="ec-search" id="ec-search-plain" th:attr="data-url=@{/EncryptedCursor/plain/tickets/search}">
-            <div class="row g-2 align-items-end">
-                <div class="col-sm-6">
-                    <label class="form-label" for="ec-q-plain">Search text (<code>q</code>)</label>
-                    <input class="form-control form-control-sm" name="q" maxlength="150" autocomplete="off" id="ec-q-plain"/>
-                </div>
-                <div class="col-sm-2">
-                    <label class="form-label" for="ec-size-plain">Page size</label>
-                    <input class="form-control form-control-sm" name="size" type="number" min="1" max="10" value="3" id="ec-size-plain"/>
-                </div>
-                <div class="col-sm-4">
-                    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
-                    <button type="button" class="btn btn-secondary btn-sm ec-next" disabled>Next page</button>
-                </div>
+            <div class="ec-app-bar">
+                <span class="ec-brand"><i class="bi bi-headset" aria-hidden="true"></i> PetBuddy Support</span>
+                <span class="ec-app-title">Ticket search</span>
             </div>
-            <pre class="ec-response" aria-live="polite"></pre>
+            <div class="ec-searchbar">
+                <i class="bi bi-search ec-search-icon" aria-hidden="true"></i>
+                <input class="form-control ec-q" name="q" maxlength="150" autocomplete="off" id="ec-q-plain"
+                       placeholder="Search tickets" aria-label="Search tickets"/>
+                <label class="ec-size" for="ec-size-plain">
+                    <span>Page size</span>
+                    <input class="form-control" name="size" type="number" min="1" max="10" value="3" id="ec-size-plain"/>
+                </label>
+                <button type="submit" class="ec-btn-search">Search</button>
+            </div>
+            <div class="ec-results-page" aria-live="polite"></div>
+            <nav class="ec-pager d-none" aria-label="Result pages"></nav>
         </form>
         <form class="attack-form" id="ec-plain-form" method="POST" th:action="@{/EncryptedCursor/plain}">
             <label class="form-label" for="ec-plain-title">Title of the hidden ticket</label>
@@ -68,7 +69,12 @@
     <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_fixed.adoc}"></div>
 </div>
 
-<!-- 5. Assignment 2 -->
+<!-- 5. Why a repeated nonce is bad -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_nonce_reuse.adoc}"></div>
+</div>
+
+<!-- 6. Assignment 2 -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_nonce.adoc}"></div>
     <div class="attack-container ec-panel">
@@ -82,21 +88,22 @@
             <div class="form-text" id="ec-own-saved" aria-live="polite"></div>
         </form>
         <form class="ec-search" id="ec-search-nonce" th:attr="data-url=@{/EncryptedCursor/nonce/tickets/search}">
-            <div class="row g-2 align-items-end">
-                <div class="col-sm-6">
-                    <label class="form-label" for="ec-q-nonce">Search text (<code>q</code>)</label>
-                    <input class="form-control form-control-sm" name="q" maxlength="150" autocomplete="off" id="ec-q-nonce"/>
-                </div>
-                <div class="col-sm-2">
-                    <label class="form-label" for="ec-size-nonce">Page size</label>
-                    <input class="form-control form-control-sm" name="size" type="number" min="1" max="10" value="1" id="ec-size-nonce"/>
-                </div>
-                <div class="col-sm-4">
-                    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
-                    <button type="button" class="btn btn-secondary btn-sm ec-next" disabled>Next page</button>
-                </div>
+            <div class="ec-app-bar">
+                <span class="ec-brand"><i class="bi bi-headset" aria-hidden="true"></i> PetBuddy Support</span>
+                <span class="ec-app-title">Ticket search</span>
             </div>
-            <pre class="ec-response" aria-live="polite"></pre>
+            <div class="ec-searchbar">
+                <i class="bi bi-search ec-search-icon" aria-hidden="true"></i>
+                <input class="form-control ec-q" name="q" maxlength="150" autocomplete="off" id="ec-q-nonce"
+                       placeholder="Search tickets" aria-label="Search tickets"/>
+                <label class="ec-size" for="ec-size-nonce">
+                    <span>Page size</span>
+                    <input class="form-control" name="size" type="number" min="1" max="10" value="1" id="ec-size-nonce"/>
+                </label>
+                <button type="submit" class="ec-btn-search">Search</button>
+            </div>
+            <div class="ec-results-page" aria-live="polite"></div>
+            <nav class="ec-pager d-none" aria-label="Result pages"></nav>
         </form>
         <form class="attack-form" id="ec-nonce-form" method="POST" th:action="@{/EncryptedCursor/nonce}">
             <label class="form-label" for="ec-nonce-title">Title of the hidden ticket</label>
@@ -110,27 +117,28 @@
     </div>
 </div>
 
-<!-- 6. Assignment 3 -->
+<!-- 7. Assignment 3 -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_guess.adoc}"></div>
     <div class="attack-container ec-panel">
         <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
         <form class="ec-search" id="ec-search-sealed" th:attr="data-url=@{/EncryptedCursor/sealed/tickets/search}">
-            <div class="row g-2 align-items-end">
-                <div class="col-sm-6">
-                    <label class="form-label" for="ec-q-sealed">Search text (<code>q</code>)</label>
-                    <input class="form-control form-control-sm" name="q" maxlength="150" autocomplete="off" id="ec-q-sealed"/>
-                </div>
-                <div class="col-sm-2">
-                    <label class="form-label" for="ec-size-sealed">Page size</label>
-                    <input class="form-control form-control-sm" name="size" type="number" min="1" max="10" value="1" id="ec-size-sealed"/>
-                </div>
-                <div class="col-sm-4">
-                    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
-                    <button type="button" class="btn btn-secondary btn-sm ec-next" disabled>Next page</button>
-                </div>
+            <div class="ec-app-bar">
+                <span class="ec-brand"><i class="bi bi-headset" aria-hidden="true"></i> PetBuddy Support</span>
+                <span class="ec-app-title">Ticket search</span>
             </div>
-            <pre class="ec-response" aria-live="polite"></pre>
+            <div class="ec-searchbar">
+                <i class="bi bi-search ec-search-icon" aria-hidden="true"></i>
+                <input class="form-control ec-q" name="q" maxlength="150" autocomplete="off" id="ec-q-sealed"
+                       placeholder="Search tickets" aria-label="Search tickets"/>
+                <label class="ec-size" for="ec-size-sealed">
+                    <span>Page size</span>
+                    <input class="form-control" name="size" type="number" min="1" max="10" value="1" id="ec-size-sealed"/>
+                </label>
+                <button type="submit" class="ec-btn-search">Search</button>
+            </div>
+            <div class="ec-results-page" aria-live="polite"></div>
+            <nav class="ec-pager d-none" aria-label="Result pages"></nav>
         </form>
         <form class="attack-form" id="ec-sealed-form" method="POST" th:action="@{/EncryptedCursor/sealed}">
             <label class="form-label" for="ec-sealed-title">Title of the hidden ticket</label>
@@ -144,7 +152,7 @@
     </div>
 </div>
 
-<!-- 7. Assignment 4 -->
+<!-- 8. Assignment 4 -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_fix.adoc}"></div>
     <div class="attack-container ec-panel">
@@ -178,12 +186,12 @@
     </div>
 </div>
 
-<!-- 8. Mitigations -->
+<!-- 9. Mitigations -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_mitigations.adoc}"></div>
 </div>
 
-<!-- 9. Quiz -->
+<!-- 10. Quiz -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_quiz.adoc}"></div>
     <div class="attack-container">
