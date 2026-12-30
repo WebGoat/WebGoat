@@ -22,6 +22,10 @@ public class OpenRedirectSecureController {
   private static final Map<Integer, String> DESTINATIONS =
       Map.of(1, "/welcome.mvc", 2, "/login", 3, "/logout");
 
+  static boolean isAllowedDestination(String destination) {
+    return DESTINATIONS.containsValue(destination);
+  }
+
   @GetMapping("/OpenRedirect/safe")
   public ModelAndView safe(@RequestParam(name = "destId", defaultValue = "1") Integer destId) {
     String dest = DESTINATIONS.getOrDefault(destId, "/welcome.mvc");

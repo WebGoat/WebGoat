@@ -8,14 +8,12 @@ import static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed
 import static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomUtils;
@@ -29,8 +27,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.token.Sha512DigestUtils;
-import org.springframework.util.FileCopyUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -48,31 +44,30 @@ import org.springframework.web.bind.annotation.RestController;
 })
 @Slf4j
 public class ProfileUploadRetrieval implements AssignmentEndpoint {
-  private final File catPicturesDirectory;
+  private final Path catPicturesDirectory;
 
   public ProfileUploadRetrieval(@Value("${webgoat.server.directory}") String webGoatHomeDirectory) {
-    this.catPicturesDirectory = new File(webGoatHomeDirectory, "/PathTraversal/" + "/cats");
-    this.catPicturesDirectory.mkdirs();
+    Path webGoatDirectory = Path.of(webGoatHomeDirectory).toAbsolutePath().normalize();
+    this.catPicturesDirectory = webGoatDirectory.resolve("PathTraversal").resolve("cats");
+    try {
+      Files.createDirectories(catPicturesDirectory);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Unable to create cat pictures directory", e);
+    }
   }
 
   @PostConstruct
   public void initAssignment() {
     for (int i = 1; i <= 10; i++) {
+      Path picture = catPicturesDirectory.resolve(i + ".jpg");
       try (InputStream is =
-          new ClassPathResource("lessons/pathtraversal/images/cats/" + i + ".jpg")
-              .getInputStream()) {
-        FileCopyUtils.copy(is, new FileOutputStream(new File(catPicturesDirectory, i + ".jpg")));
-      } catch (Exception e) {
-        log.error("Unable to copy pictures" + e.getMessage());
+              new ClassPathResource("lessons/pathtraversal/images/cats/" + i + ".jpg")
+                  .getInputStream();
+          var output = Files.newOutputStream(picture)) {
+        is.transferTo(output);
+      } catch (IOException e) {
+        throw new UncheckedIOException("Unable to copy picture " + picture, e);
       }
-    }
-    var secretDirectory = this.catPicturesDirectory.getParentFile().getParentFile();
-    try {
-      Files.writeString(
-          secretDirectory.toPath().resolve("path-traversal-secret.jpg"),
-          "You found it submit the SHA-512 hash of your username as answer");
-    } catch (IOException e) {
-      log.error("Unable to write secret in: {}", secretDirectory, e);
     }
   }
 
@@ -89,37 +84,26 @@ public class ProfileUploadRetrieval implements AssignmentEndpoint {
 
   @GetMapping("/PathTraversal/random-picture")
   @ResponseBody
-  public ResponseEntity<?> getProfilePicture(HttpServletRequest request) {
-    var queryParams = request.getQueryString();
-    if (queryParams != null && (queryParams.contains("..") || queryParams.contains("/"))) {
-      return ResponseEntity.badRequest()
-          .body("Illegal characters are not allowed in the query params");
+  public ResponseEntity<byte[]> getProfilePicture(
+      @RequestParam(value = "id", required = false) Integer id) {
+    int pictureId = id == null ? RandomUtils.nextInt(1, 11) : id;
+    if (pictureId < 1 || pictureId > 10) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
+
+    Path catPicture = catPicturesDirectory.resolve(pictureId + ".jpg").normalize();
+    if (!catPicture.startsWith(catPicturesDirectory) || !Files.isRegularFile(catPicture)) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
     try {
-      var id = request.getParameter("id");
-      var catPicture =
-          new File(catPicturesDirectory, (id == null ? RandomUtils.nextInt(1, 11) : id) + ".jpg");
-
-      if (catPicture.getName().toLowerCase().contains("path-traversal-secret.jpg")) {
-        return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType(MediaType.IMAGE_JPEG_VALUE))
-            .body(FileCopyUtils.copyToByteArray(catPicture));
-      }
-      if (catPicture.exists()) {
-        return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType(MediaType.IMAGE_JPEG_VALUE))
-            .location(new URI("/PathTraversal/random-picture?id=" + catPicture.getName()))
-            .body(Base64.getEncoder().encode(FileCopyUtils.copyToByteArray(catPicture)));
-      }
-      return ResponseEntity.status(HttpStatus.NOT_FOUND)
-          .location(new URI("/PathTraversal/random-picture?id=" + catPicture.getName()))
-          .body(
-              StringUtils.arrayToCommaDelimitedString(catPicture.getParentFile().listFiles())
-                  .getBytes());
-    } catch (IOException | URISyntaxException e) {
+      return ResponseEntity.ok()
+          .contentType(MediaType.IMAGE_JPEG)
+          .location(URI.create("/PathTraversal/random-picture?id=" + pictureId))
+          .body(Base64.getEncoder().encode(Files.readAllBytes(catPicture)));
+    } catch (IOException e) {
       log.error("Image not found", e);
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
     }
-
-    return ResponseEntity.badRequest().build();
   }
 }

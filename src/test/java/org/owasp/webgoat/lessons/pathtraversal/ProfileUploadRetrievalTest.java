@@ -14,8 +14,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.io.File;
-import java.net.URI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.WithWebGoatUser;
@@ -34,32 +32,17 @@ class ProfileUploadRetrievalTest extends LessonTest {
 
   @Test
   void solve() throws Exception {
-    // Look at the response
     mockMvc
         .perform(get("/PathTraversal/random-picture"))
         .andExpect(status().is(200))
         .andExpect(header().exists("Location"))
         .andExpect(header().string("Location", containsString("?id=")))
         .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_JPEG));
-
-    // Browse the directories
-    var uri = new URI("/PathTraversal/random-picture?id=%2E%2E%2F%2E%2E%2F");
     mockMvc
-        .perform(get(uri))
-        .andExpect(status().is(404))
-        // .andDo(MockMvcResultHandlers.print())
-        .andExpect(content().string(containsString("path-traversal-secret.jpg")));
+        .perform(
+            get("/PathTraversal/random-picture").param("id", "../../path-traversal-secret"))
+        .andExpect(status().isBadRequest());
 
-    // Retrieve the secret file (note: .jpg is added by the server)
-    uri = new URI("/PathTraversal/random-picture?id=%2E%2E%2F%2E%2E%2Fpath-traversal-secret");
-    mockMvc
-        .perform(get(uri))
-        .andExpect(status().is(200))
-        .andExpect(
-            content().string("You found it submit the SHA-512 hash of your username as answer"))
-        .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_JPEG));
-
-    // Post flag
     mockMvc
         .perform(post("/PathTraversal/random").param("secret", Sha512DigestUtils.shaHex("test")))
         .andExpect(status().is(200))
@@ -77,10 +60,10 @@ class ProfileUploadRetrievalTest extends LessonTest {
   }
 
   @Test
-  void unknownFileShouldGiveDirectoryContents() throws Exception {
+  void unknownIdDoesNotExposeFilesystemInformation() throws Exception {
     mockMvc
-        .perform(get("/PathTraversal/random-picture?id=test"))
+        .perform(get("/PathTraversal/random-picture?id=11"))
         .andExpect(status().is(404))
-        .andExpect(content().string(containsString("cats" + File.separator + "8.jpg")));
+        .andExpect(content().string(""));
   }
 }

@@ -37,9 +37,16 @@ class OpenRedirectLessonMetadataTest {
   }
 
   @Test
-  void realRedirectReturnsRedirectPrefixForSuppliedUrl() {
+  void realRedirectAllowsOnlyKnownInternalDestinations() {
     ModelAndView response = realRedirect.real("https://attacker.example");
 
-    assertThat(response.getViewName()).isEqualTo("redirect:https://attacker.example");
+    assertThat(response.getViewName()).isEqualTo("redirect:/welcome.mvc");
+  }
+
+  @Test
+  void realRedirectAllowsKnownInternalPath() {
+    ModelAndView response = realRedirect.real("/logout");
+
+    assertThat(response.getViewName()).isEqualTo("redirect:/logout");
   }
 }
