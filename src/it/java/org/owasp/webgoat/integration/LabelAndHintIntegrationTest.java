@@ -131,6 +131,7 @@ public class LabelAndHintIntegrationTest extends IntegrationTest {
             "HiddenInstructions",
             "FileIdentity",
             "MassAssignment",
+            "SessionFixation",
             "McpConfigTrust",
             "AudienceConfusion",
             "GreenBuildOpenDoor",

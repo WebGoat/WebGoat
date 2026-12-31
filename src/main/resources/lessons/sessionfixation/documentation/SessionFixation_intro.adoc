@@ -1,0 +1,23 @@
+== A session ID the attacker already knows
+
+When you sign in to a web application, the server creates a session and gives your browser a session
+ID. Every later request carries that ID, and the server uses it to find the session on its side. If
+an attacker can make you use a session ID that the attacker already knows *before* you sign in, your
+login lands in that session. The attacker then sends a request with the same ID and is signed in as
+you. This is *session fixation*.
+
+It is not the same as session hijacking. In the Hijack a Session lesson the attacker guesses or
+steals the ID of a session that is already signed in. Here the attacker does not guess anything: the
+server hands out the ID, the attacker passes it on, and the victim's own login makes it valuable.
+
+For this attack to work, two things usually have to be true:
+
+* The application accepts a session ID from a place the attacker can control, such as a link
+  (`?sid=...`) or a hidden form field.
+* The application keeps the same session ID when the victim signs in.
+
+The portal in this lesson makes both mistakes, so you can perform the attack step by step and then
+choose the fix.
+
+NOTE: The portal is a simulation with its own login and session store. It does not use your WebGoat
+login or the real `JSESSIONID` cookie, and nothing you paste into it changes your WebGoat session.

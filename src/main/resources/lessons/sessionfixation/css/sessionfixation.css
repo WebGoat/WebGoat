@@ -1,0 +1,35 @@
+.sf-panel label {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.sf-panel .form-check-label {
+    margin-top: 0;
+    font-weight: normal;
+}
+
+.sf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.75rem 0;
+}
+
+.sf-sid-input {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.875rem;
+}
+
+.sf-browser {
+    max-width: 36rem;
+}
+
+.sf-browser-bar {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.875rem;
+}
+
+.sf-browser code {
+    word-break: break-all;
+}

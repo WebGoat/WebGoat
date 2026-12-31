@@ -1,0 +1,57 @@
+== Close both halves
+
+The attack worked because the portal accepted an ID the attacker supplied and then kept that ID after
+Alice signed in. Both halves need attention.
+
+=== 1. Issue a new session ID at login
+
+The portal kept the old session and only added Alice to it:
+
+[source,java]
+----
+Session session = store.find(request.getParameter("sid"));
+if (passwordMatches) {
+  session.signIn(user);
+}
+----
+
+A login must not continue an anonymous session that the attacker may know. Replace the session and
+its ID, and copy only what the new session needs:
+
+[source,java]
+----
+if (passwordMatches) {
+  request.changeSessionId();
+}
+----
+
+With the Servlet API, `HttpServletRequest.changeSessionId()` gives the current session a new ID.
+Invalidating the old session and creating a new one works too. Frameworks usually do this for you:
+Spring Security's default session fixation protection uses `changeSessionId`. Check that the
+protection is enabled, and do not turn it off. Renew the session ID again when privileges change,
+and invalidate the session on logout.
+
+=== 2. Do not accept session IDs from places the attacker controls
+
+If the server only accepts a session ID from a cookie it issued, a link cannot plant a session. Do
+not read session IDs from URL parameters, hidden fields or request bodies. Set `HttpOnly`, `Secure`
+and `SameSite` on the session cookie as well.
+
+In the Servlet API, the container takes the session ID from its own cookie.
+`request.getRequestedSessionId()` only reports the ID the client sent; it does not select a session.
+If you keep your own sessions, as the simulated portal does, generate the ID on the server and
+ignore any ID that arrives with the request.
+
+=== What does not fix it
+
+* *Longer random session IDs.* They make guessing harder, which helps against hijacking. In fixation
+  the attacker does not guess: the server gives the attacker the ID in step 1. The victim's login
+  still has to replace that ID.
+* *Encrypting the ID in the URL.* The victim does not need to read the ID. The attacker can send the
+  same link value again; if the server still accepts an ID from the URL and keeps it after login,
+  encryption changes nothing.
+* *Cookie flags alone.* `HttpOnly`, `Secure` and `SameSite` are important, but they do not rotate the
+  ID at login. And if the server accepts an ID from the URL, the cookie flags are not what decides
+  which session is used.
+
+*Choose every change below that stops this attack.*
