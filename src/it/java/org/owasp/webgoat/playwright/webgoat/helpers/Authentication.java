@@ -127,7 +127,8 @@ public class Authentication {
             .set("password", user.password())
             .set("matchingPassword", user.password())
             .set("agree", "agree");
-    var response = request.post(webGoatUrl("register.mvc"), RequestOptions.create().setForm(form));
+    var response = Navigation.request(
+            () -> request.post(webGoatUrl("register.mvc"), RequestOptions.create().setForm(form)));
     if (!response.ok()) {
       throw new IllegalStateException(
           "Cannot register %s: HTTP %d".formatted(user.name(), response.status()));
@@ -136,11 +137,13 @@ public class Authentication {
 
   private static void chooseEveryLesson(APIRequestContext request) {
     var response =
-        request.put(
-            webGoatUrl("service/tracks/current"),
-            RequestOptions.create()
-                .setHeader("Content-Type", "application/json")
-                .setData("{\"track\":null}"));
+        Navigation.request(
+            () ->
+                request.put(
+                    webGoatUrl("service/tracks/current"),
+                    RequestOptions.create()
+                        .setHeader("Content-Type", "application/json")
+                        .setData("{\"track\":null}")));
     if (!response.ok()) {
       throw new IllegalStateException("Cannot pick every lesson: HTTP " + response.status());
     }
@@ -149,7 +152,7 @@ public class Authentication {
   /** Post the login form. A failed login redirects back to the login page. */
   private static void logIn(APIRequestContext request, String url, User user) {
     var form = FormData.create().set("username", user.name()).set("password", user.password());
-    var response = request.post(url, RequestOptions.create().setForm(form));
+    var response = Navigation.request(() -> request.post(url, RequestOptions.create().setForm(form)));
     if (!response.ok() || response.url().contains("/login")) {
       throw new IllegalStateException("Cannot log in as %s at %s".formatted(user.name(), url));
     }
