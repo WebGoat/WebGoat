@@ -96,6 +96,46 @@ class MailboxControllerTest extends LessonTest {
   }
 
   @Test
+  public void mailboxShouldRenderMailFromSenderWithoutDomain() throws Exception {
+    // The mailbox page itself says the domain can be anything, and POST /mail accepts a sender
+    // without one. Showing such a mail must not break the page.
+    Email email =
+        Email.builder()
+            .contents("This is a test mail")
+            .recipient("test1234@webgoat.org")
+            .sender("hacker")
+            .title("Sender without a domain")
+            .time(LocalDateTime.now())
+            .build();
+    Mockito.when(mailbox.findByRecipientOrderByTimeDesc("test1234"))
+        .thenReturn(Lists.newArrayList(email));
+
+    this.mockMvc
+        .perform(get("/mail").principal(user("test1234")))
+        .andExpect(status().isOk())
+        // the sender column of the inbox, not the full address in the opened mail
+        .andExpect(content().string(containsString("<span class=\"mail-sender\">hacker</span>")));
+  }
+
+  @Test
+  public void mailboxShouldRenderMailWithoutSenderAndContents() throws Exception {
+    // POST /mail takes the mail as JSON, so both fields can be absent.
+    Email email =
+        Email.builder()
+            .recipient("test1234@webgoat.org")
+            .title("Almost empty mail")
+            .time(LocalDateTime.now())
+            .build();
+    Mockito.when(mailbox.findByRecipientOrderByTimeDesc("test1234"))
+        .thenReturn(Lists.newArrayList(email));
+
+    this.mockMvc
+        .perform(get("/mail").principal(user("test1234")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("Almost empty mail")));
+  }
+
+  @Test
   public void countShouldReturnNumberOfUnreadEmailsForCurrentUser() throws Exception {
     Mockito.when(mailbox.countByRecipientAndReadFalse("test1234")).thenReturn(1);
 
