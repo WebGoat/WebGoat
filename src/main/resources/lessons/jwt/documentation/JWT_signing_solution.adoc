@@ -1,6 +1,6 @@
 === Solution
 
-The idea behind this assignment is that you can manipulate the token which might cause the server to interpret the token differently. In the beginning when JWT libraries appeared they implemented the specification to the letter meaning that the library took the algorithm specified inside the header and tried to work with it.
+The idea behind this assignment is that you can manipulate the token which might cause the server to interpret the token differently. Early JWT libraries took the algorithm from the token header and tried to work with it, although the attacker controls that header.
 
 [quote, https://tools.ietf.org/html/rfc8725#section-2.1]
 ____
@@ -49,7 +49,7 @@ Decoding the token gives:
 }
 ----
 
-We can change the `admin` claim to `false` but then signature will become invalid. How do we end up with a valid signature?
+We can change the `admin` claim to `true` but then the signature will become invalid. How do we end up with a valid signature?
 Looking at the https://tools.ietf.org/html/rfc7519#section-6.1[RFC specification] `alg: none` is a valid choice and gives an unsecured JWT.
 Let's change our token:
 

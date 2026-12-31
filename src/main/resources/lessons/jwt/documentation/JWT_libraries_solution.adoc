@@ -28,6 +28,17 @@ You see we set the signing key with `setSigningKey` the library still skips the 
 
 It is not only limited to the traditional `alg: none` attack, but it also works with the `alg: HS256`.
 
+=== Whose fault is it?
+
+Library developers often point to the authors of the specification, and the authors point back to the libraries. Both have a point.
+https://datatracker.ietf.org/doc/html/rfc7519#section-8[RFC 7519] requires every JWT implementation to support `none`, which makes this mistake easy to make. But https://datatracker.ietf.org/doc/html/rfc7518#section-3.6[RFC 7518] forbids implementations to accept unsigned tokens by default. The application has to ask for it.
+A library that receives a key and still accepts an unsigned token breaks that rule.
+
+It still happens. In 2026 the JavaScript library `expo-jwt` turned out to skip the signature check for `alg: none`, even when the caller passed a key (https://www.cve.org/CVERecord?id=CVE-2026-143977[CVE-2026-143977], fixed in version 1.8.3).
+The IETF is working on https://datatracker.ietf.org/doc/draft-ietf-jose-deprecate-none-rsa15/[a change to the specification] that no longer requires support for `none`.
+
+Whoever is to blame, the application must decide which algorithm it accepts, never the token.
+
 === Conclusion
 
 
