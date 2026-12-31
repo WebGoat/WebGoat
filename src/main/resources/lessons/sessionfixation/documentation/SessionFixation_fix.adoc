@@ -9,10 +9,9 @@ The portal kept the old session and only added Alice to it:
 
 [source,java]
 ----
-// vulnerable
 Session session = store.find(request.getParameter("sid"));
 if (passwordMatches) {
-  session.signIn(user);            // same ID before and after login
+  session.signIn(user);
 }
 ----
 
@@ -21,10 +20,8 @@ its ID, and copy only what the new session needs:
 
 [source,java]
 ----
-// fixed
 if (passwordMatches) {
-  request.changeSessionId();       // or invalidate the old session and create a new one
-  // store the authenticated user in the session
+  request.changeSessionId();
 }
 ----
 

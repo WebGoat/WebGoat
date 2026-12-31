@@ -13,15 +13,6 @@ import org.owasp.webgoat.container.lessons.Initializable;
 import org.owasp.webgoat.container.users.WebGoatUser;
 import org.springframework.stereotype.Component;
 
-/**
- * The simulated support portal of the lesson, with its own login and its own session store. It is
- * deliberately vulnerable to session fixation: it accepts any session ID from the request and keeps
- * that ID when the victim signs in. Everything here belongs to the lesson; WebGoat's own login and
- * JSESSIONID are not involved.
- *
- * <p>Every WebGoat user gets a separate portal with a bounded number of sessions, so learners
- * cannot reach each other's simulated sessions and the store cannot grow without limit.
- */
 @Component
 public class SessionFixationPortal implements Initializable {
 
@@ -59,7 +50,6 @@ public class SessionFixationPortal implements Initializable {
     portals.remove(user.getUsername());
   }
 
-  /** The simulated portal of one learner. Its methods are serialized by the instance lock. */
   static final class Portal {
 
     private final SecureRandom random = new SecureRandom();
@@ -78,10 +68,6 @@ public class SessionFixationPortal implements Initializable {
       return id;
     }
 
-    /**
-     * The vulnerable login: the portal looks up the session with the ID from the request, keeps that
-     * session and adds the victim to it. It never replaces the session ID.
-     */
     synchronized LoginResult loginAsVictim(String suppliedId) {
       String id = clean(suppliedId);
       if (id.isEmpty()) {
@@ -98,7 +84,6 @@ public class SessionFixationPortal implements Initializable {
       return new LoginResult(LoginOutcome.SIGNED_IN, id);
     }
 
-    /** Opens the portal with the session ID from the request, as the vulnerable app does. */
     synchronized PortalResult openPortal(String suppliedId) {
       String id = clean(suppliedId);
       if (id.isEmpty()) {

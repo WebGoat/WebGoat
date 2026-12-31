@@ -2,12 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <link rel="stylesheet" type="text/css" th:href="@{/lesson_css/sessionfixation.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
 
-<!-- 1. Introduction -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_intro.adoc}"></div>
 </div>
 
-<!-- 2. The attack -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_attack.adoc}"></div>
 
@@ -51,7 +49,6 @@
     </div>
 </div>
 
-<!-- 3. The fix -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_fix.adoc}"></div>
     <div class="attack-container sf-panel">
@@ -90,7 +87,6 @@
     </div>
 </div>
 
-<!-- 4. Quiz -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_quiz.adoc}"></div>
     <div class="attack-container">

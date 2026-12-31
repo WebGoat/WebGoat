@@ -6,7 +6,6 @@ package org.owasp.webgoat.lessons.sessionfixation;
 
 import static org.springframework.web.util.HtmlUtils.htmlEscape;
 
-/** Renders the pages of the simulated portal. Everything shown comes from this lesson only. */
 final class PortalView {
 
   private PortalView() {}

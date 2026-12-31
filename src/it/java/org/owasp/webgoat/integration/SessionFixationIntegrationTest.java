@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** Solves the "Session Fixation" lesson over REST and checks the simulated portal. */
 class SessionFixationIntegrationTest extends IntegrationTest {
 
   private static final Pattern SESSION_ID =

@@ -17,11 +17,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Choose the changes that stop the attack. Right: A (issue a new session ID at login) and B (accept
- * session IDs only from a cookie the server issued). C only stops guessing, D hides the ID from the
- * wrong person, E does not rotate the ID or stop URL planting, and F keeps the flaw.
- */
 @RestController
 @AssignmentHints({"sessionfixation.fix.hint1", "sessionfixation.fix.hint2"})
 public class SessionFixationFixAssignment implements AssignmentEndpoint {

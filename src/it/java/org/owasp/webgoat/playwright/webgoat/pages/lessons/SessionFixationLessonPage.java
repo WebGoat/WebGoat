@@ -15,7 +15,6 @@ public class SessionFixationLessonPage extends LessonPage {
     super(page);
   }
 
-  /** Opens the simulated portal without signing in and reads the anonymous session ID. */
   public void startSession() {
     getPage().locator("#sf-start-form button[type='submit']").click();
   }

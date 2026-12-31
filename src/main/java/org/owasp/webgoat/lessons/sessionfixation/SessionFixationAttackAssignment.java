@@ -19,11 +19,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * The attack has three steps: get an anonymous session ID, let the victim sign in with that ID, and
- * come back with the same ID. Only reaching the victim's page solves the assignment, so the tracked
- * mapping is the portal step.
- */
 @RestController
 @AssignmentHints({
   "sessionfixation.attack.hint1",
