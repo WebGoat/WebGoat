@@ -34,7 +34,30 @@ export const PollInterval = Object.freeze({
   MAILBOX_MS: 3000,
 });
 
+/**
+ * Numbers the requests for the same data. One change on the server can start
+ * several requests, and their answers can arrive in another order. Without
+ * this, an old answer that arrives last replaces the new one, and nothing
+ * loads the data again until the next change.
+ */
+class LatestAnswer {
+  #asked = 0;
+  #shown = 0;
+
+  /** @returns {() => boolean} call it with the answer: `false` when a newer answer was already used */
+  ask() {
+    const number = ++this.#asked;
+    return () => {
+      if (number < this.#shown) return false;
+      this.#shown = number;
+      return true;
+    };
+  }
+}
+
 export class ServerSync {
+  #menuAnswers = new LatestAnswer();
+  #progressAnswers = new LatestAnswer();
   #api;
   #store;
   /** @type {() => Promise<void>} */
@@ -135,9 +158,10 @@ export class ServerSync {
   }
 
   async refreshMenu() {
+    const isLatest = this.#menuAnswers.ask();
     /** @type {MenuItemDto[]} */
     const dtos = await this.#api.json(Endpoint.MENU).catch(() => null);
-    if (!dtos) return;
+    if (!dtos || !isLatest()) return;
     const menu = Object.freeze(dtos.map((dto) => MenuCategory.fromDto(dto, t)));
     if (menuSignature(menu) !== menuSignature(this.#store.state.menu)) this.#store.set({ menu });
   }
@@ -145,10 +169,11 @@ export class ServerSync {
   async refreshProgress() {
     const name = this.#store.state.lesson?.name;
     if (!name) return;
+    const isLatest = this.#progressAnswers.ask();
     /** @type {LessonOverviewDto[]} */
     const overview = await this.#api.json(Endpoint.lessonOverview(name)).catch(() => null);
     const { lesson, progress } = this.#store.state;
-    if (!overview || lesson?.name !== name) return;
+    if (!overview || lesson?.name !== name || !isLatest()) return;
     const next = Progress.fromOverview(name, overview);
     if (!progress || !progress.equals(next)) this.#store.set({ progress: next });
   }
@@ -161,11 +186,13 @@ export class ServerSync {
 
   /** @param {MailboxView} mailbox */
   watchMailbox(mailbox) {
+    const answers = new LatestAnswer();
     const refresh = async () => {
+      const isLatest = answers.ask();
       const response = await fetch(mailbox.countUrl, { credentials: 'same-origin' }).catch(() => null);
       /** @type {{ count: number } | null} */
       const data = response?.ok ? await response.json() : null;
-      mailbox.showCount(data?.count ?? 0);
+      if (isLatest()) mailbox.showCount(data?.count ?? 0);
     };
     this.#refreshMailbox = refresh;
     void refresh();
