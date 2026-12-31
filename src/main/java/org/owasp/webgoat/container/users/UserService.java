@@ -6,13 +6,11 @@ package org.owasp.webgoat.container.users;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
-import org.flywaydb.core.Flyway;
+import org.owasp.webgoat.container.LessonSchemas;
 import org.owasp.webgoat.container.lessons.Initializable;
 import org.owasp.webgoat.container.mailbox.Email;
 import org.owasp.webgoat.container.mailbox.MailboxRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -23,8 +21,7 @@ public class UserService implements UserDetailsService {
 
   private final UserRepository userRepository;
   private final UserProgressRepository userTrackerRepository;
-  private final JdbcTemplate jdbcTemplate;
-  private final Function<String, Flyway> flywayLessons;
+  private final LessonSchemas lessonSchemas;
   private final List<Initializable> lessonInitializables;
   private final MailboxRepository mailboxRepository;
 
@@ -49,7 +46,7 @@ public class UserService implements UserDetailsService {
     if (!userAlreadyExists) {
       userTrackerRepository.save(
           new UserProgress(username)); // if user previously existed it will not get another tracker
-      createLessonsForUser(webGoatUser);
+      lessonSchemas.create(username);
       sendWelcomeEmail(username);
     }
   }
@@ -64,18 +61,7 @@ public class UserService implements UserDetailsService {
       userTrackerRepository.save(new UserProgress(username));
     }
     // Resetting a lesson also creates the schema, so an account from an older version can have it
-    if (!lessonSchemaExists(username)) {
-      createLessonsForUser(webGoatUser);
-    }
-  }
-
-  private boolean lessonSchemaExists(String username) {
-    var schemas =
-        jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?",
-            Integer.class,
-            username);
-    return schemas != null && schemas > 0;
+    lessonSchemas.createIfMissing(username);
   }
 
   private void sendWelcomeEmail(String username) {
@@ -96,11 +82,6 @@ public class UserService implements UserDetailsService {
                     + "The WebGoat team")
             .build();
     mailboxRepository.save(welcome);
-  }
-
-  private void createLessonsForUser(WebGoatUser webGoatUser) {
-    jdbcTemplate.execute("CREATE SCHEMA \"" + webGoatUser.getUsername() + "\" authorization dba");
-    flywayLessons.apply(webGoatUser.getUsername()).migrate();
   }
 
   public List<WebGoatUser> getAllUsers() {

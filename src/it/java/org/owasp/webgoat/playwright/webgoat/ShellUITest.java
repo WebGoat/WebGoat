@@ -44,6 +44,10 @@ class ShellUITest extends PlaywrightTest {
   private static final LessonName HTTP_BASICS = new LessonName("HttpBasics");
   private static final LessonName INSECURE_LOGIN = new LessonName("InsecureLogin");
 
+  private static void json(Route route, String body) {
+    route.fulfill(new Route.FulfillOptions().setContentType("application/json").setBody(body));
+  }
+
   @Nested
   @DisplayName("Navigation")
   class Navigation {
@@ -632,10 +636,6 @@ class ShellUITest extends PlaywrightTest {
       assertThat(shell.getHintContent()).hasText("Look at the content type");
     }
 
-    private static void json(Route route, String body) {
-      route.fulfill(new Route.FulfillOptions().setContentType("application/json").setBody(body));
-    }
-
     @Test
     @DisplayName("resetting a lesson clears feedback, output and progress")
     void resetLesson(Browser browser) {
@@ -733,6 +733,44 @@ class ShellUITest extends PlaywrightTest {
 
       // Answered outside the page, as with curl or ZAP.
       assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), ANSWER)).isOK();
+      assertThat(page.locator(".attack-link.solved-true")).hasText("2");
+    }
+
+    @Test
+    @DisplayName("an old answer that arrives late does not undo a newer one")
+    void lateAnswer(Browser browser) {
+      var shell = new ShellPage(Authentication.tweety(browser));
+      shell.resetLesson(HTTP_BASICS);
+      var page = shell.getPage();
+      List<String> requests = new CopyOnWriteArrayList<>();
+      page.onRequest(
+          request -> {
+            if (POLLED.matcher(request.url()).matches()) requests.add(request.url());
+          });
+      shell.open(HTTP_BASICS);
+      waitUntilQuiet(page, requests);
+
+      // Hold the first question about the progress; its answer is from before the assignment was solved.
+      var overview = Pattern.compile(".*/service/lessonoverview\\.mvc/.*");
+      var notSolved =
+          page.request().get(webGoatUrl("service/lessonoverview.mvc/HttpBasics")).text();
+      List<Route> held = new CopyOnWriteArrayList<>();
+      page.route(
+          overview,
+          route -> {
+            if (held.isEmpty()) held.add(route);
+            else route.resume();
+          });
+      var wrong = RequestOptions.create().setForm(FormData.create().set("person", ""));
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), wrong)).isOK();
+      page.waitForCondition(() -> held.size() == 1);
+
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), ANSWER)).isOK();
+      assertThat(page.locator(".attack-link.solved-true")).hasText("2");
+
+      page.waitForResponse(overview, () -> json(held.getFirst(), notSolved));
+      // Give the page time to use the answer.
+      page.waitForTimeout(500);
       assertThat(page.locator(".attack-link.solved-true")).hasText("2");
     }
 

@@ -8,15 +8,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.function.Function;
 import org.assertj.core.api.Assertions;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.owasp.webgoat.container.mailbox.MailboxRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.owasp.webgoat.container.LessonSchemas;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
@@ -24,8 +22,7 @@ class UserServiceTest {
 
   @Mock private UserRepository userRepository;
   @Mock private UserProgressRepository userTrackerRepository;
-  @Mock private JdbcTemplate jdbcTemplate;
-  @Mock private Function<String, Flyway> flywayLessons;
+  @Mock private LessonSchemas lessonSchemas;
   @Mock private MailboxRepository mailboxRepository;
 
   @Test
@@ -35,8 +32,7 @@ class UserServiceTest {
         new UserService(
             userRepository,
             userTrackerRepository,
-            jdbcTemplate,
-            flywayLessons,
+            lessonSchemas,
             List.of(),
             mailboxRepository);
     Assertions.assertThatThrownBy(() -> userService.loadUserByUsername("unknown"))

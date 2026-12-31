@@ -4,9 +4,13 @@
  */
 package org.owasp.webgoat.playwright.webgoat.helpers;
 
+import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.Response;
+import java.time.Duration;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
 
 /**
  * Opens a page, and opens it again when Windows reports {@code net::ERR_NO_BUFFER_SPACE}.
@@ -18,6 +22,7 @@ import com.microsoft.playwright.Response;
 public final class Navigation {
 
   private static final String NO_BUFFER_SPACE = "net::ERR_NO_BUFFER_SPACE";
+  private static final String NO_FREE_PORT = "connect EADDRINUSE";
   private static final int ATTEMPTS = 3;
 
   private Navigation() {}
@@ -36,6 +41,25 @@ public final class Navigation {
         }
         System.out.printf("%s while opening %s, attempt %d of %d%n", NO_BUFFER_SPACE, url, attempt, ATTEMPTS);
         page.waitForTimeout(500L * attempt);
+      }
+    }
+  }
+
+  /**
+   * Sends a request, and sends it again when Windows has no free local port for the connection
+   * ({@code connect EADDRINUSE}). The request has not reached the server then, so it is safe to
+   * send a POST again.
+   */
+  public static APIResponse request(Supplier<APIResponse> request) {
+    for (int attempt = 1; ; attempt++) {
+      try {
+        return request.get();
+      } catch (PlaywrightException e) {
+        if (attempt == ATTEMPTS || e.getMessage() == null || !e.getMessage().contains(NO_FREE_PORT)) {
+          throw e;
+        }
+        System.out.printf("%s, attempt %d of %d%n", NO_FREE_PORT, attempt, ATTEMPTS);
+        LockSupport.parkNanos(Duration.ofMillis(500L * attempt).toNanos());
       }
     }
   }
