@@ -1,0 +1,17 @@
+== The vulnerable portal
+
+The portal is a small support site. It keeps a list of sessions in memory, keyed by a random session
+ID. A session starts anonymous. When a user signs in, the portal adds the user to the session it
+found by the ID from the request.
+
+You play the attacker. The victim is Alice, who has an account on the same portal. The three forms
+on this page stand in for the two browsers:
+
+. *Get a session ID.* Open the portal without signing in. The portal creates an anonymous session and
+  shows its ID.
+. *Send the link.* Copy that ID into the link you send Alice. The second form stands in for Alice's
+  browser: it carries the ID from the link into the portal's login and signs Alice in.
+. *Come back with the same ID.* Open the portal with the same ID from your own browser. You never
+  asked for a new session, so the portal looks up the session Alice authenticated.
+
+The goal is to reach Alice's account page in step 3.

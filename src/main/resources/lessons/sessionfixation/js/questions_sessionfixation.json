@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "Why does the attack on the portal work?",
+      "solutions": [
+        "The attacker guesses Alice's password.",
+        "The attacker plants a session ID obtained before Alice signs in, and the portal keeps using that ID after her login.",
+        "The attacker steals Alice's session cookie after she signs in.",
+        "The portal generates session IDs that are too short."
+      ]
+    },
+    {
+      "text": "What should a server do with the session ID when a user signs in?",
+      "solutions": [
+        "Keep it, so the user's open tabs keep working.",
+        "Encrypt it and put it in the URL.",
+        "Issue a new, server-generated session ID and invalidate the old session.",
+        "Store it in a hidden form field."
+      ]
+    },
+    {
+      "text": "Why should a server refuse a session ID that arrives in a URL parameter?",
+      "solutions": [
+        "URL parameters can only hold eight characters.",
+        "It lets an attacker plant a session ID in a link, and session IDs in URLs leak through browser history, logs and Referer headers.",
+        "Browsers do not send cookies when a URL has a query string.",
+        "It makes every page load slower."
+      ]
+    },
+    {
+      "text": "How is session fixation different from session hijacking?",
+      "solutions": [
+        "Fixation is about guessing a predictable ID; hijacking is about planting an ID.",
+        "They are two names for the same attack.",
+        "Fixation makes the victim authenticate an ID the attacker already knows; hijacking steals an ID that is already authenticated.",
+        "Hijacking only works against HTTPS sites."
+      ]
+    }
+  ]
+}

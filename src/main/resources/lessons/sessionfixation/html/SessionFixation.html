@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/sessionfixation.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+
+<!-- 1. Introduction -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_intro.adoc}"></div>
+</div>
+
+<!-- 2. The attack -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_attack.adoc}"></div>
+
+    <div class="attack-container sf-panel">
+        <h3 class="h5">Step 1: Get a session ID</h3>
+        <p class="text-body-secondary">Open the portal without signing in. It creates an anonymous session.</p>
+        <form class="attack-form" id="sf-start-form" method="POST" th:action="@{/SessionFixation/start}">
+            <button type="submit" class="btn btn-primary">Open the portal</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+
+    <div class="attack-container sf-panel">
+        <h3 class="h5">Step 2: Send the link and let Alice sign in</h3>
+        <p class="text-body-secondary">Paste the session ID into the link you send to Alice. The form stands in for Alice's browser.</p>
+        <form class="attack-form" id="sf-victim-form" method="POST" th:action="@{/SessionFixation/victim/login}">
+            <label for="sf-victim-sid" class="form-label">Session ID in the link</label>
+            <input id="sf-victim-sid" class="form-control sf-sid-input" name="sid" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the session ID"/>
+            <div class="sf-actions">
+                <button type="submit" class="btn btn-primary">Send link and sign Alice in</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+
+    <div class="attack-container sf-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <h3 class="h5">Step 3: Come back with the same ID</h3>
+        <p class="text-body-secondary">Now open the portal from your own browser with the same session ID.</p>
+        <form class="attack-form" id="sf-portal-form" method="POST" th:action="@{/SessionFixation/portal}">
+            <label for="sf-portal-sid" class="form-label">Session ID</label>
+            <input id="sf-portal-sid" class="form-control sf-sid-input" name="sid" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the same session ID"/>
+            <div class="sf-actions">
+                <button type="submit" class="btn btn-primary">Open the portal</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. The fix -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_fix.adoc}"></div>
+    <div class="attack-container sf-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="sf-fix-form" method="POST" th:action="@{/SessionFixation/fix}">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="A" id="sf-fix-a"/>
+                <label class="form-check-label" for="sf-fix-a">A: issue a new, server-generated session ID when the user signs in, and invalidate the old session</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="B" id="sf-fix-b"/>
+                <label class="form-check-label" for="sf-fix-b">B: accept a session ID only from a cookie the server issued; ignore session IDs in URLs and form fields</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="C" id="sf-fix-c"/>
+                <label class="form-check-label" for="sf-fix-c">C: use longer, random session IDs so the attacker cannot guess them</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="D" id="sf-fix-d"/>
+                <label class="form-check-label" for="sf-fix-d">D: encrypt the session ID in the link so the victim cannot read it</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="E" id="sf-fix-e"/>
+                <label class="form-check-label" for="sf-fix-e">E: add <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Lax</code> to the session cookie, and leave everything else as it is</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fix" value="F" id="sf-fix-f"/>
+                <label class="form-check-label" for="sf-fix-f">F: keep the same session ID before and after login, so open pages keep working</label>
+            </div>
+            <div class="sf-actions">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 4. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/sessionfixation/documentation/SessionFixation_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/SessionFixation/quiz}" role="form">
+                <div class="quiz" data-quiz="sessionfixation"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+</html>
