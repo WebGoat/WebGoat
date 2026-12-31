@@ -8,11 +8,10 @@ import org.owasp.webgoat.container.events.ShellEvent;
 import org.owasp.webgoat.container.events.ShellEvents;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flywaydb.core.Flyway;
 import org.owasp.webgoat.container.CurrentUser;
+import org.owasp.webgoat.container.LessonSchemas;
 import org.owasp.webgoat.container.lessons.Initializable;
 import org.owasp.webgoat.container.lessons.LessonName;
 import org.owasp.webgoat.container.session.Course;
@@ -31,7 +30,7 @@ public class RestartLessonService {
 
   private final Course course;
   private final UserProgressUpdater userProgressUpdater;
-  private final Function<String, Flyway> flywayLessons;
+  private final LessonSchemas lessonSchemas;
   private final List<Initializable> lessonsToInitialize;
   private final ShellEvents shellEvents;
 
@@ -46,11 +45,7 @@ public class RestartLessonService {
 
     synchronized (resets.computeIfAbsent(user.getUsername(), u -> new Object())) {
       userProgressUpdater.update(user.getUsername(), progress -> progress.reset(lesson));
-
-      var flyway = flywayLessons.apply(user.getUsername());
-      flyway.clean();
-      flyway.migrate();
-
+      lessonSchemas.reset(user.getUsername());
       lessonsToInitialize.forEach(i -> i.initialize(user));
     }
     shellEvents.publish(user.getUsername(), ShellEvent.PROGRESS);
