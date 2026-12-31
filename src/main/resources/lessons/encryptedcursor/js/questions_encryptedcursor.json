@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "text": "Why did the first cursor contain the title of a hidden ticket?",
+      "solutions": [
+        "Base64url is a weak form of encryption",
+        "The database sorted the tickets in the wrong order",
+        "The cursor was made from the last fetched ticket, before the permission check removed it",
+        "The page size was too small"
+      ]
+    },
+    {
+      "text": "Two AES-GCM messages have the same key and the same nonce. You know the text of one of them. What can you do?",
+      "solutions": [
+        "Read the other one, as far as your known text is long",
+        "Nothing, because each message has its own authentication tag",
+        "Calculate the AES key",
+        "Only see that both messages have the same length"
+      ]
+    },
+    {
+      "text": "A service uses one AES-GCM key with random nonces of 12 bytes. When is that a problem?",
+      "solutions": [
+        "Always, because a random nonce is never safe",
+        "Only when an attacker knows the nonce",
+        "Never, because 12 random bytes cannot repeat",
+        "When it comes near 2^32 messages with that key"
+      ]
+    },
+    {
+      "text": "The cursor is encrypted perfectly. How could you still find the hidden title?",
+      "solutions": [
+        "By changing the cursor until the server accepts it",
+        "An empty page with a next cursor shows that a hidden ticket matches the search",
+        "The nonce is sent together with the cursor",
+        "By asking for a larger page"
+      ]
+    },
+    {
+      "text": "Which change removes the cause of the leak?",
+      "solutions": [
+        "A new key for every cursor",
+        "A cursor that works only for one user",
+        "The permission check in the query, before the limit",
+        "A cursor that expires after five minutes"
+      ]
+    }
+  ]
+}

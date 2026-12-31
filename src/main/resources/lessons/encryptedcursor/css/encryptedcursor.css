@@ -1,0 +1,156 @@
+.ec-panel .form-label { margin-top: .75rem; margin-bottom: .25rem; font-weight: 600; }
+.ec-search .form-label { margin-top: 0; }
+.ec-mono { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.ec-results tr.ec-fail td { background: rgba(220, 53, 69, .12); }
+.ec-results tr.ec-pass td { background: rgba(25, 135, 84, .08); }
+#ec-own-result { margin-top: 1rem; }
+.ec-figure { margin-bottom: 1rem; }
+.ec-figure img { max-width: 100%; }
+
+/* The search panels look like a small help desk app of PetBuddy. Scoped to .ec-search, so the
+   WebGoat theme (red buttons and pagination) does not reach them. */
+.ec-search {
+    --ec-accent: #0f766e;
+    --ec-accent-soft: rgba(15, 118, 110, .10);
+    --ec-accent-text: #0f766e;
+    --ec-surface: var(--bs-body-bg);
+    --ec-raised: var(--bs-tertiary-bg);
+    --ec-line: var(--bs-border-color-translucent);
+    border: 1px solid var(--ec-line);
+    border-radius: 12px;
+    background: var(--ec-surface);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px -12px rgba(0, 0, 0, .25);
+}
+[data-bs-theme=dark] .ec-search {
+    --ec-accent: #2dd4bf;
+    --ec-accent-soft: rgba(45, 212, 191, .12);
+    --ec-accent-text: #5eead4;
+}
+
+.ec-app-bar {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--ec-line);
+    background: var(--ec-raised);
+    font-size: .8rem;
+}
+.ec-brand { font-weight: 600; color: var(--bs-emphasis-color); letter-spacing: .01em; }
+.ec-brand .bi { color: var(--ec-accent); margin-right: .3rem; }
+.ec-app-title { color: var(--bs-secondary-color); padding-left: .75rem; border-left: 1px solid var(--ec-line); }
+
+/* One search bar: icon, text, page size and button in a single line. */
+.ec-searchbar {
+    display: flex;
+    align-items: center;
+    margin: 1rem;
+    height: 2.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    background: var(--ec-surface);
+    transition: border-color .15s, box-shadow .15s;
+}
+.ec-searchbar:focus-within { border-color: var(--ec-accent); box-shadow: 0 0 0 2px var(--ec-accent-soft); }
+.ec-search-icon { padding: 0 .4rem 0 .9rem; color: var(--bs-secondary-color); }
+.ec-searchbar .form-control,
+.ec-searchbar .form-control:focus {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--bs-body-color);
+}
+.ec-searchbar .ec-q { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 .5rem; font-size: .95rem; }
+.ec-q::placeholder { color: var(--bs-secondary-color); }
+.ec-size {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    height: 1.6rem;
+    margin: 0 .5rem 0 0 !important;
+    padding: 0 .6rem;
+    border-left: 1px solid var(--ec-line);
+    font-size: .8rem;
+    font-weight: 400 !important;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+    cursor: text;
+}
+.ec-searchbar .ec-size input {
+    width: 2.25rem;
+    font-size: .9rem;
+    font-weight: 600;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+.ec-size input::-webkit-outer-spin-button, .ec-size input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ec-searchbar .ec-btn-search {
+    align-self: stretch;
+    margin: .25rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 7px;
+    background: var(--ec-accent);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+}
+[data-bs-theme=dark] .ec-btn-search { color: #042f2e; }
+.ec-btn-search:hover { filter: brightness(1.08); }
+.ec-btn-search:focus-visible { outline: 2px solid var(--ec-accent); outline-offset: 2px; }
+
+.ec-results-page:not(:empty) { border-top: 1px solid var(--ec-line); }
+.ec-result-list { list-style: none; margin: 0; padding: 0; }
+.ec-result {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .8rem 1rem;
+    border-bottom: 1px solid var(--ec-line);
+    transition: background-color .12s;
+}
+.ec-result:hover { background: var(--ec-raised); }
+.ec-result:last-child { border-bottom: 0; }
+.ec-ticket-id { flex: none; font-family: var(--bs-font-monospace); font-size: .75rem; color: var(--bs-secondary-color); }
+.ec-ticket-title { flex: 1 1 auto; font-size: .92rem; font-weight: 500; color: var(--bs-emphasis-color); }
+.ec-ticket-open { flex: none; font-size: .75rem; color: var(--bs-secondary-color); opacity: .6; }
+
+.ec-empty { padding: 2rem 1rem; text-align: center; color: var(--bs-secondary-color); }
+.ec-empty .bi { font-size: 1.5rem; opacity: .6; }
+.ec-empty-title { margin-top: .35rem; font-weight: 600; color: var(--bs-body-color); }
+.ec-empty-text { font-size: .85rem; }
+
+.ec-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .6rem 1rem;
+    border-top: 1px solid var(--ec-line);
+    background: var(--ec-raised);
+}
+.ec-pager.d-none { display: none !important; }
+.ec-page-info { font-size: .8rem; color: var(--bs-secondary-color); }
+.ec-pages { display: flex; gap: .25rem; }
+.ec-btn-page {
+    margin: 0;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 .5rem;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--bs-body-color);
+    font-size: .85rem;
+    line-height: 1;
+}
+.ec-btn-page:hover:not(:disabled):not(.active) { background: var(--ec-surface); border-color: var(--ec-line); }
+.ec-btn-page.active { background: var(--ec-accent-soft); color: var(--ec-accent-text); font-weight: 600; }
+.ec-btn-page:disabled { opacity: .35; cursor: default; }
+.ec-btn-page:focus-visible { outline: 2px solid var(--ec-accent); outline-offset: 1px; }

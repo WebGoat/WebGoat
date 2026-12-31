@@ -1,0 +1,40 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{fragments/header :: header-css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"/>
+
+<script type="text/javascript" th:src="@{/js/decode.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+
+<div class="container mt-3">
+
+    <div class="alert alert-info alert-dismissible fade show">
+        <p class="mb-0">
+            Decode Base64 or Base64url, with or without padding, or encode text. Everything happens in
+            your browser.
+        </p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <label for="encoded" class="form-label"><strong>Encoded</strong></label>
+    <textarea class="form-control font-monospace" id="encoded" rows="4" spellcheck="false"
+              placeholder="Paste Base64 or Base64url here"></textarea>
+    <div class="form-text" id="encodedStatus" aria-live="polite"></div>
+
+    <label for="decoded" class="form-label mt-3"><strong>Decoded text</strong></label>
+    <textarea class="form-control font-monospace" id="decoded" rows="6" spellcheck="false"
+              placeholder="Or type text here to encode it"></textarea>
+
+    <div class="form-check mt-2">
+        <input class="form-check-input" type="checkbox" id="urlSafe" checked>
+        <label class="form-check-label" for="urlSafe">Encode as Base64url without padding</label>
+    </div>
+
+    <label for="hex" class="form-label mt-3"><strong>Bytes (hex)</strong></label>
+    <textarea class="form-control font-monospace" id="hex" rows="4" readonly></textarea>
+</div>
+</body>
+</html>

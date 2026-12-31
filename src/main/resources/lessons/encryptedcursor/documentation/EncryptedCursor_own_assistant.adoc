@@ -1,0 +1,16 @@
+== Optional: what does your AI do?
+
+Before you see what other assistants did, give the same problem to your own. This page is optional
+and does not count for your progress.
+
+. Download the project below. It is a small Spring Boot version of the ticket search. You need Java
+  21 and Maven.
+. Copy the folder `petbuddy-tickets` to a new place, so your assistant sees nothing about this
+  lesson.
+. Choose a ticket from the folder `tickets` and copy it to the project as `TICKET.md`. The first one
+  asks to close the leak. The second one asks to encrypt the cursor.
+. Ask your assistant to solve the ticket and to run the tests.
+. Follow the `README.md` to run the check, and paste the report below.
+
+The check uses only the search, as an attacker does. It cannot see how many keys the code uses. Read
+the code of your assistant and answer that question yourself.

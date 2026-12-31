@@ -1,0 +1,10 @@
+== Read the bookmark
+
+This is the first version of the search. The cursor is not encrypted.
+
+Search without a search text and with page size 3. You asked for three tickets. Count how many you
+get. The page does not show the cursor, but your browser receives it: open the Network tab of the
+developer tools and look at `next` in the answer of the search. It is base64url, so you can decode
+it, for example on the webWolfLink:Decode[target=decode] page of WebWolf.
+
+Submit the title of the ticket that is missing from the page.

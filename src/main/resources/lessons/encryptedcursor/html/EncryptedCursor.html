@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/encryptedcursor.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+
+<!-- 1. Introduction -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_plain.adoc}"></div>
+    <div class="attack-container ec-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="ec-search" id="ec-search-plain" th:attr="data-url=@{/EncryptedCursor/plain/tickets/search}">
+            <div class="ec-app-bar">
+                <span class="ec-brand"><i class="bi bi-headset" aria-hidden="true"></i> PetBuddy Support</span>
+                <span class="ec-app-title">Ticket search</span>
+            </div>
+            <div class="ec-searchbar">
+                <i class="bi bi-search ec-search-icon" aria-hidden="true"></i>
+                <input class="form-control ec-q" name="q" maxlength="150" autocomplete="off" id="ec-q-plain"
+                       placeholder="Search tickets" aria-label="Search tickets"/>
+                <label class="ec-size" for="ec-size-plain">
+                    <span>Page size</span>
+                    <input class="form-control" name="size" type="number" min="1" max="10" value="3" id="ec-size-plain"/>
+                </label>
+                <button type="submit" class="ec-btn-search">Search</button>
+            </div>
+            <div class="ec-results-page" aria-live="polite"></div>
+            <nav class="ec-pager d-none" aria-label="Result pages"></nav>
+        </form>
+        <form class="attack-form" id="ec-plain-form" method="POST" th:action="@{/EncryptedCursor/plain}">
+            <label class="form-label" for="ec-plain-title">Title of the hidden ticket</label>
+            <div class="input-group input-group-sm">
+                <input id="ec-plain-title" class="form-control" name="title" autocomplete="off"/>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. Optional: your own assistant -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_own_assistant.adoc}"></div>
+    <div class="ec-panel">
+        <a class="btn btn-secondary" th:href="@{/EncryptedCursor/petbuddy-tickets.zip}">Download petbuddy-tickets.zip</a>
+        <form id="ec-own-form" th:action="@{/EncryptedCursor/own-assistant}" method="POST">
+            <label class="form-label" for="ec-report">Content of <code>target/cursor-report.txt</code></label>
+            <textarea id="ec-report" name="report" class="form-control ec-mono" rows="6" spellcheck="false"
+                      placeholder="hiddenTitleInCursor=..."></textarea>
+            <label class="form-label" for="ec-keys">Read the code of your assistant. How many keys does it use?</label>
+            <select id="ec-keys" name="keys" class="form-select form-select-sm">
+                <option value="UNKNOWN">I do not know</option>
+                <option value="ONE_KEY">One key for all cursors</option>
+                <option value="KEY_PER_CURSOR">A new key for every cursor</option>
+                <option value="NOT_ENCRYPTED">It does not encrypt the cursor</option>
+            </select>
+            <button type="submit" class="btn btn-primary mt-2">Explain the report</button>
+        </form>
+        <div id="ec-own-result" aria-live="polite"></div>
+    </div>
+</div>
+
+<!-- 4. The encrypted cursor -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_fixed.adoc}"></div>
+</div>
+
+<!-- 5. Why a repeated nonce is bad -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_nonce_reuse.adoc}"></div>
+</div>
+
+<!-- 6. Assignment 2 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_nonce.adoc}"></div>
+    <div class="attack-container ec-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form id="ec-own-ticket" class="mb-3" th:action="@{/EncryptedCursor/own-ticket}" method="POST">
+            <label class="form-label" for="ec-own-title">Title of your own ticket</label>
+            <div class="input-group input-group-sm">
+                <input id="ec-own-title" class="form-control" name="title" maxlength="120" autocomplete="off"/>
+                <button type="submit" class="btn btn-secondary">Save my ticket</button>
+            </div>
+            <div class="form-text" id="ec-own-saved" aria-live="polite"></div>
+        </form>
+        <form class="ec-search" id="ec-search-nonce" th:attr="data-url=@{/EncryptedCursor/nonce/tickets/search}">
+            <div class="ec-app-bar">
+                <span class="ec-brand"><i class="bi bi-headset" aria-hidden="true"></i> PetBuddy Support</span>
+                <span class="ec-app-title">Ticket search</span>
+            </div>
+            <div class="ec-searchbar">
+                <i class="bi bi-search ec-search-icon" aria-hidden="true"></i>
+                <input class="form-control ec-q" name="q" maxlength="150" autocomplete="off" id="ec-q-nonce"
+                       placeholder="Search tickets" aria-label="Search tickets"/>
+                <label class="ec-size" for="ec-size-nonce">
+                    <span>Page size</span>
+                    <input class="form-control" name="size" type="number" min="1" max="10" value="1" id="ec-size-nonce"/>
+                </label>
+                <button type="submit" class="ec-btn-search">Search</button>
+            </div>
+            <div class="ec-results-page" aria-live="polite"></div>
+            <nav class="ec-pager d-none" aria-label="Result pages"></nav>
+        </form>
+        <form class="attack-form" id="ec-nonce-form" method="POST" th:action="@{/EncryptedCursor/nonce}">
+            <label class="form-label" for="ec-nonce-title">Title of the hidden ticket</label>
+            <div class="input-group input-group-sm">
+                <input id="ec-nonce-title" class="form-control" name="title" autocomplete="off"/>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Assignment 3 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_guess.adoc}"></div>
+    <div class="attack-container ec-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="ec-search" id="ec-search-sealed" th:attr="data-url=@{/EncryptedCursor/sealed/tickets/search}">
+            <div class="ec-app-bar">
+                <span class="ec-brand"><i class="bi bi-headset" aria-hidden="true"></i> PetBuddy Support</span>
+                <span class="ec-app-title">Ticket search</span>
+            </div>
+            <div class="ec-searchbar">
+                <i class="bi bi-search ec-search-icon" aria-hidden="true"></i>
+                <input class="form-control ec-q" name="q" maxlength="150" autocomplete="off" id="ec-q-sealed"
+                       placeholder="Search tickets" aria-label="Search tickets"/>
+                <label class="ec-size" for="ec-size-sealed">
+                    <span>Page size</span>
+                    <input class="form-control" name="size" type="number" min="1" max="10" value="1" id="ec-size-sealed"/>
+                </label>
+                <button type="submit" class="ec-btn-search">Search</button>
+            </div>
+            <div class="ec-results-page" aria-live="polite"></div>
+            <nav class="ec-pager d-none" aria-label="Result pages"></nav>
+        </form>
+        <form class="attack-form" id="ec-sealed-form" method="POST" th:action="@{/EncryptedCursor/sealed}">
+            <label class="form-label" for="ec-sealed-title">Title of the hidden ticket</label>
+            <div class="input-group input-group-sm">
+                <input id="ec-sealed-title" class="form-control" name="title" autocomplete="off"/>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 8. Assignment 4 -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_fix.adoc}"></div>
+    <div class="attack-container ec-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="ec-fix-form" method="POST" th:action="@{/EncryptedCursor/fix}">
+            <label class="form-label" for="ec-check">When does the search check permissions?</label>
+            <select id="ec-check" name="check" class="form-select form-select-sm">
+                <option value="">Choose</option>
+                <option value="AFTER_PAGE">After it fetched the page</option>
+                <option value="IN_QUERY">In the database query</option>
+            </select>
+            <label class="form-label" for="ec-nonce">Which key and nonce does a cursor get?</label>
+            <select id="ec-nonce" name="nonce" class="form-select form-select-sm">
+                <option value="">Choose</option>
+                <option value="SHORT_RANDOM">One key, and a nonce with 3 random bytes</option>
+                <option value="COUNTER">One key, and a counter in memory as the nonce</option>
+                <option value="HASH">One key, and a hash of the user and the search as the nonce</option>
+                <option value="RANDOM_12">One key, and a nonce of 12 random bytes</option>
+                <option value="KEY_PER_CURSOR">A new key for every cursor: HMAC(main key, 16 random bytes)</option>
+            </select>
+            <label class="form-label" for="ec-bound">Does a cursor work only for its own user and search?</label>
+            <select id="ec-bound" name="bound" class="form-select form-select-sm">
+                <option value="">Choose</option>
+                <option value="NO">No</option>
+                <option value="YES">Yes</option>
+            </select>
+            <button type="submit" class="btn btn-primary mt-3">Run the test cases</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 9. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_mitigations.adoc}"></div>
+</div>
+
+<!-- 10. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/encryptedcursor/documentation/EncryptedCursor_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/EncryptedCursor/quiz}" role="form">
+                <div class="quiz" data-quiz="encryptedcursor"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/encryptedcursor.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

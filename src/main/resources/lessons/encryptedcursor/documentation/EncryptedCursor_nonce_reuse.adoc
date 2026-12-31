@@ -1,0 +1,52 @@
+== The same nonce twice
+
+AES-GCM does not encrypt your text with AES directly. AES encrypts the nonce and a counter, and that
+gives a stream of bytes, the keystream. The ciphertext is your text XOR the keystream. The keystream
+depends only on the key and the nonce, not on the text.
+
+So the same key with the same nonce gives the same keystream. Take two texts, encrypted with the
+same nonce:
+
+[cols="2,1,1,1",options="header"]
+|===
+| | byte 1 | byte 2 | byte 3
+| keystream (secret) | `3a` | `91` | `c4`
+| your text `abc` | `61` | `62` | `63`
+| your ciphertext | `5b` | `f3` | `a7`
+| hidden text (secret) | ? | ? | ?
+| hidden ciphertext | `42` | `e8` | `be`
+|===
+
+You see both ciphertexts, and you know your own text. XOR your text with your ciphertext and you
+have the keystream: `3a 91 c4`. XOR that with the hidden ciphertext and you have the hidden text:
+`78 79 7a`, which is `xyz`.
+
+----
+hidden text = your text XOR your ciphertext XOR hidden ciphertext
+----
+
+You never need the key. It does not matter that AES is strong or that the key has 256 bits: one
+repeated nonce, together with a text the attacker knows, is enough. The attacker only learns as many
+bytes as the known text has, so a long known text reveals more.
+
+=== Worse than reading
+
+The nonce also protects the authentication tag, the part of GCM that rejects a changed cursor. With
+two messages under the same nonce, an attacker can usually work out the key that GCM uses for the
+tag. From then on they can make cursors of their own that the server accepts. This is known as the
+_forbidden attack_. You don't need it for this lesson, but it is the reason why a repeated nonce counts as a
+complete break of AES-GCM, not as a small leak.
+
+=== How a nonce repeats
+
+Nobody repeats a nonce on purpose. It happens like this:
+
+* *Too many random nonces with one key.* With 12 random bytes a repeat becomes likely after about
+  2^48^ messages, so NIST allows at most 2^32^ with one key.
+* *Fewer random bytes than it seems.* Part of the nonce is fixed, such as a version number or a
+  server id. With 3 random bytes there are only about 16 million different nonces, and a repeat is
+  likely after a few thousand messages (the birthday problem).
+* *A counter that starts again.* A nonce that counts up starts at 0 again after a restart, or two
+  servers with the same key both count from 0.
+
+The search on the next page has the second problem.

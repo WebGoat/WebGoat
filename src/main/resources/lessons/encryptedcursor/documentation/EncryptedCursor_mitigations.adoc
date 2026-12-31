@@ -1,0 +1,51 @@
+== Mitigations
+
+=== Check permissions in the query
+
+This is the real fix. Add the permission check to the query, before the limit:
+
+[source,sql]
+----
+select id, title from ticket
+where team in (select team from team_member where username = ?)
+  and title > ?
+order by title
+limit 3
+----
+
+A ticket the user may not read is then never on a page, never in a cursor, and never the reason for a
+next page. The cursor holds a title that the user has already seen.
+
+Sometimes the check cannot be part of the query, for example when another service decides. Then keep
+fetching until the page is full, and make the cursor from the last ticket that the user may read.
+Even so, response times can still show that something was skipped.
+
+=== Protect the cursor
+
+With the check in the query, encryption is a second layer. If you add it:
+
+* Use a new key for every cursor, `HMAC(main key, 16 random bytes)`, and send the random bytes with
+  the cursor. The limit on one key no longer matters. A random nonce of 12 bytes with one key is fine
+  for a service that stays far below 2^32^ cursors and changes its key in time.
+* Keep the main key outside the source code, and use the same one on every server.
+* Bind the cursor to its user and search with the additional authenticated data of AES-GCM.
+* Do not trust the content for permissions. The next page needs the same check as the first one.
+
+=== Review what an assistant writes
+
+* Ask whether the change removes the cause or hides the symptom. Here the ticket itself asked for the
+  symptom.
+* Ask when the code breaks, and check the answer. Green tests say nothing about a limit after four
+  billion messages.
+* Write a test for the attack: a search that matches only a hidden ticket has to give the same
+  response as a search without a match.
+
+=== Further reading
+
+* https://csrc.nist.gov/pubs/sp/800/38/d/final[NIST SP 800-38D], the limits of AES-GCM
+* https://github.com/nonce-disrespect/nonce-disrespect[Nonce-Disrespecting Adversaries], repeated
+  nonces on real HTTPS servers. A repeated nonce also lets an attacker forge messages.
+* https://www.usenix.org/conference/usenixsecurity26/presentation/espiritu[Plaintext Recovery Against
+  Post-Filtering Access Control], the next-page attack on databases and search engines
+* https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html[OWASP Authorization
+  Cheat Sheet]

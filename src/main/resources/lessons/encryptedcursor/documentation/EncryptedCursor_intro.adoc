@@ -1,0 +1,26 @@
+== The next page knows too much
+
+A search returns its results in pages. To get the next page, many APIs use a _cursor_: a value that
+says where the previous page ended. The server puts the sort value of the last row in it, and the
+next query starts after that row. The client sends the cursor back without looking at it.
+
+This lesson is about a helpdesk that searches tickets by title. You work for the support team. The
+helpdesk also has tickets of the HR team, and you may not read those.
+
+=== The bug
+
+The search fetches a page from the database and then removes the tickets you may not read. The
+cursor is made from the last ticket that was _fetched_. When that ticket was removed, its title is
+still in the cursor.
+
+image::images/encrypted-cursor.svg[The cursor is made from a ticket that the permission check removed,role=ec-figure]
+
+This happens in real products. In Eclipse Ditto, the search cursor contained values of fields that
+the user was not allowed to read
+(https://github.com/eclipse-ditto/ditto/security/advisories/GHSA-jq5h-3q3j-82mf[CVE-2026-152212]).
+
+=== What you will do
+
+An AI assistant gets the ticket to fix this bug and encrypts the cursor. The code looks good and the
+tests pass. You will still read the hidden title, in two ways. Then you choose settings that close
+the leak.
