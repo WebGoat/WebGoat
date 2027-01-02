@@ -1,0 +1,40 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{fragments/header :: header-css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"/>
+
+<div class="container mt-3">
+
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <p class="mb-0">
+            Create the response WebWolf returns when a victim calls one of your URLs.
+        </p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <a class="btn btn-primary" th:href="@{/responses/new}">New response</a>
+
+    <table class="table mt-3">
+        <thead>
+        <tr>
+            <th>URL</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="response : ${responses}">
+            <td><a th:href="${hostedUrl + response.path}" th:text="${hostedUrl + response.path}">url</a></td>
+            <td class="text-end">
+                <a th:href="@{/responses/{id}(id=${response.id})}">Edit</a> |
+                <a th:href="@{/responses/{id}/log(id=${response.id})}">Access log</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

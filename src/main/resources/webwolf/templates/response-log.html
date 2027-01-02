@@ -1,0 +1,27 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{fragments/header :: header-css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"/>
+
+<div class="container mt-3">
+
+    <h3>Access log of <span th:text="${response.path}">path</span></h3>
+
+    <p th:if="${#lists.isEmpty(entries)}">Nobody called this response yet.</p>
+
+    <details th:each="entry : ${entries}" class="card card-body mt-1">
+        <summary><span th:text="${entry.date}">date</span> | <span th:text="${entry.method}">GET</span></summary>
+        <pre class="mt-2 mb-0" th:text="${entry.json}"></pre>
+    </details>
+
+    <div class="mt-3">
+        <a class="btn btn-secondary" th:href="@{/responses/{id}(id=${response.id})}">Back to the response</a>
+        <a class="btn btn-link" th:href="@{/responses}">All responses</a>
+    </div>
+</div>
+</body>
+</html>

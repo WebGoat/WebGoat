@@ -71,6 +71,7 @@ public class WebWolfTraceRepository implements HttpExchangeRepository {
           contains("/js/"),
           contains("/webjars/"),
           contains("/requests"),
+          contains("/responses"),
           contains("/css/"),
           contains("/mail"));
 
@@ -83,6 +84,10 @@ public class WebWolfTraceRepository implements HttpExchangeRepository {
   }
 
   private boolean isInExclusionList(String path) {
+    // the user picks the last part of this path, it can be the same as one of the exclusions
+    if (path.contains("/hosted/")) {
+      return false;
+    }
     return exclusionList.stream().anyMatch(e -> e.matches(path));
   }
 
